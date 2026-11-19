@@ -177,7 +177,7 @@ const getSortedStructureRows = cache(
     const filtered = filterStructureRows(
       rows,
       filterProps,
-      await resolveFilters(filterProps, props.user as SessionUser),
+      await resolveFilters(filterProps),
       { includeNonVisible: Boolean(props.selection) }
     );
 
