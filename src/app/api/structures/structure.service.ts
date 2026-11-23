@@ -16,6 +16,7 @@ import {
   canAbilityReadStructure,
   defineAbilityFor,
   getReadableStructureWhere,
+  hasNationalRead,
   isAgent,
 } from "@/lib/casl";
 import {
@@ -23,6 +24,7 @@ import {
   StructureApiRead,
 } from "@/schemas/api/structure.schema";
 import { SessionUser } from "@/types/global";
+import { ALL_READABLE, ReadableIds } from "@/types/readable-ids.type";
 import { PublicType } from "@/types/structure.type";
 import {
   CommunePoints,
@@ -88,6 +90,7 @@ import {
   isStructureFinalised,
   isStructureInCpom,
   isStructureInCpomPerYear,
+  isStructureVisible,
   sortStructureRows,
   StructureListComputedRow,
 } from "./structure.util";
@@ -186,6 +189,18 @@ const getSortedStructureRows = cache(
       props.column ?? "departementAdministratif",
       props.direction ?? "asc"
     );
+  }
+);
+
+export const getReadableStructureIds = cache(
+  async (user: SessionUser): Promise<ReadableIds> => {
+    if (hasNationalRead(user)) {
+      return ALL_READABLE;
+    }
+    const rows = await computeAllStructureRows(getReadableStructureWhere(user));
+    return rows
+      .filter((row) => isStructureVisible(row) && row.isFinalised)
+      .map((row) => row.id);
   }
 );
 
