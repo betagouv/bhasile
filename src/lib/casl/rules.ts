@@ -170,9 +170,6 @@ export const isOperateurUser = <T extends SessionPermissions>(
 ): user is T & { operateurId: number } =>
   !isAgent(user) && user?.operateurId != null;
 
-export const hasNationalRead = (user: SessionPermissions): boolean =>
-  user.isSuperAdmin || isAgent(user);
-
 export const canAccessApp = (user: SessionPermissions): boolean =>
   user.isSuperAdmin || (user.grants?.length ?? 0) > 0;
 
