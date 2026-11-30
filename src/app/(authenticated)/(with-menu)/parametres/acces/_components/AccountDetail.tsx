@@ -6,6 +6,7 @@ import Input from "@codegouvfr/react-dsfr/Input";
 import { ReactElement, useState } from "react";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
+import { formatDate } from "@/app/utils/date.util";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useAgents } from "@/hooks/useAgents";
 import { useModalTarget } from "@/hooks/useModalTarget";
@@ -83,6 +84,11 @@ export const AccountDetail = ({
           iconId="fr-icon-lock-line"
           nativeInputProps={{ value: agent.email, readOnly: true }}
         />
+        <p className="text-mention-grey text-sm mb-0">
+          {agent.lastConnection
+            ? `Dernière connexion : ${formatDate(agent.lastConnection)}`
+            : "Jamais connecté"}
+        </p>
         {agent.status === "ACTIVATED" && (
           <>
             <hr className="mt-8" />

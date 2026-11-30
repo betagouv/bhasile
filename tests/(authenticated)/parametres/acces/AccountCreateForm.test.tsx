@@ -117,6 +117,29 @@ describe("AccountCreateForm", () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
+  it("affiche le message de l'API quand la création du compte échoue", async () => {
+    const user = userEvent.setup();
+    vi.mocked(global.fetch).mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () =>
+        Promise.resolve({
+          error: "Un compte existe déjà pour jeremie@var.gouv.fr",
+        }),
+    } as Response);
+    renderForm();
+
+    await user.type(screen.getByLabelText("Email"), "jeremie@var.gouv.fr");
+    await user.selectOptions(screen.getByLabelText("Entité rattachement"), "3");
+    await user.click(screen.getByRole("button", { name: "Créer le compte" }));
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Un compte existe déjà pour jeremie@var.gouv.fr/)
+    ).toBeInTheDocument();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
   it("crée un périmètre manquant et le choisit comme entité", async () => {
     const user = userEvent.setup();
     const { rerender } = render(renderFormElement());
@@ -144,6 +167,12 @@ describe("AccountCreateForm", () => {
       departementNumero: "56",
       name: "DDETS Morbihan",
     });
+    await waitFor(() =>
+      expect(screen.getByLabelText("Entité rattachement")).toHaveValue("7")
+    );
+    expect(
+      screen.getByText(/Toutes les structures du département/)
+    ).toHaveTextContent("Morbihan");
 
     rerender(renderFormElement([finistere, bretagne, morbihan]));
     expect(screen.getByLabelText("Entité rattachement")).toHaveValue("7");

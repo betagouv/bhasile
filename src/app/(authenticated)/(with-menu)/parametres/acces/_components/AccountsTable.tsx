@@ -64,7 +64,7 @@ const AccountRow = ({ agent }: { agent: AgentApiRead }): ReactElement => {
             </Link>
           )}
           <Link
-            className="fr-btn--tertiary-no-outline fr-icon-arrow-right-line before:w-[20] before:h-[20]"
+            className="fr-btn fr-btn--tertiary-no-outline fr-icon-arrow-right-line before:w-[20] before:h-[20]"
             title={`Voir le compte de ${agent.name ?? agent.email}`}
             href={href}
           />

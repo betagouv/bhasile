@@ -103,6 +103,35 @@ describe("perimeter.service", () => {
     ]);
   });
 
+  it("présente sans zone un périmètre dont le binôme est incomplet", async () => {
+    mockFindPerimeters.mockResolvedValue([
+      {
+        id: 9,
+        name: "Périmètre incomplet",
+        grants: [
+          {
+            scope: "DEPARTEMENT",
+            departementNumero: null,
+            regionId: null,
+            departement: null,
+            region: null,
+          },
+        ],
+      },
+    ]);
+
+    expect(await getPerimeters()).toEqual([
+      {
+        id: 9,
+        name: "Périmètre incomplet",
+        scope: null,
+        zoneKey: null,
+        zoneLabel: "Sans zone",
+        zoneName: null,
+      },
+    ]);
+  });
+
   it("liste les départements puis les régions comme zones possibles", async () => {
     mockFindDepartements.mockResolvedValue([
       { numero: "29", name: "Finistère" },

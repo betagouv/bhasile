@@ -1,6 +1,10 @@
 import { GrantScope } from "@/generated/prisma/enums";
 import { PerimeterApiRead } from "@/types/agent.type";
-import { toZoneKey } from "@/utils/perimeter.util";
+import {
+  formatZoneLabel,
+  NO_ZONE_LABEL,
+  toZoneKey,
+} from "@/utils/perimeter.util";
 
 import { PerimeterDbRead } from "./perimeter.db.type";
 
@@ -16,7 +20,11 @@ export const toPerimeterApiRead = ({
       name,
       scope: GrantScope.DEPARTEMENT,
       zoneKey: toZoneKey(grant.scope, grant.departementNumero),
-      zoneLabel: `${grant.departementNumero} – ${grant.departement?.name ?? ""}`,
+      zoneLabel: formatZoneLabel(
+        grant.scope,
+        grant.departementNumero,
+        grant.departement?.name ?? ""
+      ),
       zoneName: grant.departement?.name ?? grant.departementNumero,
     };
   }
@@ -30,12 +38,22 @@ export const toPerimeterApiRead = ({
       zoneName: grant.region?.name ?? null,
     };
   }
+  if (grants.length === 0) {
+    return {
+      id,
+      name,
+      scope: GrantScope.NATIONAL,
+      zoneKey: null,
+      zoneLabel: "National",
+      zoneName: null,
+    };
+  }
   return {
     id,
     name,
-    scope: GrantScope.NATIONAL,
+    scope: null,
     zoneKey: null,
-    zoneLabel: "National",
+    zoneLabel: NO_ZONE_LABEL,
     zoneName: null,
   };
 };
@@ -43,15 +61,16 @@ export const toPerimeterApiRead = ({
 export const getPerimeterDepartementNumeros = ({
   grants,
 }: PerimeterDbRead): string[] | undefined => {
-  if (grants.length === 0 || grants.some(isNationalGrant)) {
+  if (grants.length === 0) {
     return undefined;
   }
-  return grants.flatMap((grant) =>
-    grant.scope === GrantScope.REGION
-      ? (grant.region?.departements.map(({ numero }) => numero) ?? [])
-      : [grant.departementNumero].filter((numero) => numero !== null)
-  );
+  return grants.flatMap((grant) => {
+    if (grant.scope === GrantScope.REGION) {
+      return grant.region?.departements.map(({ numero }) => numero) ?? [];
+    }
+    if (grant.scope === GrantScope.DEPARTEMENT && grant.departementNumero) {
+      return [grant.departementNumero];
+    }
+    return [];
+  });
 };
-
-const isNationalGrant = ({ scope }: { scope: GrantScope }): boolean =>
-  scope === GrantScope.NATIONAL;

@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { toPerimeterApiCreate } from "@/schemas/forms/base/perimeter.schema";
 import {
+  buildCreatedPerimeter,
   findPerimetersInZone,
+  formatPerimeterAttachment,
   getDefaultPerimeterName,
 } from "@/utils/perimeter.util";
 
@@ -37,5 +39,33 @@ describe("perimeter.util", () => {
     expect(
       toPerimeterApiCreate({ scope: "REGION", zoneId: "5", name: "DREETS" })
     ).toEqual({ scope: "REGION", regionId: 5, name: "DREETS" });
+  });
+
+  it("décrit le rattachement par l'échelle, ou « Sans zone » à défaut", () => {
+    expect(formatPerimeterAttachment(createPerimeterApiRead())).toBe(
+      "Département – DDETS Finistère"
+    );
+    expect(
+      formatPerimeterAttachment(
+        createPerimeterApiRead({ scope: null, name: "Incomplet" })
+      )
+    ).toBe("Sans zone – Incomplet");
+  });
+
+  it("décrit un périmètre tout juste créé à partir du formulaire et des zones", () => {
+    expect(
+      buildCreatedPerimeter(
+        7,
+        { scope: "DEPARTEMENT", zoneId: "29", name: "DDETS Finistère" },
+        [finistere]
+      )
+    ).toEqual({
+      id: 7,
+      name: "DDETS Finistère",
+      scope: "DEPARTEMENT",
+      zoneKey: "DEPARTEMENT:29",
+      zoneLabel: "29 – Finistère",
+      zoneName: "Finistère",
+    });
   });
 });

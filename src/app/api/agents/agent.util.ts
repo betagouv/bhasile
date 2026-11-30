@@ -36,7 +36,11 @@ export const sortValueForAgentColumn = (
 };
 
 const getPerimeterSortKey = ({ perimeter }: AgentApiRead): string | null =>
-  perimeter ? `${SCOPE_RANKS[perimeter.scope]}${perimeter.name}` : null;
+  perimeter
+    ? `${perimeter.scope ? SCOPE_RANKS[perimeter.scope] : NO_ZONE_RANK}${perimeter.name}`
+    : null;
+
+const NO_ZONE_RANK = 3;
 
 const STATUS_RANKS: Record<AccountStatus, number> = {
   PENDING: 0,

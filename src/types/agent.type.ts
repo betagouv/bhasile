@@ -20,7 +20,7 @@ export type PerimeterScope =
 export type PerimeterApiRead = {
   id: number;
   name: string;
-  scope: PerimeterScope;
+  scope: PerimeterScope | null;
   zoneKey: string | null;
   zoneLabel: string;
   zoneName: string | null;

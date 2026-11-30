@@ -90,7 +90,7 @@ export const AccountCreateForm = ({
   );
 };
 
-const ACCOUNT_SAVE_KEY = "account-create";
+const ACCOUNT_SAVE_KEY = "account-create-save";
 
 type Props = {
   perimeters: PerimeterApiRead[];

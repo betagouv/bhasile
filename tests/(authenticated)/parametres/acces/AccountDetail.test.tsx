@@ -116,11 +116,72 @@ describe("AccountDetail", () => {
     await expectAccessRequest({ status: "ACTIVATED", perimeterId: 3 });
   });
 
-  it("affiche l'email verrouillé", () => {
+  it("affiche l'email verrouillé et la dernière connexion", () => {
     renderDetail(createAgentApiRead());
 
     expect(screen.getByLabelText("Adresse email")).toHaveValue(
       "agent@finistere.gouv.fr"
     );
+    expect(
+      screen.getByText("Dernière connexion : 02/11/2026")
+    ).toBeInTheDocument();
+  });
+
+  it("signale un compte qui ne s'est jamais connecté", () => {
+    renderDetail(createAgentApiRead({ lastConnection: null }));
+
+    expect(screen.getByText("Jamais connecté")).toBeInTheDocument();
+  });
+
+  it("n'annonce que la lecture nationale pour un périmètre national", () => {
+    const national = createPerimeterApiRead({
+      id: 1,
+      name: "Administration centrale",
+      scope: "NATIONAL",
+      zoneKey: null,
+      zoneLabel: "National",
+      zoneName: null,
+    });
+    render(
+      <FetchStateProvider>
+        <AccountDetail
+          agent={createAgentApiRead({
+            status: "ACTIVATED",
+            perimeter: national,
+          })}
+          perimeters={[national]}
+          zones={[]}
+        />
+      </FetchStateProvider>
+    );
+
+    expect(screen.getByText("Voir")).toBeInTheDocument();
+    expect(screen.queryByText("Administrer")).not.toBeInTheDocument();
+  });
+
+  it("signale qu'un périmètre sans zone valide ne donne aucun droit d'administration", () => {
+    const noZone = createPerimeterApiRead({
+      id: 9,
+      name: "Périmètre incomplet",
+      scope: null,
+      zoneKey: null,
+      zoneLabel: "Sans zone",
+      zoneName: null,
+    });
+    render(
+      <FetchStateProvider>
+        <AccountDetail
+          agent={createAgentApiRead({ status: "ACTIVATED", perimeter: noZone })}
+          perimeters={[finistere, noZone]}
+          zones={[]}
+        />
+      </FetchStateProvider>
+    );
+
+    expect(screen.getByLabelText("Entité rattachement")).toHaveValue("9");
+    expect(screen.queryByText("Administrer")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/ne donne aucun droit d’administration/)
+    ).toBeInTheDocument();
   });
 });

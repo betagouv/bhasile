@@ -20,6 +20,7 @@ import {
 } from "@/types/agent.type";
 import { FetchState } from "@/types/fetch-state.type";
 import {
+  buildCreatedPerimeter,
   describePerimeterZone,
   NATIONAL_ZONE,
   PERIMETER_SCOPE_LABELS,
@@ -37,7 +38,13 @@ export const AccessFields = ({
   onChange,
   errorMessage,
 }: Props): ReactElement => {
-  const selected = perimeters.find(({ id }) => id === perimeterId);
+  const [createdPerimeter, setCreatedPerimeter] =
+    useState<PerimeterApiRead | null>(null);
+  const knownPerimeters =
+    createdPerimeter && !perimeters.some(({ id }) => id === createdPerimeter.id)
+      ? [...perimeters, createdPerimeter]
+      : perimeters;
+  const selected = knownPerimeters.find(({ id }) => id === perimeterId);
   const [scope, setScope] = useState<PerimeterScope>(
     selected?.scope ?? GrantScope.DEPARTEMENT
   );
@@ -56,8 +63,8 @@ export const AccessFields = ({
     }
   };
 
-  const options = perimeters
-    .filter((perimeter) => perimeter.scope === scope)
+  const options = knownPerimeters
+    .filter((perimeter) => perimeter.scope === scope || perimeter === selected)
     .sort((first, second) =>
       first.zoneLabel.localeCompare(second.zoneLabel, "fr", { numeric: true })
     );
@@ -125,11 +132,14 @@ export const AccessFields = ({
           openCount={perimeterModal.openCount}
           initialScope={scope}
           zones={zones}
-          perimeters={perimeters}
+          perimeters={knownPerimeters}
           isSaving={getFetchState(PERIMETER_SAVE_KEY) === FetchState.LOADING}
           onSubmit={async (values) => {
             const perimeter = await savePerimeter(values);
             if (perimeter) {
+              setCreatedPerimeter(
+                buildCreatedPerimeter(perimeter.id, values, zones)
+              );
               setScope(values.scope);
               onChange(perimeter.id);
             }
@@ -147,17 +157,20 @@ const AccessScopeRows = ({
   perimeter: PerimeterApiRead;
 }): ReactElement => (
   <ul className="list-none p-0 m-0 flex flex-col gap-4">
-    <AccessScopeRow
-      zone={describePerimeterZone(perimeter)}
-      role="Administrer"
-      icon="fr-icon-user-setting-line"
-    />
-    {perimeter.scope !== GrantScope.NATIONAL && (
+    {(perimeter.scope === GrantScope.DEPARTEMENT ||
+      perimeter.scope === GrantScope.REGION) && (
       <AccessScopeRow
-        zone={NATIONAL_ZONE}
-        role="Voir"
-        icon="fr-icon-eye-line"
+        zone={describePerimeterZone(perimeter)}
+        role="Administrer"
+        icon="fr-icon-user-setting-line"
       />
+    )}
+    <AccessScopeRow zone={NATIONAL_ZONE} role="Voir" icon="fr-icon-eye-line" />
+    {perimeter.scope === null && (
+      <li className="text-mention-grey text-sm pb-0">
+        Ce périmètre n’a pas de zone valide : il ne donne aucun droit
+        d’administration.
+      </li>
     )}
   </ul>
 );
