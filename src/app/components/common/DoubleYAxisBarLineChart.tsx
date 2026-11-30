@@ -2,29 +2,15 @@
 
 import "chartist/styles.css";
 
-import type { BarChartPresetOptions, LineChartPresetOptions } from "chartist";
-import { useId, useMemo } from "react";
+import { useMemo, useRef } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
-import { useBarLineChart } from "@/app/hooks/useBarLineChart";
-
-type ChartData = {
-  labels: string[];
-  barsSeries: (number | null)[][];
-  lineSeries: (number | null)[];
-};
-
-type ChartColors = {
-  bars: string[];
-  line: string;
-};
-
-type Props = {
-  data: ChartData;
-  colors: ChartColors;
-  leftAxisLabel?: string;
-  rightAxisLabel?: string;
-};
+import { useChartistBarLineChart } from "@/hooks/useChartistBarLineChart";
+import {
+  BAR_LINE_CHART_HEIGHT,
+  getBarLineChartConfig,
+  getBarLineChartStyle,
+} from "@/utils/bar-line-chart.util";
 
 export const DoubleYAxisBarLineChart = ({
   data,
@@ -32,81 +18,50 @@ export const DoubleYAxisBarLineChart = ({
   leftAxisLabel = "note",
   rightAxisLabel = "structures",
 }: Props) => {
-  const id = useId();
-  const chartClass = `double-y-axis-bar-line-${id.replace(/:/g, "-")}`;
+  const chartRef = useRef<HTMLDivElement>(null);
 
-  const barOptions = useMemo<BarChartPresetOptions>(() => {
-    const yAxisOffset = 50;
-    return {
-      height: "340px",
-      width: "100%",
-      stackBars: false,
-      axisX: { showGrid: false },
-      axisY: {
-        position: "start",
-        offset: yAxisOffset,
-        showGrid: true,
-      },
-      chartPadding: { left: 0, right: yAxisOffset, top: 15, bottom: 20 },
-      seriesBarDistance: 0,
-    };
-  }, []);
+  const config = useMemo(
+    () =>
+      getBarLineChartConfig({
+        labels: data.labels,
+        barsSeries: data.barsSeries,
+        lineSeries: data.lineSeries,
+        barsAxis: { offset: Y_AXIS_OFFSET },
+        lineAxis: { offset: Y_AXIS_OFFSET },
+        padding: { left: 0, right: 0, top: 15, bottom: 20 },
+      }),
+    [data.labels, data.barsSeries, data.lineSeries]
+  );
 
-  const lineOptions = useMemo<LineChartPresetOptions>(() => {
-    const yAxisOffset = 50;
-    return {
-      height: "340px",
-      width: "100%",
-      fullWidth: false,
-      lineSmooth: false,
-      showGridBackground: false,
-      axisX: { showGrid: false, showLabel: false },
-      axisY: {
-        position: "end",
-        offset: yAxisOffset,
-        showGrid: false,
-      },
-      chartPadding: { left: yAxisOffset, right: 0, top: 15, bottom: 20 },
-    };
-  }, []);
-
-  const { barChartRef, lineChartRef } = useBarLineChart({
-    labels: data.labels,
-    barsSeries: data.barsSeries,
-    lineSeries: data.lineSeries,
-    colors,
-    barOptions,
-    lineOptions,
-    pointStrokeWidth: 8,
-  });
+  useChartistBarLineChart(chartRef, config);
 
   return (
-    <div className={`${chartClass} w-full`}>
+    <div className="w-full">
       <ChartAxisLabels startLabel={leftAxisLabel} endLabel={rightAxisLabel} />
-      <div style={{ position: "relative", height: 340 }} className="w-full">
-        <div
-          ref={barChartRef}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-          }}
-        />
-        <div
-          ref={lineChartRef}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            zIndex: 10,
-            pointerEvents: "none",
-          }}
-        />
-      </div>
+      <div
+        ref={chartRef}
+        className="w-full"
+        style={{
+          height: BAR_LINE_CHART_HEIGHT,
+          ...getBarLineChartStyle({ colors, barWidth: 25, pointSize: 8 }),
+        }}
+      />
     </div>
   );
+};
+
+const Y_AXIS_OFFSET = 50;
+
+type Props = {
+  data: {
+    labels: string[];
+    barsSeries: (number | null)[][];
+    lineSeries: (number | null)[];
+  };
+  colors: {
+    bars: string[];
+    line: string;
+  };
+  leftAxisLabel?: string;
+  rightAxisLabel?: string;
 };

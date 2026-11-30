@@ -8,7 +8,6 @@ import { CompletudeStat } from "@/schemas/api/statistique.schema";
 import { getCompletudeChartData } from "@/utils/statistiques.util";
 
 const CHART_OPTIONS = {
-  seriesBarDistance: 10,
   axisY: { offset: 50 },
   axisX: { showGrid: false },
 };
