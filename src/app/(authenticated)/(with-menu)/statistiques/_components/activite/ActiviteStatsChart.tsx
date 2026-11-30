@@ -10,6 +10,7 @@ import {
   getYearFromDate,
 } from "@/app/utils/date.util";
 import { formatCompactNumber } from "@/app/utils/number.util";
+import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { ActiviteByMonthStat } from "@/schemas/api/statistique.schema";
 
@@ -21,13 +22,14 @@ import { ActiviteTypes } from "../../../structures/[id]/_components/_activite/Ac
 
 export const ActiviteStatsChart = (): ReactElement => {
   const { statistiques } = useStatistiquesContext();
+  const isExporting = useExportContext();
 
   const [typeActivite, setTypeActivite] = useState<TypeActiviteKey>(
     "placesIndisponibles"
   );
 
   // TODO : rendre dynamique quand les dates charts seront modifiables dynamiquement
-  const selectedMonths = getLastMonths(12);
+  const selectedMonths = getLastMonths(isExporting ? 6 : 12);
 
   const getCurrentActivite = (
     activites: ActiviteByMonthStat[],
@@ -68,14 +70,16 @@ export const ActiviteStatsChart = (): ReactElement => {
   };
 
   return (
-    <div className="w-full print:hidden">
-      <div className="flex pb-6">
-        <ActiviteTypes
-          typeActivite={typeActivite}
-          setTypeActivite={setTypeActivite}
-          isCphStructure={false}
-        />
-      </div>
+    <div className="w-full">
+      {!isExporting && (
+        <div className="flex pb-6">
+          <ActiviteTypes
+            typeActivite={typeActivite}
+            setTypeActivite={setTypeActivite}
+            isCphStructure={false}
+          />
+        </div>
+      )}
       <div className="flex">
         <div className="flex-4">
           <LineChart

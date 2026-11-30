@@ -1,8 +1,13 @@
 "use client";
 
-import "chartist/dist/index.css";
+import "chartist/styles.css";
 
-import * as Chartist from "chartist";
+import {
+  barChart,
+  type BarChartData,
+  type BarChartPresetOptions,
+  type SceneNode,
+} from "chartist";
 import { ReactNode, useEffect, useId, useRef } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
@@ -30,40 +35,24 @@ export default function BarChart({
   const chartClass = `barchart-${id.replace(/:/g, "-")}`;
 
   useEffect(() => {
-    let chart: Chartist.BarChart | null = null;
-
-    if (chartRef.current) {
-      const chartOptions: Chartist.BarChartOptions = {
-        height: "340px",
-        width: "100%",
-        ...withCompactAxisY({
-          ...options,
-          axisX: {
-            ...options?.axisX,
-            showLabel: !renderLabel,
-          },
-        }),
-      };
-
-      chart = new Chartist.BarChart(chartRef.current, data, chartOptions);
-
-      const extraSpace = 10;
-
-      chart.on("draw", function (ctx) {
-        if (ctx.type === "bar" && ctx.seriesIndex >= 2) {
-          ctx.element.attr({
-            x1: ctx.x1 + extraSpace,
-            x2: ctx.x2 + extraSpace,
-          });
-        }
-      });
+    if (!chartRef.current) {
+      return;
     }
 
-    return () => {
-      if (chart) {
-        chart.detach();
-      }
-    };
+    const chart = barChart(chartRef.current, data, {
+      height: "340px",
+      width: "100%",
+      ...withCompactAxisY({
+        ...options,
+        axisX: {
+          ...options?.axisX,
+          showLabel: !renderLabel,
+        },
+      }),
+      on: { compose: shiftSecondaryBars },
+    });
+
+    return () => chart.destroy();
   }, [data, options, renderLabel]);
 
   const totalColumns = data.labels?.length ?? 0;
@@ -148,9 +137,25 @@ export default function BarChart({
   );
 }
 
+const SECONDARY_BARS_FIRST_SERIES_INDEX = 2;
+const SECONDARY_BARS_SHIFT = 10;
+
+const shiftSecondaryBars = (current: SceneNode) => {
+  if (
+    current.role !== "bar" ||
+    current.ctx.seriesIndex < SECONDARY_BARS_FIRST_SERIES_INDEX
+  ) {
+    return;
+  }
+  return current.attr({
+    x1: current.ctx.x1 + SECONDARY_BARS_SHIFT,
+    x2: current.ctx.x2 + SECONDARY_BARS_SHIFT,
+  });
+};
+
 type Props = {
-  data: Chartist.BarChartData;
-  options: Chartist.BarChartOptions;
+  data: BarChartData;
+  options: BarChartPresetOptions;
   colors?: string[];
   axisYLabel?: string;
   incompleteYears?: boolean[];

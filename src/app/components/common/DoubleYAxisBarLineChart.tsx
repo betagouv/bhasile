@@ -1,8 +1,8 @@
 "use client";
 
-import "chartist/dist/index.css";
+import "chartist/styles.css";
 
-import * as Chartist from "chartist";
+import type { BarChartPresetOptions, LineChartPresetOptions } from "chartist";
 import { useId, useMemo } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
@@ -35,7 +35,7 @@ export const DoubleYAxisBarLineChart = ({
   const id = useId();
   const chartClass = `double-y-axis-bar-line-${id.replace(/:/g, "-")}`;
 
-  const barOptions = useMemo<Chartist.BarChartOptions>(() => {
+  const barOptions = useMemo<BarChartPresetOptions>(() => {
     const yAxisOffset = 50;
     return {
       height: "340px",
@@ -52,7 +52,7 @@ export const DoubleYAxisBarLineChart = ({
     };
   }, []);
 
-  const lineOptions = useMemo<Chartist.LineChartOptions>(() => {
+  const lineOptions = useMemo<LineChartPresetOptions>(() => {
     const yAxisOffset = 50;
     return {
       height: "340px",

@@ -1,6 +1,6 @@
 "use client";
 
-import "chartist/dist/index.css";
+import "chartist/styles.css";
 
 import { ReactNode, useId, useMemo, useState } from "react";
 
