@@ -14,13 +14,19 @@ import { Prisma, Structure } from "@/generated/prisma/client";
 import {
   type AppAbility,
   canAbilityReadStructure,
+  canDoOnStructure,
   defineAbilityFor,
   getReadableStructureWhere,
+  getStructurePageAction,
   isAgent,
+  type StructureScope,
 } from "@/lib/casl";
+import { FormApiType } from "@/schemas/api/form.schema";
 import {
   StructureAgentUpdateApiType,
   StructureApiRead,
+  StructureByOperateurActualisationApiType,
+  StructureByOperateurUpdateApiType,
 } from "@/schemas/api/structure.schema";
 import { SessionUser } from "@/types/global";
 import { READABLE_IDS_SAMPLE_SIZE } from "@/types/readable-ids.type";
@@ -62,9 +68,9 @@ import {
   findAllStructures,
   findOne,
   findOneOperateur,
-  findStructureDepartement,
   findStructureIds,
   findStructuresByIds,
+  findStructureScope,
   findStructureVersionAdresses,
   findValidatedActualisationForm,
   updateOne,
@@ -134,6 +140,63 @@ export const updateActualisation = async (
     { skipActesOrphanDelete: true }
   );
 };
+export const updateStructureByOperateur = async (
+  structure: StructureByOperateurUpdateApiType,
+  scope: StructureScope
+): Promise<Structure> => {
+  if (
+    structure.departementAdministratif !== undefined &&
+    structure.departementAdministratif !== scope.departementAdministratif
+  ) {
+    throw new DomainError(
+      "Le département administratif d'une structure ne peut être modifié que par un agent",
+      400
+    );
+  }
+  return updateStructureAgent(structure);
+};
+
+export const updateActualisationByOperateur = async (
+  structure: StructureByOperateurActualisationApiType,
+  year: number,
+  user: SessionUser,
+  scope: StructureScope
+): Promise<Structure> =>
+  updateActualisation(
+    {
+      ...structure,
+      forms: restrictToOperateurActualisationSteps(
+        structure.forms,
+        year,
+        user,
+        scope
+      ),
+    },
+    year
+  );
+
+const restrictToOperateurActualisationSteps = (
+  forms: FormApiType[] | undefined,
+  year: number,
+  user: SessionUser,
+  scope: StructureScope
+): FormApiType[] | undefined =>
+  forms
+    ?.filter(
+      (form) => form.formDefinition.slug === getActualisationFormSlug(year)
+    )
+    .map((form) => ({
+      ...form,
+      status: false,
+      formSteps: form.formSteps.filter((formStep) => {
+        const action = getStructurePageAction(
+          "actualisation",
+          formStep.stepDefinition.slug
+        );
+        return action !== "update" && canDoOnStructure(user, action, scope);
+      }),
+    }));
+
 export const updateStructureOperateur = async (
   structure: StructureAgentUpdateApiType
 ): Promise<Structure> => {
@@ -396,10 +459,8 @@ export const getStructureForOperateur = async (
   id: number
 ): Promise<StructureDbOperateur | null> => findOneOperateur(id);
 
-export const getStructureDepartement = async (id: number): Promise<string> => {
-  const { departementAdministratif } = await findStructureDepartement(id);
-  return departementAdministratif;
-};
+export const getStructureScope = (id: number): Promise<StructureScope> =>
+  findStructureScope(id);
 
 export const mergeStructureWithVersion = <T>(
   dbStructure: T,

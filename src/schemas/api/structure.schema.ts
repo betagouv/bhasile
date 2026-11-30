@@ -115,6 +115,36 @@ export const structureAgentUpdateApiSchema =
     remainingStructureAgentUpdateApiSchema
   );
 
+export const structureIdSchema = z.number().int().positive();
+
+export const structureByOperateurUpdateApiSchema =
+  partialStructureOperateurUpdateApiSchema
+    .pick({
+      id: true,
+      nom: true,
+      public: true,
+      contacts: true,
+      adresseAdministrative: true,
+      codePostalAdministratif: true,
+      communeAdministrative: true,
+      departementAdministratif: true,
+      antennes: true,
+      dnaStructures: true,
+      structureFinesses: true,
+      adresses: true,
+      structureTypologies: true,
+      documentsFinanciers: true,
+    });
+
+export const structureByOperateurActualisationApiSchema =
+  partialStructureOperateurUpdateApiSchema
+    .pick({
+      id: true,
+      structureTypologies: true,
+      documentsFinanciers: true,
+    })
+    .extend({ forms: z.array(formApiSchema).optional() });
+
 export const structureApiSchema = structureOperateurUpdateApiSchema.and(
   remainingStructureAgentUpdateApiSchema.extend({
     id: z.number(),
@@ -129,6 +159,14 @@ export type StructureAgentUpdateApiType = z.infer<
 
 export type StructureAgentUpdateApiClient = z.input<
   typeof structureAgentUpdateApiSchema
+>;
+
+export type StructureByOperateurUpdateApiType = z.infer<
+  typeof structureByOperateurUpdateApiSchema
+>;
+
+export type StructureByOperateurActualisationApiType = z.infer<
+  typeof structureByOperateurActualisationApiSchema
 >;
 
 export type StructureApiWrite = z.infer<typeof structureApiSchema>;
