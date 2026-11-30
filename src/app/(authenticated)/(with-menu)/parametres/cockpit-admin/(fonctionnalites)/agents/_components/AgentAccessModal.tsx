@@ -4,8 +4,11 @@ import Button from "@codegouvfr/react-dsfr/Button";
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { ReactElement, useEffect, useState } from "react";
 
-import { AccountStatus } from "@/app/api/users/user.util";
-import { AgentRead, PerimeterRead } from "@/types/agent.type";
+import {
+  AccountStatus,
+  AgentApiRead,
+  PerimeterApiRead,
+} from "@/types/agent.type";
 
 import { PerimeterPicker } from "./PerimeterPicker";
 
@@ -58,7 +61,7 @@ export const AgentAccessModal = ({
           priority="tertiary no outline"
           size="small"
           iconId="fr-icon-add-line"
-          onClick={() => onCreatePerimeter(agent)}
+          onClick={() => onCreatePerimeter({ agent, perimeterId })}
         >
           Créer un périmètre
         </Button>
@@ -94,15 +97,15 @@ export const ACCESS_ACTIONS: Record<
 };
 
 export type AgentAccessTarget = {
-  agent: AgentRead;
+  agent: AgentApiRead;
   perimeterId?: number;
 };
 
 type Props = {
   target: AgentAccessTarget | null;
   openCount: number;
-  perimeters: PerimeterRead[];
+  perimeters: PerimeterApiRead[];
   isSaving: boolean;
   onSubmit: (agentId: number, perimeterId: number) => Promise<boolean>;
-  onCreatePerimeter: (agent: AgentRead) => void;
+  onCreatePerimeter: (target: AgentAccessTarget) => void;
 };

@@ -1,4 +1,4 @@
-import { createPerimeterRead } from "tests/test-utils/factories/agent.factory";
+import { createPerimeterApiRead } from "tests/test-utils/factories/agent.factory";
 import { describe, expect, it } from "vitest";
 
 import { toPerimeterApiCreate } from "@/schemas/forms/base/perimeter.schema";
@@ -22,8 +22,11 @@ describe("perimeter.util", () => {
   });
 
   it("retrouve les périmètres qui couvrent déjà une zone", () => {
-    const sameZone = createPerimeterRead();
-    const otherZone = createPerimeterRead({ id: 4, zoneKey: "DEPARTEMENT:56" });
+    const sameZone = createPerimeterApiRead();
+    const otherZone = createPerimeterApiRead({
+      id: 4,
+      zoneKey: "DEPARTEMENT:56",
+    });
 
     expect(findPerimetersInZone([sameZone, otherZone], finistere)).toEqual([
       sameZone,

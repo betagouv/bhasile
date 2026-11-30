@@ -6,7 +6,7 @@ import { getAccountStatus } from "@/app/api/users/user.util";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { getNow } from "@/app/utils/now.util";
 import { AgentApiCreate, AgentApiUpdate } from "@/schemas/api/agent.schema";
-import { AgentRead } from "@/types/agent.type";
+import { AgentApiRead } from "@/types/agent.type";
 import { describeAgentAccess } from "@/utils/agent.util";
 
 import {
@@ -17,7 +17,7 @@ import {
   findAgents,
 } from "./agent.repository";
 
-export const getAgents = async (): Promise<AgentRead[]> =>
+export const getAgents = async (): Promise<AgentApiRead[]> =>
   (await excludePendingContacts(await findAgents())).map((agent) => ({
     id: agent.id,
     email: agent.email,

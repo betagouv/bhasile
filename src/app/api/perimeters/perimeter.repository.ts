@@ -30,25 +30,14 @@ export const findPerimeterById = (id: number) =>
     select: { id: true, name: true },
   });
 
-export const createPerimeter = ({ name, ...zone }: PerimeterApiCreate) =>
+export const createPerimeter = (
+  { name, ...zone }: PerimeterApiCreate,
+  role: AccessRole
+) =>
   prisma.perimeter.create({
     data: {
       name,
-      grants: { create: { role: AccessRole.ADMIN, ...zone } },
+      grants: { create: { role, ...zone } },
     },
     select: { id: true },
   });
-
-export const findZones = async () => {
-  const [departements, regions] = await Promise.all([
-    prisma.departement.findMany({
-      orderBy: { numero: "asc" },
-      select: { numero: true, name: true },
-    }),
-    prisma.region.findMany({
-      orderBy: { name: "asc" },
-      select: { id: true, name: true },
-    }),
-  ]);
-  return { departements, regions };
-};

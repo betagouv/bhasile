@@ -15,7 +15,7 @@ import {
   perimeterFormSchema,
   PerimeterFormValues,
 } from "@/schemas/forms/base/perimeter.schema";
-import { PerimeterRead, ZoneOption } from "@/types/agent.type";
+import { PerimeterApiRead, ZoneOption } from "@/types/agent.type";
 import {
   findPerimetersInZone,
   getDefaultPerimeterName,
@@ -34,7 +34,7 @@ export const PerimeterCreateModal = ({
     reset,
     setValue,
     control,
-    formState: { errors },
+    formState: { errors, isSubmitted },
   } = useForm<PerimeterFormValues>({
     resolver: zodResolver(perimeterFormSchema),
     defaultValues: EMPTY_PERIMETER,
@@ -50,9 +50,11 @@ export const PerimeterCreateModal = ({
   const perimetersInZone = zone ? findPerimetersInZone(perimeters, zone) : [];
 
   const selectZone = (nextZoneId: string): void => {
-    setValue("zoneId", nextZoneId, { shouldValidate: true });
+    setValue("zoneId", nextZoneId, { shouldValidate: isSubmitted });
     const nextZone = zoneOptions.find(({ id }) => id === nextZoneId);
-    setValue("name", nextZone ? getDefaultPerimeterName(nextZone) : "");
+    setValue("name", nextZone ? getDefaultPerimeterName(nextZone) : "", {
+      shouldValidate: isSubmitted,
+    });
   };
 
   const submit = handleSubmit(async (values) => {
@@ -144,7 +146,7 @@ const EMPTY_PERIMETER: PerimeterFormValues = {
 type Props = {
   openCount: number;
   zones: ZoneOption[];
-  perimeters: PerimeterRead[];
+  perimeters: PerimeterApiRead[];
   isSaving: boolean;
   onSubmit: (values: PerimeterFormValues) => Promise<boolean>;
 };

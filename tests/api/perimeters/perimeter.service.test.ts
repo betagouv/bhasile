@@ -3,18 +3,29 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addPerimeter,
   getPerimeters,
+  getZoneOptions,
 } from "@/app/api/perimeters/perimeter.service";
 
 const mockFindPerimeters = vi.fn();
 const mockFindPerimeterIdByName = vi.fn();
 const mockCreatePerimeter = vi.fn();
 const mockCreatePerimeterCreationEvent = vi.fn();
+const mockFindDepartements = vi.fn();
+const mockFindRegions = vi.fn();
 
 vi.mock("@/app/api/perimeters/perimeter.repository", () => ({
   findPerimeters: (...args: unknown[]) => mockFindPerimeters(...args),
   findPerimeterIdByName: (...args: unknown[]) =>
     mockFindPerimeterIdByName(...args),
   createPerimeter: (...args: unknown[]) => mockCreatePerimeter(...args),
+}));
+
+vi.mock("@/app/api/departements/departement.repository", () => ({
+  findDepartements: (...args: unknown[]) => mockFindDepartements(...args),
+}));
+
+vi.mock("@/app/api/regions/region.repository", () => ({
+  findRegions: (...args: unknown[]) => mockFindRegions(...args),
 }));
 
 vi.mock("@/app/api/user-actions/user-action.service", () => ({
@@ -86,6 +97,18 @@ describe("perimeter.service", () => {
     ]);
   });
 
+  it("liste les départements puis les régions comme zones possibles", async () => {
+    mockFindDepartements.mockResolvedValue([
+      { numero: "29", name: "Finistère" },
+    ]);
+    mockFindRegions.mockResolvedValue([{ id: 5, name: "Bretagne" }]);
+
+    expect(await getZoneOptions()).toEqual([
+      { scope: "DEPARTEMENT", id: "29", name: "Finistère" },
+      { scope: "REGION", id: "5", name: "Bretagne" },
+    ]);
+  });
+
   it("refuse un nom de périmètre déjà pris", async () => {
     mockFindPerimeterIdByName.mockResolvedValue({ id: 1 });
 
@@ -95,7 +118,7 @@ describe("perimeter.service", () => {
     expect(mockCreatePerimeter).not.toHaveBeenCalled();
   });
 
-  it("crée un périmètre sur une zone déjà couverte, sous un autre nom, le trace et renvoie son id", async () => {
+  it("crée un périmètre admin sur une zone déjà couverte, sous un autre nom, le trace et renvoie son id", async () => {
     mockFindPerimeterIdByName.mockResolvedValue(null);
     mockCreatePerimeter.mockResolvedValue({ id: 7 });
 
@@ -103,10 +126,10 @@ describe("perimeter.service", () => {
       addPerimeter({ ...finistere, name: "DDETS Finistère – SIAO" }, "POST")
     ).resolves.toEqual({ id: 7 });
 
-    expect(mockCreatePerimeter).toHaveBeenCalledWith({
-      ...finistere,
-      name: "DDETS Finistère – SIAO",
-    });
+    expect(mockCreatePerimeter).toHaveBeenCalledWith(
+      { ...finistere, name: "DDETS Finistère – SIAO" },
+      "ADMIN"
+    );
     expect(mockCreatePerimeterCreationEvent).toHaveBeenCalledWith("POST", {
       perimeterId: "7",
       name: "DDETS Finistère – SIAO",

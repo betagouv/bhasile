@@ -1,4 +1,4 @@
-import { AccountStatus } from "@/app/api/users/user.util";
+import { AccountStatus } from "@/types/agent.type";
 
 export const AGENT_STATUS_LABELS: Record<AccountStatus, string> = {
   PENDING: "En attente",

@@ -2,10 +2,10 @@
 
 import Button from "@codegouvfr/react-dsfr/Button";
 import Input from "@codegouvfr/react-dsfr/Input";
+import { useIsModalOpen } from "@codegouvfr/react-dsfr/Modal/useIsModalOpen";
 import { SegmentedControl } from "@codegouvfr/react-dsfr/SegmentedControl";
-import { ReactElement, ReactNode, useState } from "react";
+import { ReactElement, ReactNode, useRef, useState } from "react";
 
-import { AccountStatus } from "@/app/api/users/user.util";
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { formatDate } from "@/app/utils/date.util";
 import { normalizeWords } from "@/app/utils/string.util";
@@ -17,7 +17,12 @@ import {
   PerimeterFormValues,
   toPerimeterApiCreate,
 } from "@/schemas/forms/base/perimeter.schema";
-import { AgentRead, PerimeterRead, ZoneOption } from "@/types/agent.type";
+import {
+  AccountStatus,
+  AgentApiRead,
+  PerimeterApiRead,
+  ZoneOption,
+} from "@/types/agent.type";
 import { FetchState } from "@/types/fetch-state.type";
 import { AGENT_STATUS_LABELS } from "@/utils/agent.util";
 
@@ -50,7 +55,15 @@ export const AgentsManager = ({
     useModalTarget<PerimeterCreation>(perimeterCreateModal);
   const addModal = useModalTarget<AgentDraft>(agentAddModal);
   const accessModal = useModalTarget<AgentAccessTarget>(agentAccessModal);
-  const deactivateModal = useModalTarget<AgentRead>(agentDeactivateModal);
+  const deactivateModal = useModalTarget<AgentApiRead>(agentDeactivateModal);
+  const createdPerimeterId = useRef<number | undefined>(undefined);
+
+  useIsModalOpen(perimeterCreateModal, {
+    onConceal: () => {
+      perimeterModal.target?.reopen(createdPerimeterId.current);
+      createdPerimeterId.current = undefined;
+    },
+  });
 
   const { mutate: savePerimeter } = useSaveMutation(
     AGENTS_SAVE_KEY,
@@ -79,7 +92,7 @@ export const AgentsManager = ({
     },
   });
 
-  const getActions = (agent: AgentRead): ReactNode => (
+  const getActions = (agent: AgentApiRead): ReactNode => (
     <div className="flex gap-2 justify-end">
       <Button
         priority="tertiary no outline"
@@ -183,9 +196,7 @@ export const AgentsManager = ({
         isSaving={isSaving}
         onSubmit={async (values) => {
           const perimeter = await savePerimeter(values);
-          if (perimeter) {
-            perimeterModal.target?.reopen(perimeter.id);
-          }
+          createdPerimeterId.current = perimeter?.id;
           return perimeter !== null;
         }}
       />
@@ -199,7 +210,11 @@ export const AgentsManager = ({
         }
         onCreatePerimeter={(draft) =>
           perimeterModal.open({
-            reopen: (perimeterId) => addModal.open({ ...draft, perimeterId }),
+            reopen: (perimeterId) =>
+              addModal.open({
+                ...draft,
+                perimeterId: perimeterId ?? draft.perimeterId,
+              }),
           })
         }
       />
@@ -212,9 +227,13 @@ export const AgentsManager = ({
           (await saveAccess(agentId, { status: "ACTIVATED", perimeterId })) !==
           null
         }
-        onCreatePerimeter={(agent) =>
+        onCreatePerimeter={(target) =>
           perimeterModal.open({
-            reopen: (perimeterId) => accessModal.open({ agent, perimeterId }),
+            reopen: (perimeterId) =>
+              accessModal.open({
+                ...target,
+                perimeterId: perimeterId ?? target.perimeterId,
+              }),
           })
         }
       />
@@ -232,11 +251,11 @@ export const AgentsManager = ({
 const AGENTS_SAVE_KEY = "agents-save";
 
 type PerimeterCreation = {
-  reopen: (perimeterId: number) => void;
+  reopen: (perimeterId?: number) => void;
 };
 
 type Props = {
-  agents: AgentRead[];
-  perimeters: PerimeterRead[];
+  agents: AgentApiRead[];
+  perimeters: PerimeterApiRead[];
   zones: ZoneOption[];
 };

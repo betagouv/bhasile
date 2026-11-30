@@ -1,7 +1,8 @@
-import { AccountStatus } from "@/app/api/users/user.util";
 import { GrantScope } from "@/generated/prisma/enums";
 
-export type AgentRead = {
+export type AccountStatus = "PENDING" | "ACTIVATED" | "DEACTIVATED";
+
+export type AgentApiRead = {
   id: number;
   email: string;
   name: string | null;
@@ -10,7 +11,7 @@ export type AgentRead = {
   lastConnection: string | null;
 };
 
-export type PerimeterRead = {
+export type PerimeterApiRead = {
   id: number;
   name: string;
   zoneKey: string | null;

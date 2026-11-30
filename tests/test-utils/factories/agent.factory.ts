@@ -1,8 +1,8 @@
-import { AgentRead, PerimeterRead } from "@/types/agent.type";
+import { AgentApiRead, PerimeterApiRead } from "@/types/agent.type";
 
-export const createPerimeterRead = (
-  overrides: Partial<PerimeterRead> = {}
-): PerimeterRead => ({
+export const createPerimeterApiRead = (
+  overrides: Partial<PerimeterApiRead> = {}
+): PerimeterApiRead => ({
   id: 3,
   name: "DDETS Finistère",
   zoneKey: "DEPARTEMENT:29",
@@ -10,9 +10,9 @@ export const createPerimeterRead = (
   ...overrides,
 });
 
-export const createAgentRead = (
-  overrides: Partial<AgentRead> = {}
-): AgentRead => ({
+export const createAgentApiRead = (
+  overrides: Partial<AgentApiRead> = {}
+): AgentApiRead => ({
   id: 12,
   email: "agent@finistere.gouv.fr",
   name: "Jeanne Agent",

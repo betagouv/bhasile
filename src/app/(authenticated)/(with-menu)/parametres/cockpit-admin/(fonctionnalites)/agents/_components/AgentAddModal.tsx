@@ -11,7 +11,7 @@ import {
   agentFormSchema,
   AgentFormValues,
 } from "@/schemas/forms/base/agent.schema";
-import { PerimeterRead } from "@/types/agent.type";
+import { PerimeterApiRead } from "@/types/agent.type";
 
 import { PerimeterPicker } from "./PerimeterPicker";
 
@@ -81,7 +81,12 @@ export const AgentAddModal = ({
         priority="tertiary no outline"
         size="small"
         iconId="fr-icon-add-line"
-        onClick={() => onCreatePerimeter({ email: getValues("email") })}
+        onClick={() =>
+          onCreatePerimeter({
+            email: getValues("email"),
+            perimeterId: getValues("perimeterId"),
+          })
+        }
       >
         Créer un périmètre
       </Button>
@@ -102,7 +107,7 @@ export type AgentDraft = {
 type Props = {
   draft: AgentDraft | null;
   openCount: number;
-  perimeters: PerimeterRead[];
+  perimeters: PerimeterApiRead[];
   isSaving: boolean;
   onSubmit: (values: AgentFormValues) => Promise<boolean>;
   onCreatePerimeter: (draft: AgentDraft) => void;

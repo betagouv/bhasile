@@ -1,8 +1,10 @@
+import { findDepartements } from "@/app/api/departements/departement.repository";
+import { findRegions } from "@/app/api/regions/region.repository";
 import { createPerimeterCreationEvent } from "@/app/api/user-actions/user-action.service";
 import { DomainError } from "@/app/utils/domain-error.util";
-import { GrantScope } from "@/generated/prisma/enums";
+import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { PerimeterApiCreate } from "@/schemas/api/perimeter.schema";
-import { PerimeterRead, ZoneOption } from "@/types/agent.type";
+import { PerimeterApiRead, ZoneOption } from "@/types/agent.type";
 import { toZoneKey } from "@/utils/perimeter.util";
 
 import {
@@ -10,10 +12,9 @@ import {
   findPerimeterById,
   findPerimeterIdByName,
   findPerimeters,
-  findZones,
 } from "./perimeter.repository";
 
-export const getPerimeters = async (): Promise<PerimeterRead[]> =>
+export const getPerimeters = async (): Promise<PerimeterApiRead[]> =>
   (await findPerimeters()).map(({ id, name, grants }) => {
     const [grant] = grants;
     if (grant?.scope === GrantScope.DEPARTEMENT && grant.departementNumero) {
@@ -36,7 +37,10 @@ export const getPerimeters = async (): Promise<PerimeterRead[]> =>
   });
 
 export const getZoneOptions = async (): Promise<ZoneOption[]> => {
-  const { departements, regions } = await findZones();
+  const [departements, regions] = await Promise.all([
+    findDepartements(),
+    findRegions(),
+  ]);
   return [
     ...departements.map(({ numero, name }) => ({
       scope: GrantScope.DEPARTEMENT,
@@ -58,7 +62,7 @@ export const addPerimeter = async (
   if (await findPerimeterIdByName(input.name)) {
     throw new DomainError(`Un périmètre s’appelle déjà « ${input.name} »`, 409);
   }
-  const perimeter = await createPerimeter(input);
+  const perimeter = await createPerimeter(input, AccessRole.ADMIN);
 
   createPerimeterCreationEvent(method, {
     perimeterId: String(perimeter.id),

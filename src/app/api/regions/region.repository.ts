@@ -9,3 +9,9 @@ export const findRegionIdByName = async (
   });
   return region?.id;
 };
+
+export const findRegions = () =>
+  prisma.region.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });

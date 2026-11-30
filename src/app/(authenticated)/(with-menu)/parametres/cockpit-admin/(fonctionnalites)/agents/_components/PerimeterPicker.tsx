@@ -3,7 +3,7 @@ import { Select } from "@codegouvfr/react-dsfr/Select";
 import { ReactElement, useState } from "react";
 
 import { normalizeAccents } from "@/app/utils/string.util";
-import { PerimeterRead } from "@/types/agent.type";
+import { PerimeterApiRead } from "@/types/agent.type";
 
 export const PerimeterPicker = ({
   perimeters,
@@ -13,14 +13,9 @@ export const PerimeterPicker = ({
 }: Props): ReactElement => {
   const [search, setSearch] = useState("");
   const matches = filterPerimeters(perimeters, search);
-
-  const changeSearch = (nextSearch: string): void => {
-    setSearch(nextSearch);
-    const nextMatches = filterPerimeters(perimeters, nextSearch);
-    if (!nextMatches.some(({ id }) => id === perimeterId)) {
-      onChange(nextMatches[0]?.id);
-    }
-  };
+  const selected = perimeters.find(({ id }) => id === perimeterId);
+  const options =
+    selected && !matches.includes(selected) ? [selected, ...matches] : matches;
 
   return (
     <>
@@ -30,7 +25,7 @@ export const PerimeterPicker = ({
         nativeInputProps={{
           type: "search",
           value: search,
-          onChange: (event) => changeSearch(event.target.value),
+          onChange: (event) => setSearch(event.target.value),
         }}
       />
       <Select
@@ -50,7 +45,7 @@ export const PerimeterPicker = ({
             ? "Aucun périmètre ne correspond"
             : "Choisir un périmètre"}
         </option>
-        {matches.map((perimeter) => (
+        {options.map((perimeter) => (
           <option key={perimeter.id} value={perimeter.id}>
             {perimeter.name}
           </option>
@@ -61,9 +56,9 @@ export const PerimeterPicker = ({
 };
 
 const filterPerimeters = (
-  perimeters: PerimeterRead[],
+  perimeters: PerimeterApiRead[],
   search: string
-): PerimeterRead[] =>
+): PerimeterApiRead[] =>
   perimeters.filter(({ name, zoneLabel }) =>
     normalizeAccents(`${name} ${zoneLabel}`).includes(
       normalizeAccents(search.trim())
@@ -71,7 +66,7 @@ const filterPerimeters = (
   );
 
 type Props = {
-  perimeters: PerimeterRead[];
+  perimeters: PerimeterApiRead[];
   perimeterId: number | undefined;
   onChange: (perimeterId: number | undefined) => void;
   errorMessage?: string;

@@ -3,7 +3,7 @@
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { ReactElement } from "react";
 
-import { AgentRead } from "@/types/agent.type";
+import { AgentApiRead } from "@/types/agent.type";
 
 export const AgentDeactivateModal = ({
   agent,
@@ -45,7 +45,7 @@ export const agentDeactivateModal = createModal({
 });
 
 type Props = {
-  agent: AgentRead | null;
+  agent: AgentApiRead | null;
   isSaving: boolean;
   onConfirm: (agentId: number) => Promise<boolean>;
 };

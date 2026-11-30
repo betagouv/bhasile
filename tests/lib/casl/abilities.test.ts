@@ -699,16 +699,20 @@ describe.each([
     );
   });
 
-  it("rejette un agent admin de sa région en 403", () => {
-    expect(() =>
-      assertAccess(
-        createSessionUser({
-          grants: [
-            createSessionGrant({ role: AccessRole.ADMIN, regionIds: [1] }),
-          ],
-        })
-      )
-    ).toThrow(expect.objectContaining({ status: 403 }));
+  it.each([
+    ["un agent national", createNationalAgent()],
+    [
+      "un agent admin de sa région",
+      createSessionUser({
+        grants: [
+          createSessionGrant({ role: AccessRole.ADMIN, regionIds: [1] }),
+        ],
+      }),
+    ],
+  ])("rejette %s en 403", (_, user) => {
+    expect(() => assertAccess(user)).toThrow(
+      expect.objectContaining({ status: 403 })
+    );
   });
 });
 
