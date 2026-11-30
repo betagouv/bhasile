@@ -1,4 +1,5 @@
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
+import { AccountStatus } from "@/types/agent.type";
 import { SessionGrant } from "@/types/global";
 
 import { GrantDb, PerimeterDb, UserWithGrants } from "./user.db.type";
@@ -15,8 +16,6 @@ export const getAccountStatus = (user: {
   }
   return user.deactivatedAt ? "DEACTIVATED" : "PENDING";
 };
-
-export type AccountStatus = "PENDING" | "ACTIVATED" | "DEACTIVATED";
 
 export const isAgentUser = (
   user: Pick<UserWithGrants, "isSuperAdmin" | "operateurId" | "perimeter">

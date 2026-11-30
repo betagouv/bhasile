@@ -14,6 +14,7 @@ import {
   Structure,
 } from "@/generated/prisma/client";
 import {
+  assertAgentsManagementAccess,
   assertCockpitAdminAccess,
   canAbilityReadCpom,
   canAbilityReadOperateur,
@@ -682,21 +683,34 @@ describe("Permissions : canAccessApp", () => {
   });
 });
 
-describe("Permissions : assertCockpitAdminAccess", () => {
+describe.each([
+  ["assertCockpitAdminAccess", assertCockpitAdminAccess],
+  ["assertAgentsManagementAccess", assertAgentsManagementAccess],
+])("Permissions : %s", (_, assertAccess) => {
   it("laisse passer un superadmin", () => {
     expect(() =>
-      assertCockpitAdminAccess(createSessionUser({ isSuperAdmin: true }))
+      assertAccess(createSessionUser({ isSuperAdmin: true }))
     ).not.toThrow();
   });
 
   it("rejette un utilisateur déconnecté en 401", () => {
-    expect(() => assertCockpitAdminAccess(undefined)).toThrow(
+    expect(() => assertAccess(undefined)).toThrow(
       expect.objectContaining({ status: 401 })
     );
   });
 
-  it("rejette un agent qui n'est pas superadmin en 403", () => {
-    expect(() => assertCockpitAdminAccess(createNationalAgent())).toThrow(
+  it.each([
+    ["un agent national", createNationalAgent()],
+    [
+      "un agent admin de sa région",
+      createSessionUser({
+        grants: [
+          createSessionGrant({ role: AccessRole.ADMIN, regionIds: [1] }),
+        ],
+      }),
+    ],
+  ])("rejette %s en 403", (_, user) => {
+    expect(() => assertAccess(user)).toThrow(
       expect.objectContaining({ status: 403 })
     );
   });

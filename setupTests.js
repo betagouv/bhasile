@@ -27,11 +27,22 @@ if (
 
 // Le runtime DSFR n'est pas chargé en jsdom : createModal().open()/close() l'appellent.
 // jsdom rend un <dialog> sans `open` en display: none, ce qui empêche focus et saisie.
+// Comme le runtime, une seule modale reste ouverte et les événements dsfr.* sont émis.
 if (typeof window !== "undefined" && !window.dsfr) {
+  const conceal = (element) => {
+    element?.removeAttribute("open");
+    element?.dispatchEvent(new Event("dsfr.conceal"));
+  };
   window.dsfr = (element) => ({
     modal: {
-      disclose: () => element?.setAttribute("open", ""),
-      conceal: () => element?.removeAttribute("open"),
+      disclose: () => {
+        document
+          .querySelectorAll("dialog[open]")
+          .forEach((dialog) => dialog !== element && conceal(dialog));
+        element?.setAttribute("open", "");
+        element?.dispatchEvent(new Event("dsfr.disclose"));
+      },
+      conceal: () => conceal(element),
     },
   });
 }

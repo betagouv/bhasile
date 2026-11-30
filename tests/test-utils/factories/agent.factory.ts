@@ -1,0 +1,23 @@
+import { AgentApiRead, PerimeterApiRead } from "@/types/agent.type";
+
+export const createPerimeterApiRead = (
+  overrides: Partial<PerimeterApiRead> = {}
+): PerimeterApiRead => ({
+  id: 3,
+  name: "DDETS Finistère",
+  zoneKey: "DEPARTEMENT:29",
+  zoneLabel: "29 – Finistère",
+  ...overrides,
+});
+
+export const createAgentApiRead = (
+  overrides: Partial<AgentApiRead> = {}
+): AgentApiRead => ({
+  id: 12,
+  email: "agent@finistere.gouv.fr",
+  name: "Jeanne Agent",
+  status: "PENDING",
+  perimeter: null,
+  lastConnection: "2026-11-02T09:00:00.000Z",
+  ...overrides,
+});
