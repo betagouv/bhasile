@@ -1,4 +1,5 @@
-import { vi } from "vitest";
+import { waitFor } from "@testing-library/react";
+import { expect, vi } from "vitest";
 
 export const mockFetch = vi.fn();
 
@@ -11,6 +12,23 @@ export const toJsonResponse = (status: number, payload: unknown) => ({
   ok: status < 400,
   json: () => Promise.resolve(payload),
 });
+
+export const expectJsonRequest = async (
+  url: string,
+  method: string,
+  body: unknown
+): Promise<void> => {
+  await waitFor(() =>
+    expect(mockFetch).toHaveBeenCalledWith(
+      url,
+      expect.objectContaining({ method })
+    )
+  );
+  const [, init] = mockFetch.mock.calls.findLast(
+    ([input, options]) => input === url && options?.method === method
+  )!;
+  expect(JSON.parse(init.body)).toEqual(body);
+};
 
 type StructureLike = { id: number };
 

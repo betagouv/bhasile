@@ -1,9 +1,16 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
+  createBretagnePerimeterApiRead,
   createMorbihanPerimeterApiRead,
   createPerimeterApiRead,
 } from "tests/test-utils/factories/agent.factory";
+import {
+  expectJsonRequest,
+  installMockFetch,
+  mockFetch,
+  toJsonResponse,
+} from "tests/test-utils/http.mock";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountCreateForm } from "@/app/(authenticated)/(with-menu)/parametres/acces/_components/AccountCreateForm";
@@ -17,21 +24,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 const finistere = createPerimeterApiRead();
-const bretagne = createPerimeterApiRead({
-  id: 5,
-  name: "DREETS Bretagne",
-  scope: "REGION",
-  zoneKey: "REGION:53",
-  zoneLabel: "Bretagne",
-  zoneName: "Bretagne",
-});
-
+const bretagne = createBretagnePerimeterApiRead();
 const morbihan = createMorbihanPerimeterApiRead();
 
-const renderForm = (perimeters = [finistere, bretagne]) =>
-  render(renderFormElement(perimeters));
-
-const renderFormElement = (perimeters = [finistere, bretagne]) => (
+const form = (perimeters = [finistere, bretagne]) => (
   <FetchStateProvider>
     <AccountCreateForm
       perimeters={perimeters}
@@ -43,22 +39,16 @@ const renderFormElement = (perimeters = [finistere, bretagne]) => (
   </FetchStateProvider>
 );
 
-const lastRequestBody = (): unknown =>
-  JSON.parse(vi.mocked(global.fetch).mock.lastCall![1]!.body as string);
-
 describe("AccountCreateForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 201,
-      json: () => Promise.resolve({ id: 7 }),
-    });
+    installMockFetch();
+    mockFetch.mockResolvedValue(toJsonResponse(201, { id: morbihan.id }));
   });
 
   it("crée un compte rattaché à l'entité choisie puis revient à la liste", async () => {
     const user = userEvent.setup();
-    renderForm();
+    render(form());
 
     await user.type(screen.getByLabelText("Email"), "jeremie@var.gouv.fr");
     await user.selectOptions(screen.getByLabelText("Entité rattachement"), "3");
@@ -71,31 +61,26 @@ describe("AccountCreateForm", () => {
 
     await user.click(screen.getByRole("button", { name: "Créer le compte" }));
 
-    await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith("/parametres/acces")
-    );
-    expect(global.fetch).toHaveBeenCalledWith(
-      "/api/agents",
-      expect.objectContaining({ method: "POST" })
-    );
-    expect(lastRequestBody()).toEqual({
+    await expectJsonRequest("/api/agents", "POST", {
       email: "jeremie@var.gouv.fr",
       perimeterId: 3,
     });
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith("/parametres/acces")
+    );
   });
 
   it("ne propose que les entités de l'échelle choisie", async () => {
     const user = userEvent.setup();
-    renderForm();
+    render(form());
 
     await user.selectOptions(
       screen.getByLabelText("Échelle rattachement"),
       "REGION"
     );
-    const entity = screen.getByLabelText("Entité rattachement");
 
     expect(
-      within(entity)
+      within(screen.getByLabelText("Entité rattachement"))
         .getAllByRole("option")
         .map((option) => option.textContent)
     ).toEqual(["Choisir une entité", "DREETS Bretagne · Bretagne"]);
@@ -103,7 +88,7 @@ describe("AccountCreateForm", () => {
 
   it("refuse la création sans entité choisie", async () => {
     const user = userEvent.setup();
-    renderForm();
+    render(form());
 
     await user.type(screen.getByLabelText("Email"), "jeremie@var.gouv.fr");
     await user.click(screen.getByRole("button", { name: "Créer le compte" }));
@@ -111,20 +96,17 @@ describe("AccountCreateForm", () => {
     expect(
       await screen.findByText("Le périmètre est requis")
     ).toBeInTheDocument();
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("affiche le message de l'API quand la création du compte échoue", async () => {
     const user = userEvent.setup();
-    vi.mocked(global.fetch).mockResolvedValue({
-      ok: false,
-      status: 409,
-      json: () =>
-        Promise.resolve({
-          error: "Un compte existe déjà pour jeremie@var.gouv.fr",
-        }),
-    } as Response);
-    renderForm();
+    mockFetch.mockResolvedValue(
+      toJsonResponse(409, {
+        error: "Un compte existe déjà pour jeremie@var.gouv.fr",
+      })
+    );
+    render(form());
 
     await user.type(screen.getByLabelText("Email"), "jeremie@var.gouv.fr");
     await user.selectOptions(screen.getByLabelText("Entité rattachement"), "3");
@@ -137,9 +119,9 @@ describe("AccountCreateForm", () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it("crée un périmètre manquant et le choisit comme entité", async () => {
+  it("crée un périmètre manquant et le choisit comme entité, avant comme après le rafraîchissement", async () => {
     const user = userEvent.setup();
-    const { rerender } = render(renderFormElement());
+    const { rerender } = render(form());
 
     await user.click(
       screen.getByRole("button", { name: "Créer un périmètre" })
@@ -153,13 +135,7 @@ describe("AccountCreateForm", () => {
       within(dialog).getByRole("button", { name: "Créer le périmètre" })
     );
 
-    await waitFor(() =>
-      expect(global.fetch).toHaveBeenCalledWith(
-        "/api/perimeters",
-        expect.objectContaining({ method: "POST" })
-      )
-    );
-    expect(lastRequestBody()).toEqual({
+    await expectJsonRequest("/api/perimeters", "POST", {
       scope: "DEPARTEMENT",
       departementNumero: "56",
       name: "DDETS Morbihan",
@@ -171,7 +147,7 @@ describe("AccountCreateForm", () => {
       screen.getByText(/Toutes les structures du département/)
     ).toHaveTextContent("Morbihan");
 
-    rerender(renderFormElement([finistere, bretagne, morbihan]));
+    rerender(form([finistere, bretagne, morbihan]));
     expect(screen.getByLabelText("Entité rattachement")).toHaveValue("7");
   });
 });

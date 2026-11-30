@@ -95,29 +95,28 @@ Mise en prod du basculement :
 2. déployer #1774 : la migration supprime `EmailPattern`, `User.emailPatternId` et `User.isAgent` ;
 3. lancer `yarn one-off 20261104-clean-grants-and-emails [--dry-run]` : supprime les binômes sans user ni périmètre (anciens patterns) et les binômes personnels des agents, normalise les emails des users et des contacts. Entre 2 et 3, les binômes des agents sont déjà ignorés ; seuls les contacts à l'email en majuscules perdent leurs droits.
 
-## Gestion des comptes « Services de l'État »
+## Gestion des agents
 
-Un superadmin gère les agents dans **Paramètres → Gérer les comptes et accès** (`/parametres/acces`, règle CASL `canManageAgents`, sujet `User`). La tuile « Agents et périmètres » du cockpit y mène aussi. L'onglet « Opérateur » et les filtres Opérateurs et Types sont inactifs pour l'instant.
+Un superadmin gère les agents dans **Paramètres → Gérer les comptes et accès** (`/parametres/acces`, règle CASL `canManageAgents`, sujet `User`) :
 
-- **Liste** : recherche par nom ou email, filtre Zone (périmètres qui recoupent les départements choisis ; nationaux et comptes sans périmètre toujours gardés), filtre par statut, tri par nom, email ou rattachement. Par défaut : en attente, puis actifs, puis désactivés. Le filtre Zone est le filtre global de l'application (`filtersPages`) : il suit l'utilisateur entre cette page, les structures, les CPOM et les statistiques.
-- **Rattachement** : une échelle (département, région, national) puis une entité, c'est-à-dire un périmètre. Affiché en lecture seule : « Administrer » sur la zone d'un périmètre départemental ou régional, « Voir » sur tout le territoire pour tous. Un périmètre national (aucun binôme) n'affiche que « Voir ». Un périmètre dont les binômes ne désignent aucune zone valide est affiché « Sans zone » : il ne donne aucun droit d'administration.
-- **Périmètre** : départemental ou régional, un binôme `ADMIN` sur la zone, nom unique pré-rempli (« DDETS Finistère »). Les périmètres déjà définis sur la même zone sont signalés avant création. Un périmètre manquant se crée depuis le champ Entité, sans quitter la page.
-- **Fiche** (`/parametres/acces/[id]`) : **valider** un compte en attente (« Examiner » dans la liste y mène), **changer** l'entité d'un agent actif, **réactiver** un compte désactivé : une entité est toujours exigée. La fiche affiche la date de dernière connexion, ou « Jamais connecté ».
-- **Désactiver** un agent actif depuis sa fiche (refusé sinon) : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation. La suppression d'un compte n'existe pas : l'historique (messages, traces) doit rester rattaché.
-- **Créer un compte** (`/parametres/acces/ajout`) pour un agent jamais connecté : compte créé activé, droits dès la première connexion ProConnect.
+- **Périmètre** : départemental ou régional, un binôme `ADMIN` sur la zone, nom unique pré-rempli (« DDETS Finistère »). Les périmètres déjà définis sur la même zone sont signalés avant création. Un binôme sans zone valide est affiché « Sans zone ».
+- **Valider** un compte en attente, **changer** le périmètre d'un agent actif, **réactiver** un compte désactivé : un périmètre est toujours exigé.
+- **Désactiver** un agent actif (refusé sinon) : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation. Pas de suppression : l'historique reste rattaché.
+- **Ajouter** un agent jamais connecté par son email : compte créé activé, droits dès la première connexion ProConnect.
+- Le filtre Zone de la liste est le filtre global (`filtersPages`).
 - Opérateurs et superadmins n'y figurent pas, ni les contacts de structure en attente (email présent dans `Contact`). Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
-- **Limite connue** : un agent en attente dont l'email figure aussi dans `Contact` ne peut pas être validé depuis cette page. Il n'est pas listé, son ajout est refusé (409, compte existant) et la modification de son accès renvoie 404. Même refus à l'ajout pour un email déjà rattaché à un opérateur ou à un superadmin.
+- **Limite connue** : un agent en attente dont l'email figure aussi dans `Contact` ne peut pas être validé depuis le cockpit. Il n'est pas listé, son ajout est refusé (409, compte existant) et la modification de son accès renvoie 404. Même refus à l'ajout pour un email déjà rattaché à un opérateur ou à un superadmin.
 
 ## Reste à faire
 
 1. **Gestion des accès** :
    - écran de demande d'accès après ProConnect ;
-   - création d'accès par les agents admin et par les opérateurs (les superadmins le font déjà depuis « Gérer les comptes et accès ») ;
+   - création d'accès par les agents admin et par les opérateurs (les superadmins le font déjà depuis le cockpit) ;
    - API de gestion des binômes : un seul propriétaire, cible conforme au `scope`, hiérarchie stricte, refus d'un binôme déjà couvert par un droit égal ou supérieur sur une zone englobante (écriture Bretagne ⇒ pas d'écriture Finistère) ;
    - un admin ajoute ou retire un binôme dont la cible est dans son périmètre d'admin ; un admin opérateur ne gère que les users de son opérateur ;
    - désactivation par un admin qui couvre **tous** les binômes du user (inclusion complète) ; un agent national n'est géré que par un superadmin ;
    - affichage de la désactivation dans la messagerie ;
-   - gestion des comptes : pouvoir valider un agent en attente qui est aussi contact (voir la limite connue ci-dessus).
+   - cockpit : pouvoir valider un agent en attente qui est aussi contact (voir la limite connue ci-dessus).
 2. **Ouverture aux opérateurs** :
    - authentification via ProConnect, seul accès depuis la suppression du formulaire opérateur par mot de passe ;
    - initialisation des structures sans formulaire de finalisation ni transformation `CREATION` (36 au 27/11/2026, hors PRAHDA et NH) : invisibles et `A_INITIALISER` depuis la suppression du formulaire opérateur, il faut un point d'entrée qui crée leur formulaire de finalisation ;

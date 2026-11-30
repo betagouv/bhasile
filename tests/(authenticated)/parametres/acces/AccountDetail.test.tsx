@@ -1,15 +1,22 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   createAgentApiRead,
   createMorbihanPerimeterApiRead,
+  createNationalPerimeterApiRead,
   createPerimeterApiRead,
 } from "tests/test-utils/factories/agent.factory";
+import {
+  expectJsonRequest,
+  installMockFetch,
+  mockFetch,
+  toJsonResponse,
+} from "tests/test-utils/http.mock";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountDetail } from "@/app/(authenticated)/(with-menu)/parametres/acces/_components/AccountDetail";
 import { FetchStateProvider } from "@/contexts/FetchStateContext";
-import { AgentApiRead } from "@/types/agent.type";
+import { AgentApiRead, PerimeterApiRead } from "@/types/agent.type";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -19,33 +26,24 @@ vi.mock("next/navigation", () => ({
 const finistere = createPerimeterApiRead();
 const morbihan = createMorbihanPerimeterApiRead();
 
-const renderDetail = (agent: AgentApiRead) =>
+const renderDetail = (
+  agent: AgentApiRead,
+  perimeters: PerimeterApiRead[] = [finistere, morbihan]
+) =>
   render(
     <FetchStateProvider>
-      <AccountDetail
-        agent={agent}
-        perimeters={[finistere, morbihan]}
-        zones={[]}
-      />
+      <AccountDetail agent={agent} perimeters={perimeters} zones={[]} />
     </FetchStateProvider>
   );
 
-const expectAccessRequest = async (body: unknown): Promise<void> => {
-  await waitFor(() =>
-    expect(global.fetch).toHaveBeenCalledWith(
-      "/api/agents/12",
-      expect.objectContaining({ method: "PUT" })
-    )
-  );
-  expect(
-    JSON.parse(vi.mocked(global.fetch).mock.lastCall![1]!.body as string)
-  ).toEqual(body);
-};
+const expectAccessRequest = (body: unknown): Promise<void> =>
+  expectJsonRequest("/api/agents/12", "PUT", body);
 
 describe("AccountDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    installMockFetch();
+    mockFetch.mockResolvedValue(toJsonResponse(200, {}));
   });
 
   it("valide un compte en attente une fois son entité choisie", async () => {
@@ -111,43 +109,26 @@ describe("AccountDetail", () => {
     await expectAccessRequest({ status: "ACTIVATED", perimeterId: 3 });
   });
 
-  it("affiche l'email verrouillé et la dernière connexion", () => {
-    renderDetail(createAgentApiRead());
+  it.each([
+    ["2026-11-02T09:00:00.000Z", "Dernière connexion : 02/11/2026"],
+    [null, "Jamais connecté"],
+  ])(
+    "affiche l'email verrouillé et la dernière connexion (%s)",
+    (lastConnection, expected) => {
+      renderDetail(createAgentApiRead({ lastConnection }));
 
-    expect(screen.getByLabelText("Adresse email")).toHaveValue(
-      "agent@finistere.gouv.fr"
-    );
-    expect(
-      screen.getByText("Dernière connexion : 02/11/2026")
-    ).toBeInTheDocument();
-  });
-
-  it("signale un compte qui ne s'est jamais connecté", () => {
-    renderDetail(createAgentApiRead({ lastConnection: null }));
-
-    expect(screen.getByText("Jamais connecté")).toBeInTheDocument();
-  });
+      expect(screen.getByLabelText("Adresse email")).toHaveValue(
+        "agent@finistere.gouv.fr"
+      );
+      expect(screen.getByText(expected)).toBeInTheDocument();
+    }
+  );
 
   it("n'annonce que la lecture nationale pour un périmètre national", () => {
-    const national = createPerimeterApiRead({
-      id: 1,
-      name: "Administration centrale",
-      scope: "NATIONAL",
-      zoneKey: null,
-      zoneLabel: "National",
-      zoneName: null,
-    });
-    render(
-      <FetchStateProvider>
-        <AccountDetail
-          agent={createAgentApiRead({
-            status: "ACTIVATED",
-            perimeter: national,
-          })}
-          perimeters={[national]}
-          zones={[]}
-        />
-      </FetchStateProvider>
+    const national = createNationalPerimeterApiRead();
+    renderDetail(
+      createAgentApiRead({ status: "ACTIVATED", perimeter: national }),
+      [national]
     );
 
     expect(screen.getByText("Voir")).toBeInTheDocument();
@@ -163,14 +144,9 @@ describe("AccountDetail", () => {
       zoneLabel: "Sans zone",
       zoneName: null,
     });
-    render(
-      <FetchStateProvider>
-        <AccountDetail
-          agent={createAgentApiRead({ status: "ACTIVATED", perimeter: noZone })}
-          perimeters={[finistere, noZone]}
-          zones={[]}
-        />
-      </FetchStateProvider>
+    renderDetail(
+      createAgentApiRead({ status: "ACTIVATED", perimeter: noZone }),
+      [finistere, noZone]
     );
 
     expect(screen.getByLabelText("Entité rattachement")).toHaveValue("9");
