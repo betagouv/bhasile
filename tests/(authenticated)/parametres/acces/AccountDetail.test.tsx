@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   createAgentApiRead,
+  createMorbihanPerimeterApiRead,
   createPerimeterApiRead,
 } from "tests/test-utils/factories/agent.factory";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,13 +17,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const finistere = createPerimeterApiRead();
-const morbihan = createPerimeterApiRead({
-  id: 7,
-  name: "DDETS Morbihan",
-  zoneKey: "DEPARTEMENT:56",
-  zoneLabel: "56 – Morbihan",
-  zoneName: "Morbihan",
-});
+const morbihan = createMorbihanPerimeterApiRead();
 
 const renderDetail = (agent: AgentApiRead) =>
   render(

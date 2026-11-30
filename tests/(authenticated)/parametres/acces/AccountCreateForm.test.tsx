@@ -1,6 +1,9 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createPerimeterApiRead } from "tests/test-utils/factories/agent.factory";
+import {
+  createMorbihanPerimeterApiRead,
+  createPerimeterApiRead,
+} from "tests/test-utils/factories/agent.factory";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountCreateForm } from "@/app/(authenticated)/(with-menu)/parametres/acces/_components/AccountCreateForm";
@@ -23,13 +26,7 @@ const bretagne = createPerimeterApiRead({
   zoneName: "Bretagne",
 });
 
-const morbihan = createPerimeterApiRead({
-  id: 7,
-  name: "DDETS Morbihan",
-  zoneKey: "DEPARTEMENT:56",
-  zoneLabel: "56 – Morbihan",
-  zoneName: "Morbihan",
-});
+const morbihan = createMorbihanPerimeterApiRead();
 
 const renderForm = (perimeters = [finistere, bretagne]) =>
   render(renderFormElement(perimeters));

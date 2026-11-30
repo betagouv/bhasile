@@ -1,4 +1,4 @@
-import { AccountStatus } from "@/types/agent.type";
+import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import {
   AGENT_COLUMNS,
   AgentColumn,
@@ -59,12 +59,6 @@ export const parseAccountStatus = (
   value: string | null
 ): AccountStatus | null =>
   ACCOUNT_STATUSES.find((status) => status === value) ?? null;
-
-const ACCOUNT_STATUSES: AccountStatus[] = [
-  "PENDING",
-  "ACTIVATED",
-  "DEACTIVATED",
-];
 
 export const parseSortDirection = (
   value: string | null

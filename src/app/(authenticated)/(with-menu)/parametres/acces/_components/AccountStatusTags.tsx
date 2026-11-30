@@ -4,7 +4,7 @@ import Tag from "@codegouvfr/react-dsfr/Tag";
 import { ReactElement } from "react";
 
 import { useFilterNavigation } from "@/app/hooks/useFilterNavigation";
-import { AccountStatus } from "@/types/agent.type";
+import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import { AGENT_STATUS_LABELS } from "@/utils/agent.util";
 
 export const AccountStatusTags = ({
@@ -18,7 +18,7 @@ export const AccountStatusTags = ({
       className="flex flex-wrap items-center gap-2 list-none m-0 p-0 [&>li]:p-0"
       aria-label="Filtrer par statut"
     >
-      {STATUSES.map((value) => (
+      {ACCOUNT_STATUSES.map((value) => (
         <li key={value}>
           <Tag
             small
@@ -35,8 +35,6 @@ export const AccountStatusTags = ({
     </ul>
   );
 };
-
-const STATUSES: AccountStatus[] = ["PENDING", "ACTIVATED", "DEACTIVATED"];
 
 type Props = {
   status: AccountStatus | null;

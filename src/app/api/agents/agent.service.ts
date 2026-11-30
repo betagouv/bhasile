@@ -15,6 +15,7 @@ import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AgentApiCreate, AgentApiUpdate } from "@/schemas/api/agent.schema";
 import {
+  ACCOUNT_STATUSES,
   AccountStatus,
   AgentApiRead,
   AgentsList,
@@ -154,13 +155,13 @@ const toAgentApiRead = (agent: AgentDbRead): AgentApiRead => ({
   lastConnection: agent.lastConnection?.toISOString() ?? null,
 });
 
-const countByStatus = (
-  agents: AgentApiRead[]
-): Record<AccountStatus, number> => ({
-  PENDING: agents.filter(({ status }) => status === "PENDING").length,
-  ACTIVATED: agents.filter(({ status }) => status === "ACTIVATED").length,
-  DEACTIVATED: agents.filter(({ status }) => status === "DEACTIVATED").length,
-});
+const countByStatus = (agents: AgentApiRead[]): Record<AccountStatus, number> =>
+  Object.fromEntries(
+    ACCOUNT_STATUSES.map((value) => [
+      value,
+      agents.filter(({ status }) => status === value).length,
+    ])
+  ) as Record<AccountStatus, number>;
 
 type AgentDbRead = NonNullable<Awaited<ReturnType<typeof findAgentById>>>;
 

@@ -1,7 +1,13 @@
 import { GrantScope } from "@/generated/prisma/enums";
 import { AgentColumn } from "@/types/ListColumn";
 
-export type AccountStatus = "PENDING" | "ACTIVATED" | "DEACTIVATED";
+export const ACCOUNT_STATUSES = [
+  "PENDING",
+  "ACTIVATED",
+  "DEACTIVATED",
+] as const;
+
+export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 
 export type AgentApiRead = {
   id: number;

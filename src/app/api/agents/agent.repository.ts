@@ -17,7 +17,6 @@ const manageableAgentWhere = { operateurId: null, isSuperAdmin: false };
 export const findAgents = () =>
   prisma.user.findMany({
     where: manageableAgentWhere,
-    orderBy: { email: "asc" },
     select: agentSelect,
   });
 

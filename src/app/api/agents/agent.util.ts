@@ -2,7 +2,7 @@ import { SortKind, SortValue } from "@/app/utils/list.util";
 import { normalizeWords } from "@/app/utils/string.util";
 import { GrantScope } from "@/generated/prisma/enums";
 import {
-  AccountStatus,
+  ACCOUNT_STATUSES,
   AgentApiRead,
   PerimeterScope,
 } from "@/types/agent.type";
@@ -29,7 +29,7 @@ export const sortValueForAgentColumn = (
       return { value: getPerimeterSortKey(agent), kind: "text" };
     default:
       return {
-        value: `${STATUS_RANKS[agent.status]}${getPerimeterSortKey(agent) ?? "9"}`,
+        value: `${ACCOUNT_STATUSES.indexOf(agent.status)}${getPerimeterSortKey(agent) ?? "9"}`,
         kind: "text",
       };
   }
@@ -41,12 +41,6 @@ const getPerimeterSortKey = ({ perimeter }: AgentApiRead): string | null =>
     : null;
 
 const NO_ZONE_RANK = 3;
-
-const STATUS_RANKS: Record<AccountStatus, number> = {
-  PENDING: 0,
-  ACTIVATED: 1,
-  DEACTIVATED: 2,
-};
 
 const SCOPE_RANKS: Record<PerimeterScope, number> = {
   [GrantScope.NATIONAL]: 0,

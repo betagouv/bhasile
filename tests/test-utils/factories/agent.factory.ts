@@ -12,6 +12,15 @@ export const createPerimeterApiRead = (
   ...overrides,
 });
 
+export const createMorbihanPerimeterApiRead = (): PerimeterApiRead =>
+  createPerimeterApiRead({
+    id: 7,
+    name: "DDETS Morbihan",
+    zoneKey: "DEPARTEMENT:56",
+    zoneLabel: "56 – Morbihan",
+    zoneName: "Morbihan",
+  });
+
 export const createAgentApiRead = (
   overrides: Partial<AgentApiRead> = {}
 ): AgentApiRead => ({
