@@ -39,7 +39,7 @@ export const getPermissionsFromSession = async (
   const isActivated = status === "ACTIVATED";
   const isAgent = isActivated && isAgentUser(databaseUser);
   return {
-    operateurId: databaseUser.operateurId,
+    operateurId: isActivated ? databaseUser.operateurId : null,
     isSuperAdmin: isActivated && databaseUser.isSuperAdmin,
     isAgent,
     grants: [

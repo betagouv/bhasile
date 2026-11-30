@@ -275,17 +275,18 @@ describe("statistiques-spreadsheet-download.util", () => {
       });
     });
 
-    it("renvoie un tableau vide pour la feuille 'Référés Mesures Utiles' si rmu est undefined", () => {
+    it("omet la feuille 'Référés Mesures Utiles' si rmu est absent", () => {
       const statistiquesSansRmu = {
         ...mockStatistiques,
         rmu: undefined,
       } as unknown as StatistiqueApiRead;
 
       const content = getStatistiquesDownloadContent(statistiquesSansRmu);
-      const sheet = content.sheets?.[7];
 
-      expect(sheet?.sheetName).toBe("Référés Mesures Utiles");
-      expect(sheet?.data).toEqual([]);
+      expect(content.sheets).toHaveLength(7);
+      expect(content.sheets?.map(({ sheetName }) => sheetName)).not.toContain(
+        "Référés Mesures Utiles"
+      );
     });
   });
 });
