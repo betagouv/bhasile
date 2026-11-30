@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ReactElement, useState } from "react";
 
 import { Block } from "@/app/components/common/Block";
-import { useCanUpdateStructure } from "@/app/hooks/useCanUpdateStructure";
+import { useCanDoOnStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useStructureContext } from "@/contexts/StructureContext";
 
 import { Adresses } from "./Adresses";
@@ -17,7 +17,12 @@ import { Historique } from "./Historique";
 export const DescriptionBlock = (): ReactElement => {
   const { structure } = useStructureContext();
   const router = useRouter();
-  const canEdit = useCanUpdateStructure(structure);
+  const canReadAdresses = useCanDoOnStructure(structure, "readAdresses");
+  const canEditDescription = useCanDoOnStructure(
+    structure,
+    "updateDescription"
+  );
+  const canEditAdresses = useCanDoOnStructure(structure, "updateAdresses");
 
   const tabs = [
     {
@@ -32,7 +37,7 @@ export const DescriptionBlock = (): ReactElement => {
       id: "codes",
       label: structure.isAutorisee ? "Codes DNA & FINESS" : "Codes DNA",
     },
-    ...(canEdit
+    ...(canReadAdresses
       ? [
           {
             id: "adresses",
@@ -54,6 +59,7 @@ export const DescriptionBlock = (): ReactElement => {
       iconClass="fr-icon-align-left"
       entity={structure}
       entityType="Structure"
+      canEdit={canEditDescription || canEditAdresses}
       multipleEdit={[
         {
           label: (
@@ -65,6 +71,7 @@ export const DescriptionBlock = (): ReactElement => {
           onClick: () => {
             router.push(`/structures/${structure.id}/modification/description`);
           },
+          isVisible: canEditDescription,
         },
         {
           label: (
@@ -75,6 +82,7 @@ export const DescriptionBlock = (): ReactElement => {
           onClick: () => {
             router.push(`/structures/${structure.id}/modification/adresses`);
           },
+          isVisible: canEditAdresses,
         },
       ]}
     >

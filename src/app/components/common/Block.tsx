@@ -1,5 +1,5 @@
 import { subject } from "@casl/ability";
-import { Can } from "@casl/react";
+import { useAbility } from "@casl/react";
 import Button from "@codegouvfr/react-dsfr/Button";
 import { PropsWithChildren, ReactElement } from "react";
 
@@ -19,8 +19,13 @@ export const Block = ({
   children,
   entity,
   entityType,
+  canEdit,
 }: Props): ReactElement => {
   const { isPanelOpen, setIsPanelOpen, panelRef } = useButtonsPanel();
+  const ability = useAbility();
+  const isEditable =
+    canEdit ?? ability.can("update", subject(entityType, entity));
+  const visibleEdits = multipleEdit?.filter((edit) => edit.isVisible ?? true);
 
   return (
     <div className="bg-white pt-6 px-6 pb-8 border border-default-grey rounded-[10px] border-solid overflow-hidden">
@@ -37,44 +42,42 @@ export const Block = ({
           {downloadDropdown && (
             <div className="print:hidden">{downloadDropdown}</div>
           )}
-          <Can I="update" this={subject(entityType, entity)}>
-            {onEdit && (
+          {isEditable && onEdit && (
+            <Button
+              priority="tertiary"
+              iconId="fr-icon-edit-line"
+              onClick={onEdit}
+              className="print:hidden"
+            >
+              Modifier
+            </Button>
+          )}
+          {isEditable && visibleEdits && visibleEdits.length > 0 && (
+            <div className="relative" ref={panelRef}>
               <Button
                 priority="tertiary"
                 iconId="fr-icon-edit-line"
-                onClick={onEdit}
+                onClick={() => setIsPanelOpen(!isPanelOpen)}
                 className="print:hidden"
               >
                 Modifier
               </Button>
-            )}
-            {multipleEdit && (
-              <div className="relative" ref={panelRef}>
-                <Button
-                  priority="tertiary"
-                  iconId="fr-icon-edit-line"
-                  onClick={() => setIsPanelOpen(!isPanelOpen)}
-                  className="print:hidden"
-                >
-                  Modifier
-                </Button>
-                {isPanelOpen && (
-                  <div className="absolute top-full right-0 flex flex-col items-end bg-white shadow-md z-50">
-                    {multipleEdit.map((edit, index) => (
-                      <Button
-                        key={index}
-                        priority="tertiary no outline"
-                        onClick={edit.onClick}
-                        className="whitespace-nowrap"
-                      >
-                        {edit.label}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </Can>
+              {isPanelOpen && (
+                <div className="absolute top-full right-0 flex flex-col items-end bg-white shadow-md z-50">
+                  {visibleEdits.map((edit, index) => (
+                    <Button
+                      key={index}
+                      priority="tertiary no outline"
+                      onClick={edit.onClick}
+                      className="whitespace-nowrap"
+                    >
+                      {edit.label}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
       {children}
@@ -92,7 +95,9 @@ type Props = PropsWithChildren<{
   multipleEdit?: {
     label: ReactElement;
     onClick: () => void;
+    isVisible?: boolean;
   }[];
   entity: StructureApiRead | CpomApiRead | OperateurApiRead;
   entityType: "Structure" | "Cpom" | "Operateur";
+  canEdit?: boolean;
 }>;

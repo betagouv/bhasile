@@ -6,6 +6,7 @@ import { ReactElement } from "react";
 import { Block } from "@/app/components/common/Block";
 import { DocumentDownloadDropdown } from "@/app/components/download/DocumentDownloadDropdown";
 import { InformationCard } from "@/app/components/InformationCard";
+import { useCanDoOnStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useUserAction } from "@/app/hooks/useUserAction";
 import { getTypePlacesDownloadContent } from "@/app/utils/spreadsheet-download/structure-spreadsheet-download.util";
 import { getMostRecentMillesime } from "@/app/utils/structure.util";
@@ -18,6 +19,7 @@ export const TypePlaceBlock = ({ startYear, endYear }: Props): ReactElement => {
   const { structure } = useStructureContext();
   const router = useRouter();
   const { trackTypePlacesSpreadsheetExport } = useUserAction();
+  const canEdit = useCanDoOnStructure(structure, "updateTypePlaces");
 
   const currentTypologie = getMostRecentMillesime(
     structure.structureTypologies
@@ -32,6 +34,7 @@ export const TypePlaceBlock = ({ startYear, endYear }: Props): ReactElement => {
       }}
       entity={structure}
       entityType="Structure"
+      canEdit={canEdit}
       downloadDropdown={
         <DocumentDownloadDropdown
           downloadContent={getTypePlacesDownloadContent(structure)}

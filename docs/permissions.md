@@ -25,7 +25,7 @@ Plusieurs périmètres peuvent couvrir la même zone.
 - **En attente** : droits de contact seulement (\*).
 - **Superadmin** : tous les droits, hors messagerie (ni message, ni fichier, ni accusé de lecture), dont le cockpit admin (`/parametres/cockpit-admin`, ouvert dans `pages.ts` par `canAccessCockpitAdmin`, sujet CASL `CockpitAdmin`).
 - **Agent** : rattaché obligatoirement à un unique périmètre. Droits : la lecture nationale, commune à tous les agents et calculée, plus les binômes de son périmètre (aujourd'hui `ADMIN` sur sa région ou son département). Un périmètre national n'a aucun binôme : aucun agent n'écrit au niveau national, seul le superadmin a tous les droits.
-- **Opérateur** : binômes « rôle × zone » attribués un à un, limités à son opérateur, plus ses droits de contact (\*). Aujourd'hui en lecture seule, sur les structures finalisées et les CPOM de son opérateur ; certains champs lui sont masqués, et les RMU ne lui sont pas montrés (voir plus bas).
+- **Opérateur** : binômes « rôle × zone » attribués un à un, limités à son opérateur, plus ses droits de contact (\*). Il lit les structures finalisées et les CPOM de son opérateur ; certains champs lui sont masqués, et les RMU ne lui sont pas montrés (voir plus bas). Un binôme `EDITEUR` ou `ADMIN` lui ouvre en plus une partie de l'écriture sur ces structures, derrière le flag `NEXT_PUBLIC_OUVERT_OPERATEURS` (voir « Écriture opérateur »).
 - **Activé sans périmètre ni opérateur** : droits de contact seulement (\*).
 
 (\*) Droits de contact : un user non-agent qui figure comme contact (même email) dans la version affichée d'une structure finalisée lit cette structure, sans validation préalable. Avant la finalisation, les contacts n'ont été saisis que par l'opérateur et ne donnent rien. Seulement si `CONTACT_ACCESS_ENABLED=true`.
@@ -74,10 +74,28 @@ Les données sont filtrées par CASL (`rules.ts`) ; les pages, par `canAccessPag
 Champs masqués sur la fiche structure :
 
 - **Non-agents** : commentaires des budgets, de la structure comme de ses CPOM (`hideAgentOnlyFields`), et ceux des budgets sur la fiche CPOM (`getCpomById`). Le reste de la fiche est visible, CPOM compris, mais l'historique ne renvoie pas vers la page du CPOM pour le moment.
-- **Sans droit d'écriture sur la structure**, agent ou non : notes et rue des adresses (`getReadableNotes`, `getReadableAdresses`), car l'adresse d'un lieu d'hébergement est sensible. Le code postal et la commune restent affichés.
-- **Agents éditeurs seulement** : notes, et bandeaux « Je finalise la création » et « J'actualise cette structure », dont les pages sont gardées par `ModificationGuard`. Aujourd'hui seuls les agents reçoivent `update Structure`, le droit d'écriture suffit donc.
+- **Rue des adresses d'hébergement** (`getReadableAdresses`, action `readAdresses`) : visible des agents qui peuvent modifier la structure et de tout user opérateur, lecteur compris, sur les structures de son opérateur. Masquée aux autres, car l'adresse d'un lieu d'hébergement est sensible ; le code postal et la commune restent affichés.
+- **Agents éditeurs seulement** (`update Structure`) : notes (`getReadableNotes`), bandeau « Je finalise la création » et ses pages.
 
-Un contact a exactement les droits d'un user opérateur lecteur sur les structures où il figure.
+Un contact a les droits d'un user opérateur lecteur sur les structures où il figure, sans les adresses d'hébergement.
+
+### Écriture opérateur
+
+`update Structure` reste réservé aux agents. Les opérateurs reçoivent des actions dédiées, que les agents éditeurs reçoivent aussi : seuls les écrans et les routes qui testent ces actions s'ouvrent à eux (liste blanche). Tout contrôle qui ne teste que `update Structure` (`canUpdateStructure`, `useCanUpdateStructure`, le bouton « Modifier » par défaut de `Block`) reste fermé aux opérateurs. Un nouvel écran d'écriture leur est donc fermé tant qu'il ne teste pas explicitement l'une des actions ci-dessous.
+
+| Action CASL                 | Ce qu'elle ouvre                                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `updateDescription`         | public, contacts, adresse administrative (même département), antennes, DNA, FINESS (page `modification/description`)         |
+| `updateAdresses`            | adresses d'hébergement (page `modification/adresses`)                                                                        |
+| `updateTypePlaces`          | types de places (page `modification/type-places`, étape 1 de l'actualisation)                                                |
+| `updateDocumentsFinanciers` | documents financiers et suppression de leurs fichiers (page `modification/documents-financiers`, étape 2 de l'actualisation) |
+
+Restent réservés aux agents : budgets et indicateurs, contrôle qualité, actes administratifs, notes, historique, finalisation, étapes 3 et 4 et validation de l'actualisation, transformations, justification des anomalies, tarification et messagerie.
+
+- **Règle** : un binôme opérateur `EDITEUR` ou `ADMIN` donne ces actions sur les structures de sa zone qui appartiennent à son opérateur (`operateurId`). Le sujet CASL doit donc porter `operateurId` (`toStructureScope`, `findStructureScope`) : sans lui, l'accès est refusé en silence.
+- **Flag** : `NEXT_PUBLIC_OUVERT_OPERATEURS=true` ouvre ces actions ; absent ou à `false`, tout opérateur est en lecture seule. Il est lu dans `rules.ts`, côté serveur comme côté client, d'où le préfixe `NEXT_PUBLIC_`.
+- **API** : `PUT /api/structures/[id]` et `PUT /api/structures/[id]/actualisation` gardent le schéma agent pour qui a `update Structure`. Pour un opérateur, un schéma réduit (`structureByOperateurUpdateApiSchema`, `structureByOperateurActualisationApiSchema`) ignore les autres champs, puis `canUpdateStructureFields` vérifie l'action de chaque champ restant : 403 si l'un manque ou si rien ne reste. Un changement de département administratif est refusé (400) : il sortirait la structure du périmètre de sa DDETS. En actualisation, les `forms` d'un opérateur sont ramenés aux étapes qu'il peut remplir, sans validation finale.
+- **Pages** : `ModificationGuard` lit le segment de la page et son formulaire (`getStructurePageAction`) : une page absente de la table demande `update Structure`. Les tables sont séparées par formulaire, car la finalisation a des étapes homonymes de l'actualisation (`02-documents-financiers`).
 
 La fiche opérateur vérifie aussi la règle `read Operateur` (`getOperateur`) : un non-agent ne lit que son opérateur, même sans passer par le proxy. Le menu (`menu.util.ts`) et les liens de la fiche opérateur filtrent leurs entrées avec `canAccessPage` : ouvrir ou fermer une page dans `pages.ts` suffit. « Paramètres » reste derrière son flag, hors de `pages.ts`.
 
@@ -129,7 +147,8 @@ Un superadmin gère les comptes dans **Paramètres → Gérer les comptes et acc
    - authentification via ProConnect, seul accès depuis la suppression du formulaire opérateur par mot de passe ;
    - initialisation des structures sans formulaire de finalisation ni transformation `CREATION` (36 au 27/11/2026, hors PRAHDA et NH) : invisibles et `A_INITIALISER` depuis la suppression du formulaire opérateur, il faut un point d'entrée qui crée leur formulaire de finalisation ;
    - fiche opérateur (#1742) ;
-   - écriture par leurs binômes éditeur / admin, restreinte à leur opérateur, selon la matrice validée par le métier. Les notes restent réservées aux agents éditeurs : leur ajouter alors la condition `isAgent`. Un opérateur éditeur verra en revanche l'adresse complète.
+   - tableau de bord opérateur (annonces ciblées, actualisations, anomalies) ;
+   - filtrage des anomalies par champ éditable (`targetFields`) une fois la matrice opérateur stabilisée ;
 3. **Périmètres en écriture seule** (`EDITEUR`), si le besoin se présente : un binôme `EDITEUR` sur le périmètre suffit.
 
 ### Points d'attention restants
@@ -138,4 +157,4 @@ Un superadmin gère les comptes dans **Paramètres → Gérer les comptes et acc
 - **Pas de contrainte en base** sur `Grant` (un seul propriétaire, user ou périmètre ; pas de binôme `NATIONAL` ou `STRUCTURE` sur un périmètre) ni sur `User` (périmètre et opérateur à la fois) : la cohérence est vérifiée par le one-off de reprise, puis par la gestion des accès.
 - **Maisons mères et filiales** (`Operateur.parentId`) : non géré. **Un user sur deux opérateurs** : exclu.
 - **Non filtré en lecture** : fiche opérateur, fichiers (`/api/files`, ouverts à toute session), moyenne départementale d'activité, vues `reporting` / Metabase.
-- **`ADMIN` = `EDITEUR`** tant que la gestion des accès n'existe pas.
+- **`ADMIN` = `EDITEUR`** tant que la gestion des accès n'existe pas, pour les agents comme pour les opérateurs.
