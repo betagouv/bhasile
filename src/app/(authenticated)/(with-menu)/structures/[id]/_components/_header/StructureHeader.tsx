@@ -5,7 +5,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { ReactElement } from "react";
 
 import { NavigationMenu } from "@/app/components/common/NavigationMenu";
-import { useCanUpdateStructure } from "@/app/hooks/useCanUpdateStructure";
+import {
+  useCanContributeToStructure,
+  useCanUpdateStructure,
+} from "@/app/hooks/useCanUpdateStructure";
 import { useHeaderHeight } from "@/app/hooks/useHeaderHeight";
 import { useHideOnScroll } from "@/app/hooks/useHideOnScroll";
 import { hasOpenActualisation } from "@/app/utils/actualisation-form.util";
@@ -28,10 +31,11 @@ export const StructureHeader = ({
 }): ReactElement | null => {
   const { structure } = useStructureContext();
   const canEdit = useCanUpdateStructure(structure);
+  const canContribute = useCanContributeToStructure(structure);
   const isStructureFinalisee = structure.isFinalised;
 
   const showActualisation =
-    canEdit &&
+    canContribute &&
     actualisationYear !== null &&
     structure.isFinalised &&
     !structure.isClosed &&
