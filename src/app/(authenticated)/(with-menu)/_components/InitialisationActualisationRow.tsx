@@ -52,8 +52,8 @@ type Props = {
 };
 
 const initialisationLabels: Record<InitialisationStatus, string> = {
-  A_INITIALISER: "À initialiser (opérateur)",
-  A_FINALISER: "À finaliser (agent)",
+  A_INITIALISER: "À initialiser",
+  A_FINALISER: "À finaliser",
   FINALISEE: "Finalisée",
 };
 

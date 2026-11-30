@@ -78,6 +78,8 @@ const STRUCTURE_LOG_STEP = 200;
 const seedNumber = (number: number): number =>
   process.env.SMALL_SEED ? Math.floor(number / 10) : number;
 
+const FINALISED_STRUCTURE_RATIO = 0.9;
+
 // Part des structures initialisées ayant validé leur actualisation
 const ACTUALISATION_VALIDATED_RATIO = 0.8;
 
@@ -311,7 +313,9 @@ async function seed(): Promise<void> {
         departementAdministratif,
         type: randomType(),
         ofii,
-        isFinalised: isTestUserStructure || faker.datatype.boolean(),
+        isFinalised:
+          isTestUserStructure ||
+          faker.datatype.boolean({ probability: FINALISED_STRUCTURE_RATIO }),
         now,
         formDefs,
         finalisationFormDefId: formFinalisationDefinition.id,

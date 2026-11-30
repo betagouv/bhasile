@@ -5,9 +5,7 @@ import { getMillesimeIndexForAYear } from "@/app/utils/structure.util";
 import { DocumentFinancierApiType } from "@/schemas/api/documentFinancier.schema";
 import { StructureMillesimeApiType } from "@/schemas/api/structure-millesime.schema";
 import { DocumentsFinanciersFlexibleFormValues } from "@/schemas/forms/base/documentFinancier.schema";
-import { FormKind } from "@/types/global";
 
-import { DocumentsFinanciersCheckboxIsInCpom } from "./DocumentsFinanciersCheckboxIsInCpom";
 import { DocumentsFinanciersCommentaire } from "./DocumentsFinanciersCommentaire";
 import { DocumentsFinanciersGrid } from "./DocumentsFinanciersGrid";
 
@@ -18,7 +16,6 @@ export const FieldSetYearlyDocumentsFinanciers = ({
   control,
   hasAccordion,
   coveredDocumentsFinanciers,
-  formKind,
 }: Props): ReactElement | null => {
   const { watch, formState } = useFormContext();
 
@@ -49,10 +46,6 @@ export const FieldSetYearlyDocumentsFinanciers = ({
         <h2 className="text-title-blue-france text-xl mb-6">{year}</h2>
       )}
 
-      {formKind === FormKind.AJOUT && (
-        <DocumentsFinanciersCheckboxIsInCpom year={year} index={index} />
-      )}
-
       <DocumentsFinanciersGrid
         year={year}
         isAutorisee={isAutorisee}
@@ -77,5 +70,4 @@ type Props = {
   control: Control<DocumentsFinanciersFlexibleFormValues>;
   coveredDocumentsFinanciers?: DocumentFinancierApiType[];
   hasAccordion?: boolean;
-  formKind?: FormKind;
 };

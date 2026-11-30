@@ -54,12 +54,10 @@ import {
   ResolvedStructureDetails,
   StructureDbDetails,
   StructureDbList,
-  StructureDbOperateur,
 } from "./structure.db.type";
 import {
   findAllStructures,
   findOne,
-  findOneOperateur,
   findStructureDepartement,
   findStructuresByIds,
   findStructureVersionAdresses,
@@ -101,13 +99,10 @@ export const updateStructureAgent = async (
     getAdresseAdministrativeCoordinates(structure),
     locateAdresses(structure),
   ]);
-  return await updateStructureAndRecomputeAnomalies(
-    {
-      ...locatedStructure,
-      ...coordinates,
-    },
-    false
-  );
+  return await updateStructureAndRecomputeAnomalies({
+    ...locatedStructure,
+    ...coordinates,
+  });
 };
 
 export const updateActualisation = async (
@@ -125,28 +120,10 @@ export const updateActualisation = async (
     );
   }
 
-  return updateStructureAndRecomputeAnomalies(
-    await locateAdresses(structure),
-    false,
-    { skipActesOrphanDelete: true }
-  );
+  return updateStructureAndRecomputeAnomalies(await locateAdresses(structure), {
+    skipActesOrphanDelete: true,
+  });
 };
-export const updateStructureOperateur = async (
-  structure: StructureAgentUpdateApiType
-): Promise<Structure> => {
-  const [coordinates, locatedStructure] = await Promise.all([
-    getAdresseAdministrativeCoordinates(structure),
-    locateAdresses(structure),
-  ]);
-  return await updateStructureAndRecomputeAnomalies(
-    {
-      ...locatedStructure,
-      ...coordinates,
-    },
-    true
-  );
-};
-
 // Le recalcul suit le commit et n'est jamais dans la transaction d'écriture.
 const updateStructureAndRecomputeAnomalies = async (
   ...args: Parameters<typeof updateOne>
@@ -189,33 +166,28 @@ const computeAllStructureRows = async (
 // Mémoïsé sur la référence de props : la page construit une seule query et la
 // passe à chaque Suspense, donc compteur, tableau et carte partagent le cache
 const getSortedStructureRows = cache(
-  async (props: SearchProps): Promise<StructureListComputedRow[]> =>
-    filterAndSortStructureRows(
-      await computeAllStructureRows(getReadableStructureWhere(props.user)),
-      {
-        ...props,
-        isFinalised: props.isFinalised || isNonAgent(props.user),
-      }
-    )
+  async (props: SearchProps): Promise<StructureListComputedRow[]> => {
+    const rows = await computeAllStructureRows(
+      getReadableStructureWhere(props.user)
+    );
+    const filterProps = {
+      ...props,
+      isFinalised: props.isFinalised || isNonAgent(props.user),
+    };
+    const filtered = filterStructureRows(
+      rows,
+      filterProps,
+      await resolveFilters(filterProps),
+      { includeNonVisible: Boolean(props.selection) }
+    );
+
+    return sortStructureRows(
+      filtered,
+      props.column ?? "departementAdministratif",
+      props.direction ?? "asc"
+    );
+  }
 );
-
-const filterAndSortStructureRows = async (
-  rows: StructureListComputedRow[],
-  props: SearchProps
-): Promise<StructureListComputedRow[]> => {
-  const filtered = filterStructureRows(
-    rows,
-    props,
-    await resolveFilters(props),
-    { includeNonVisible: Boolean(props.selection) }
-  );
-
-  return sortStructureRows(
-    filtered,
-    props.column ?? "departementAdministratif",
-    props.direction ?? "asc"
-  );
-};
 
 export const getStructuresTotal = async (props: SearchProps): Promise<number> =>
   (await getSortedStructureRows(props)).length;
@@ -261,21 +233,8 @@ export const getStructureListItems = async (
 
 export const getFullStructures = async (
   props: SearchProps
-): Promise<FullStructures> =>
-  buildFullStructures(await getSortedStructureRows(props), props);
-
-export const getFullStructuresForOperateur = async (
-  props: SearchProps
-): Promise<FullStructures> =>
-  buildFullStructures(
-    await filterAndSortStructureRows(await computeAllStructureRows({}), props),
-    props
-  );
-
-const buildFullStructures = async (
-  sorted: StructureListComputedRow[],
-  props: SearchProps
 ): Promise<FullStructures> => {
+  const sorted = await getSortedStructureRows(props);
   const now = getRequestNow();
 
   const { total: totalStructures, rows: pageRows } = props.selection
@@ -373,10 +332,6 @@ export const getFullStructure = async (
 
   return isNonAgent(user) ? hideAgentOnlyFields(structure) : structure;
 };
-
-export const getStructureForOperateur = async (
-  id: number
-): Promise<StructureDbOperateur | null> => findOneOperateur(id);
 
 export const getStructureDepartement = async (id: number): Promise<string> => {
   const { departementAdministratif } = await findStructureDepartement(id);

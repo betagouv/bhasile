@@ -5,16 +5,11 @@ import { getYearFromDate, getYearRange } from "@/app/utils/date.util";
 import { getCpomCoveredDocumentsFinanciers } from "@/app/utils/document-financier.util";
 import { useStructureContext } from "@/contexts/StructureContext";
 import { DocumentsFinanciersFlexibleFormValues } from "@/schemas/forms/base/documentFinancier.schema";
-import { FormKind } from "@/types/global";
 
 import { DocumentsFinanciersAccordion } from "./DocumentsFinanciersAccordion";
 import { FieldSetYearlyDocumentsFinanciers } from "./FieldSetYearlyDocumentsFinanciers";
 
-export const DocumentsFinanciers = ({
-  hasAccordion,
-  className,
-  formKind,
-}: Props) => {
+export const DocumentsFinanciers = ({ hasAccordion, className }: Props) => {
   const { structure } = useStructureContext();
   const { control } = useFormContext<DocumentsFinanciersFlexibleFormValues>();
   const isAutorisee = structure?.isAutorisee ?? false;
@@ -52,7 +47,6 @@ export const DocumentsFinanciers = ({
             control={control}
             hasAccordion={hasAccordion}
             coveredDocumentsFinanciers={coveredDocumentsFinanciers}
-            formKind={formKind}
           />
         </DocumentsFinanciersAccordion>
       ))}
@@ -63,5 +57,4 @@ export const DocumentsFinanciers = ({
 type Props = {
   hasAccordion?: boolean;
   className?: string;
-  formKind?: FormKind;
 };

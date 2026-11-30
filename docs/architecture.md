@@ -20,7 +20,6 @@ Le projet est basé sur :
   - `app` :
     - `(authenticated)` : contient toutes les pages et composants associés des pages nécessitant une authentification avec ProConnect
     - `(not-authenticated)` : contient toutes les pages et composants associés des pages nécessitant ne nécessitant aucune authentification
-    - `(password-protected)` : contient toutes les pages et composants associés des pages nécessitant une authentification par mot de passe (aujourd'hui uniquement le formulaire opérateur)
     - `api` : chaque dossier désigne une entité. Chaque entité peut posséder :
       - Une `route` qui permet les interactions avec l'API : appel du schéma de validation de données, utilisation des query params, gestion des erreurs HTTP. Il peut appeler un `service` qui gère de la logique métier
       - Un `service` qui gère de la logique métier et peut appeler un `repository` en cas de besoin d'interaction avec la base de données
@@ -98,7 +97,4 @@ Une structure peut être liée à un ou plusieurs CPOM, et un CPOM peut concerne
 
 ## 🔐 Authentification
 
-Il y a deux modes d'authentification dans l'application :
-
-- par mot de passe pour les opérateurs : elle ne permet d'accéder qu'à un formulaire et aucune donnée de l'application
-- avec [ProConnect](https://www.proconnect.gouv.fr/), solution d'authentification de l'État pour limiter la consultation du contenu de l'application aux agents de l'État uniquement
+L'authentification passe uniquement par [ProConnect](https://www.proconnect.gouv.fr/), pour les agents comme pour les opérateurs. Les droits d'accès sont détaillés dans [Permissions](permissions.md).
