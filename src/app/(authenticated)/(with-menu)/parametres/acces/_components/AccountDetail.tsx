@@ -78,14 +78,11 @@ export const AccountDetail = ({
         <h3 className="fr-h6 text-title-blue-france">Informations</h3>
         <Input
           label="Adresse email"
-          className="max-w-md mb-2"
+          className="max-w-md"
           disabled
           iconId="fr-icon-lock-line"
           nativeInputProps={{ value: agent.email, readOnly: true }}
         />
-        <Button priority="secondary" size="small" disabled>
-          Modifier
-        </Button>
         {agent.status === "ACTIVATED" && (
           <>
             <hr className="mt-8" />

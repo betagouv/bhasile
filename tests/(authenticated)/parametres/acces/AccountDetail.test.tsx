@@ -116,12 +116,11 @@ describe("AccountDetail", () => {
     await expectAccessRequest({ status: "ACTIVATED", perimeterId: 3 });
   });
 
-  it("affiche l'email verrouillé, sans modification possible pour l'instant", () => {
+  it("affiche l'email verrouillé", () => {
     renderDetail(createAgentApiRead());
 
     expect(screen.getByLabelText("Adresse email")).toHaveValue(
       "agent@finistere.gouv.fr"
     );
-    expect(screen.getByRole("button", { name: "Modifier" })).toBeDisabled();
   });
 });
