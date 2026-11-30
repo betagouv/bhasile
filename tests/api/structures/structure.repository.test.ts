@@ -12,7 +12,7 @@ import { updateOne } from "@/app/api/structures/structure.repository";
 import {
   getFullStructure,
   getFullStructures,
-  getStructureDepartement,
+  getStructureScope,
 } from "@/app/api/structures/structure.service";
 import { DomainError } from "@/app/utils/domain-error.util";
 import prisma from "@/lib/prisma";
@@ -1921,7 +1921,7 @@ describe("structure.repository db integration", () => {
       }
     });
 
-    it("getStructureDepartement lit le scalaire immuable et ignore les versions", async () => {
+    it("getStructureScope lit le département scalaire immuable et ignore les versions", async () => {
       // GIVEN: a structure whose reference departement is frozen on Structure
       const structure = await createStructure();
       const firstDepartement = await prisma.departement.findFirstOrThrow();
@@ -1942,9 +1942,9 @@ describe("structure.repository db integration", () => {
       });
 
       // WHEN/THEN: the PUT gate stays on the structure scalar
-      expect(await getStructureDepartement(structure.id)).toBe(
-        firstDepartement.numero
-      );
+      expect(
+        (await getStructureScope(structure.id)).departementAdministratif
+      ).toBe(firstDepartement.numero);
     });
 
     it("getFullStructure résout type/commune des structures liées d'un CPOM via leur version courante", async () => {

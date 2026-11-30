@@ -1,19 +1,25 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { PropsWithChildren, ReactNode, useEffect } from "react";
 
-import { useCanUpdateStructure } from "@/app/hooks/useCanUpdateStructure";
+import { useCanDoOnStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useStructureContext } from "@/contexts/StructureContext";
+import { getStructurePageAction, type StructureForm } from "@/lib/casl";
 
 export const ModificationGuard = ({
+  structureForm,
   children,
-}: PropsWithChildren): ReactNode => {
+}: Props): ReactNode => {
   const router = useRouter();
   const { status } = useSession();
   const { structure } = useStructureContext();
-  const canEdit = useCanUpdateStructure(structure);
+  const pageAction = getStructurePageAction(
+    structureForm,
+    useSelectedLayoutSegment()
+  );
+  const canEdit = useCanDoOnStructure(structure, pageAction);
 
   useEffect(() => {
     if (status !== "loading" && !canEdit) {
@@ -27,3 +33,7 @@ export const ModificationGuard = ({
 
   return children;
 };
+
+type Props = PropsWithChildren<{
+  structureForm: StructureForm;
+}>;

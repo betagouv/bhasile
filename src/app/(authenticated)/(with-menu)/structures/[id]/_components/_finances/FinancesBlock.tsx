@@ -5,6 +5,7 @@ import { ReactElement, useState } from "react";
 
 import { Block } from "@/app/components/common/Block";
 import { DocumentDownloadDropdown } from "@/app/components/download/DocumentDownloadDropdown";
+import { useCanDoOnStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useUserAction } from "@/app/hooks/useUserAction";
 import { getLatestBudgetExecutoireYear } from "@/app/utils/budget.util";
 import { getFinancesDownloadContent } from "@/app/utils/spreadsheet-download/structure-spreadsheet-download.util";
@@ -25,6 +26,11 @@ export const FinancesBlock = ({ startYear, endYear }: Props): ReactElement => {
   const router = useRouter();
   const { trackFinancesSpreadsheetExport } = useUserAction();
   const isExporting = useExportContext();
+  const canEditFinances = useCanDoOnStructure(structure, "update");
+  const canEditDocumentsFinanciers = useCanDoOnStructure(
+    structure,
+    "updateDocumentsFinanciers"
+  );
 
   const [shouldShowCpom, setShouldShowCpom] = useState(false);
 
@@ -43,10 +49,13 @@ export const FinancesBlock = ({ startYear, endYear }: Props): ReactElement => {
       title="Finance"
       iconClass="fr-icon-money-euro-box-line"
       onEdit={() => {
-        router.push(`/structures/${structure.id}/modification/finances`);
+        router.push(
+          `/structures/${structure.id}/modification/${canEditFinances ? "finances" : "documents-financiers"}`
+        );
       }}
       entity={structure}
       entityType="Structure"
+      canEdit={canEditFinances || canEditDocumentsFinanciers}
       downloadDropdown={
         <DocumentDownloadDropdown
           downloadContent={getFinancesDownloadContent(structure)}

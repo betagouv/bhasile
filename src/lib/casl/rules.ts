@@ -43,6 +43,8 @@ const defineRulesFor = (user?: SessionPermissions) => {
     builder.can("manage", "all");
   } else if (isAgent(user)) {
     defineAgentRules(builder, user);
+  } else if (user.operateurId !== null && isOperateurWriteEnabled()) {
+    defineOperateurRules(builder, user, user.operateurId);
   }
 
   return builder.rules;
@@ -77,6 +79,12 @@ const defineReadRules = (
     can("read", "Operateur");
   } else if (isOperateurUser(user)) {
     can("read", "Operateur", { id: user.operateurId });
+    for (const conditions of user.grants.flatMap(getStructureConditions)) {
+      can("readAdresses", "Structure", {
+        ...conditions,
+        ...operateurCondition,
+      });
+    }
   }
 };
 
@@ -92,7 +100,7 @@ const defineAgentRules = (
   }
 
   for (const conditions of editingGrants.flatMap(getStructureConditions)) {
-    can("update", "Structure", toRuleConditions(conditions));
+    can(AGENT_STRUCTURE_ACTIONS, "Structure", toRuleConditions(conditions));
   }
 
   for (const conditions of editingGrants.flatMap(getCpomConditions)) {
@@ -100,6 +108,42 @@ const defineAgentRules = (
   }
   can("update", "Operateur");
 };
+
+const defineOperateurRules = (
+  { can }: AbilityBuilder<AppAbility>,
+  user: SessionPermissions,
+  operateurId: number
+) => {
+  const editingGrants = user.grants.filter((grant) =>
+    EDITING_ROLES.includes(grant.role)
+  );
+
+  for (const conditions of editingGrants.flatMap(getStructureConditions)) {
+    can([...OPERATEUR_STRUCTURE_ACTIONS], "Structure", {
+      ...conditions,
+      operateurId,
+    });
+  }
+};
+
+export const isOperateurWriteEnabled = (): boolean =>
+  process.env.NEXT_PUBLIC_OUVERT_OPERATEURS === "true";
+
+export const OPERATEUR_STRUCTURE_ACTIONS = [
+  "updateDescription",
+  "updateAdresses",
+  "updateTypePlaces",
+  "updateDocumentsFinanciers",
+] as const;
+
+export type StructureAction =
+  "update" | "readAdresses" | (typeof OPERATEUR_STRUCTURE_ACTIONS)[number];
+
+const AGENT_STRUCTURE_ACTIONS: StructureAction[] = [
+  "update",
+  "readAdresses",
+  ...OPERATEUR_STRUCTURE_ACTIONS,
+];
 
 const toRuleConditions = <T extends object>(conditions: T): T | undefined =>
   Object.keys(conditions).length > 0 ? conditions : undefined;

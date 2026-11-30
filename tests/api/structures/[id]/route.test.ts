@@ -6,7 +6,8 @@ import { GET, PUT } from "@/app/api/structures/[id]/route";
 const mockGetServerSession = vi.fn();
 const mockCanUpdateStructure = vi.fn();
 const mockFindOne = vi.fn();
-const mockFindStructureDepartement = vi.fn();
+const mockFindStructureScope = vi.fn();
+const mockCanUpdateStructureFields = vi.fn();
 const mockUpdateOne = vi.fn();
 const mockCreateStructureEvent = vi.fn();
 const mockGetAdresseAdministrativeCoordinates = vi.fn();
@@ -32,6 +33,10 @@ const mockCanAccessApp = vi.fn().mockReturnValue(true);
 
 vi.mock("@/lib/casl", () => ({
   canUpdateStructure: (...args: unknown[]) => mockCanUpdateStructure(...args),
+  canDoOnStructure: (...args: unknown[]) => mockCanUpdateStructure(...args),
+  canUpdateStructureFields: (...args: unknown[]) =>
+    mockCanUpdateStructureFields(...args),
+  toStructureScope: (structure: unknown) => structure,
   canAbilityReadStructure: () => true,
   canAccessApp: (...args: unknown[]) => mockCanAccessApp(...args),
   defineAbilityFor: () => ({}),
@@ -40,8 +45,7 @@ vi.mock("@/lib/casl", () => ({
 
 vi.mock("@/app/api/structures/structure.repository", () => ({
   findOne: (...args: unknown[]) => mockFindOne(...args),
-  findStructureDepartement: (...args: unknown[]) =>
-    mockFindStructureDepartement(...args),
+  findStructureScope: (...args: unknown[]) => mockFindStructureScope(...args),
   updateOne: (...args: unknown[]) => mockUpdateOne(...args),
 }));
 
@@ -342,8 +346,10 @@ describe("PUT /api/structures/[id]", () => {
     const session = { user: { id: 1 } };
 
     mockGetServerSession.mockResolvedValueOnce(session);
-    mockFindStructureDepartement.mockResolvedValueOnce({
+    mockFindStructureScope.mockResolvedValueOnce({
+      id: 3,
       departementAdministratif: "75",
+      operateurId: null,
     });
     mockCanUpdateStructure.mockReturnValueOnce(false);
 
@@ -370,8 +376,10 @@ describe("PUT /api/structures/[id]", () => {
     const updatedStructure = { id: 3 };
 
     mockGetServerSession.mockResolvedValueOnce(session);
-    mockFindStructureDepartement.mockResolvedValueOnce({
+    mockFindStructureScope.mockResolvedValueOnce({
+      id: 3,
       departementAdministratif: "75",
+      operateurId: null,
     });
     mockCanUpdateStructure.mockReturnValueOnce(true);
     mockGetAdresseAdministrativeCoordinates.mockResolvedValueOnce(coordinates);
@@ -398,8 +406,10 @@ describe("PUT /api/structures/[id]", () => {
   it("transmet les particularités booléennes et le centre de commune de l'adresse au repository", async () => {
     // GIVEN
     mockGetServerSession.mockResolvedValueOnce({ user: { id: 1 } });
-    mockFindStructureDepartement.mockResolvedValueOnce({
+    mockFindStructureScope.mockResolvedValueOnce({
+      id: 3,
       departementAdministratif: "75",
+      operateurId: null,
     });
     mockCanUpdateStructure.mockReturnValueOnce(true);
     mockGetAdresseAdministrativeCoordinates.mockResolvedValueOnce({});
@@ -445,6 +455,98 @@ describe("PUT /api/structures/[id]", () => {
         ],
       })
     );
+  });
+
+  it("enregistre les champs ouverts à un opérateur et ignore les autres", async () => {
+    // GIVEN
+    mockGetServerSession.mockResolvedValueOnce({ user: { id: 1 } });
+    mockFindStructureScope.mockResolvedValueOnce({
+      id: 5,
+      departementAdministratif: "75",
+      operateurId: 7,
+    });
+    mockCanUpdateStructure.mockReturnValueOnce(false);
+    mockCanUpdateStructureFields.mockReturnValueOnce(true);
+    mockGetAdresseAdministrativeCoordinates.mockResolvedValueOnce({});
+    mockUpdateOne.mockResolvedValueOnce({ id: 5 });
+
+    const request = new Request("http://localhost/api/structures/5", {
+      method: "PUT",
+      body: JSON.stringify({
+        contacts: [],
+        departementAdministratif: "75",
+        notes: "Note réservée aux agents",
+      }),
+    });
+
+    // WHEN
+    const response = await PUT(request as NextRequest, {
+      params: Promise.resolve({ id: "5" }),
+    });
+
+    // THEN
+    expect(response.status).toBe(200);
+    expect(mockCanUpdateStructureFields).toHaveBeenCalledWith(
+      { id: 1 },
+      expect.objectContaining({ id: 5 }),
+      ["contacts", "departementAdministratif"]
+    );
+    expect(mockUpdateOne).toHaveBeenCalledWith(
+      expect.not.objectContaining({ notes: expect.anything() }),
+      false
+    );
+  });
+
+  it("retourne 403 quand un opérateur modifie un champ qui ne lui est pas ouvert", async () => {
+    // GIVEN
+    mockGetServerSession.mockResolvedValueOnce({ user: { id: 1 } });
+    mockFindStructureScope.mockResolvedValueOnce({
+      id: 5,
+      departementAdministratif: "75",
+      operateurId: 7,
+    });
+    mockCanUpdateStructure.mockReturnValueOnce(false);
+    mockCanUpdateStructureFields.mockReturnValueOnce(false);
+
+    const request = new Request("http://localhost/api/structures/5", {
+      method: "PUT",
+      body: JSON.stringify({ adresses: [] }),
+    });
+
+    // WHEN
+    const response = await PUT(request as NextRequest, {
+      params: Promise.resolve({ id: "5" }),
+    });
+
+    // THEN
+    expect(response.status).toBe(403);
+    expect(mockUpdateOne).not.toHaveBeenCalled();
+  });
+
+  it("retourne 400 quand un opérateur change le département administratif", async () => {
+    // GIVEN
+    mockGetServerSession.mockResolvedValueOnce({ user: { id: 1 } });
+    mockFindStructureScope.mockResolvedValueOnce({
+      id: 5,
+      departementAdministratif: "75",
+      operateurId: 7,
+    });
+    mockCanUpdateStructure.mockReturnValueOnce(false);
+    mockCanUpdateStructureFields.mockReturnValueOnce(true);
+
+    const request = new Request("http://localhost/api/structures/5", {
+      method: "PUT",
+      body: JSON.stringify({ departementAdministratif: "93" }),
+    });
+
+    // WHEN
+    const response = await PUT(request as NextRequest, {
+      params: Promise.resolve({ id: "5" }),
+    });
+
+    // THEN
+    expect(response.status).toBe(400);
+    expect(mockUpdateOne).not.toHaveBeenCalled();
   });
 
   it("retourne 400 quand le payload ne correspond pas au schéma", async () => {
