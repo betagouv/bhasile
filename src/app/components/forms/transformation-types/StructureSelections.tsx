@@ -41,7 +41,6 @@ export const StructureSelections = ({
           idPrefix={block.id}
           multiple={block.multiple}
           fixedType={block.fixedType}
-          finalisedOnly
           label={block.label}
           structureType={getEffectiveStructureType(block)}
           setStructureType={(structureType) =>

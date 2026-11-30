@@ -6,7 +6,6 @@ export const useStructuresSelection = ({
   operateurName,
   departements,
   types,
-  finalisedOnly,
 }: Props) => {
   const [structures, setStructures] = useState<
     StructureMinimalApiType[] | undefined
@@ -15,8 +14,7 @@ export const useStructuresSelection = ({
   const getStructures = async (
     operateurName?: string,
     departements?: string,
-    types?: string,
-    finalisedOnly?: boolean
+    types?: string
   ): Promise<{
     structures: StructureMinimalApiType[];
     totalStructures: number;
@@ -35,9 +33,7 @@ export const useStructuresSelection = ({
         params.append("types", types);
       }
       params.append("selection", "true");
-      if (finalisedOnly) {
-        params.append("finalised", "true");
-      }
+      params.append("finalised", "true");
       const result = await fetch(
         `${baseUrl}/api/structures?${params.toString()}`
       );
@@ -58,8 +54,7 @@ export const useStructuresSelection = ({
       const { structures } = await getStructures(
         operateurName,
         departements,
-        types,
-        finalisedOnly
+        types
       );
       setStructures(structures);
     };
@@ -68,7 +63,7 @@ export const useStructuresSelection = ({
     } else {
       setStructures(undefined);
     }
-  }, [operateurName, departements, types, finalisedOnly]);
+  }, [operateurName, departements, types]);
 
   return {
     structures,
@@ -79,5 +74,4 @@ type Props = {
   operateurName?: string;
   departements?: string;
   types?: string;
-  finalisedOnly?: boolean;
 };

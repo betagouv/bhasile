@@ -47,7 +47,7 @@ const structureMinimalApiSchema = z.object({
   communeAdministrative: z.string().optional(),
 });
 
-export const structureBaseApiSchema = structureMinimalApiSchema.extend({
+const structureBaseApiSchema = structureMinimalApiSchema.extend({
   adresseAdministrative: z
     .string()
     .min(1, "L'adresse administrative est requise"),

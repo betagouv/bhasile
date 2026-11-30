@@ -18,7 +18,6 @@ export type DeepPartial<T> = T extends object
 export type ExcludeNullValues<T> = { [K in keyof T]: Exclude<T[K], null> };
 
 export const FormKind = {
-  AJOUT: "ajout",
   MODIFICATION: "modification",
   FINALISATION: "finalisation",
   ACTUALISATION: "actualisation",

@@ -24,7 +24,6 @@ export const StructureSearch = ({
   departementNumero,
   setDepartementNumero,
   fixedType,
-  finalisedOnly,
   excludedStructureId,
   idPrefix,
 }: Props): ReactElement => {
@@ -34,7 +33,6 @@ export const StructureSearch = ({
     operateurName,
     departements: departementNumero,
     types: effectiveStructureType,
-    finalisedOnly,
   });
 
   const visibleStructures = structures?.filter(
@@ -116,7 +114,6 @@ export type StructureSearchProps = {
   fixedType?: StructureType;
   multiple?: boolean;
   label?: string;
-  finalisedOnly?: boolean;
   excludedStructureId?: number;
   idPrefix?: string;
 };

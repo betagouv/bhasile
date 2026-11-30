@@ -97,7 +97,4 @@ Une structure peut être liée à un ou plusieurs CPOM, et un CPOM peut concerne
 
 ## 🔐 Authentification
 
-Il y a deux modes d'authentification dans l'application :
-
-- par mot de passe pour les opérateurs : elle ne permet d'accéder qu'à un formulaire et aucune donnée de l'application
-- avec [ProConnect](https://www.proconnect.gouv.fr/), solution d'authentification de l'État pour limiter la consultation du contenu de l'application aux agents de l'État uniquement
+L'authentification passe uniquement par [ProConnect](https://www.proconnect.gouv.fr/), pour les agents comme pour les opérateurs. Les droits d'accès sont détaillés dans [Permissions](permissions.md).

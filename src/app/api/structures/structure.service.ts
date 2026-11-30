@@ -166,33 +166,28 @@ const computeAllStructureRows = async (
 // Mémoïsé sur la référence de props : la page construit une seule query et la
 // passe à chaque Suspense, donc compteur, tableau et carte partagent le cache
 const getSortedStructureRows = cache(
-  async (props: SearchProps): Promise<StructureListComputedRow[]> =>
-    filterAndSortStructureRows(
-      await computeAllStructureRows(getReadableStructureWhere(props.user)),
-      {
-        ...props,
-        isFinalised: props.isFinalised || isNonAgent(props.user),
-      }
-    )
+  async (props: SearchProps): Promise<StructureListComputedRow[]> => {
+    const rows = await computeAllStructureRows(
+      getReadableStructureWhere(props.user)
+    );
+    const filterProps = {
+      ...props,
+      isFinalised: props.isFinalised || isNonAgent(props.user),
+    };
+    const filtered = filterStructureRows(
+      rows,
+      filterProps,
+      await resolveFilters(filterProps),
+      { includeNonVisible: Boolean(props.selection) }
+    );
+
+    return sortStructureRows(
+      filtered,
+      props.column ?? "departementAdministratif",
+      props.direction ?? "asc"
+    );
+  }
 );
-
-const filterAndSortStructureRows = async (
-  rows: StructureListComputedRow[],
-  props: SearchProps
-): Promise<StructureListComputedRow[]> => {
-  const filtered = filterStructureRows(
-    rows,
-    props,
-    await resolveFilters(props),
-    { includeNonVisible: Boolean(props.selection) }
-  );
-
-  return sortStructureRows(
-    filtered,
-    props.column ?? "departementAdministratif",
-    props.direction ?? "asc"
-  );
-};
 
 export const getStructuresTotal = async (props: SearchProps): Promise<number> =>
   (await getSortedStructureRows(props)).length;
@@ -238,13 +233,8 @@ export const getStructureListItems = async (
 
 export const getFullStructures = async (
   props: SearchProps
-): Promise<FullStructures> =>
-  buildFullStructures(await getSortedStructureRows(props), props);
-
-const buildFullStructures = async (
-  sorted: StructureListComputedRow[],
-  props: SearchProps
 ): Promise<FullStructures> => {
+  const sorted = await getSortedStructureRows(props);
   const now = getRequestNow();
 
   const { total: totalStructures, rows: pageRows } = props.selection
