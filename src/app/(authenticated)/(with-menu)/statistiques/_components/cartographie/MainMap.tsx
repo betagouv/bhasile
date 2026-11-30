@@ -75,7 +75,7 @@ export const MainMap = ({ zoneData, decoupage, onRegionClick }: Props) => {
         data={JSON.stringify(zoneData)}
         name="Moyenne"
         level={decoupage}
-        className="w-full h-full [&>div]:w-full [&>div]:h-full [&>div]:flex [&>div]:items-center [&>div]:justify-center"
+        className={String.raw`w-full h-full [&>div]:w-full [&>div]:h-full [&>div]:flex [&>div]:items-center [&>div]:justify-center [&_.map\_container]:h-auto! [&_.map\_container]:flex-1 [&_.map\_container]:min-h-0 [&_.map]:py-6!`}
       />
       {labels.map((label) => (
         <ZoneIndicator

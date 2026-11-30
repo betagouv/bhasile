@@ -49,7 +49,7 @@ export const useMapLabels = ({
             }
           }
 
-          if (zoneInfo !== undefined) {
+          if (zoneInfo !== undefined && path.checkVisibility()) {
             const center = getPathCenterOnScreen(path);
             newLabels.push({
               code,
