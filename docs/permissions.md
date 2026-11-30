@@ -104,6 +104,7 @@ Un superadmin gère les agents dans **Cockpit admin → Agents et périmètres**
 - **Ajouter** un agent jamais connecté par son email : compte créé activé, droits dès la première connexion ProConnect.
 - Dans ces modales, le périmètre se cherche par nom ou numéro de département, et un périmètre manquant peut être créé sans quitter la modale.
 - Opérateurs et superadmins n'y figurent pas, ni les contacts de structure en attente (email présent dans `Contact`). Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
+- **Limite connue** : un agent en attente dont l'email figure aussi dans `Contact` ne peut pas être validé depuis le cockpit. Il n'est pas listé, son ajout est refusé (409, compte existant) et la modification de son accès renvoie 404. Même refus à l'ajout pour un email déjà rattaché à un opérateur ou à un superadmin.
 
 ## Reste à faire
 
@@ -113,7 +114,8 @@ Un superadmin gère les agents dans **Cockpit admin → Agents et périmètres**
    - API de gestion des binômes : un seul propriétaire, cible conforme au `scope`, hiérarchie stricte, refus d'un binôme déjà couvert par un droit égal ou supérieur sur une zone englobante (écriture Bretagne ⇒ pas d'écriture Finistère) ;
    - un admin ajoute ou retire un binôme dont la cible est dans son périmètre d'admin ; un admin opérateur ne gère que les users de son opérateur ;
    - désactivation par un admin qui couvre **tous** les binômes du user (inclusion complète) ; un agent national n'est géré que par un superadmin ;
-   - affichage de la désactivation dans la messagerie.
+   - affichage de la désactivation dans la messagerie ;
+   - cockpit : pouvoir valider un agent en attente qui est aussi contact (voir la limite connue ci-dessus).
 2. **Ouverture aux opérateurs** :
    - authentification via ProConnect, seul accès depuis la suppression du formulaire opérateur par mot de passe ;
    - initialisation des structures sans formulaire de finalisation ni transformation `CREATION` (36 au 27/11/2026, hors PRAHDA et NH) : invisibles et `A_INITIALISER` depuis la suppression du formulaire opérateur, il faut un point d'entrée qui crée leur formulaire de finalisation ;
