@@ -33,6 +33,7 @@ export const StructureSearch = ({
     operateurName,
     departements: departementNumero,
     types: effectiveStructureType,
+    finalisedOnly: true,
   });
 
   const visibleStructures = structures?.filter(
