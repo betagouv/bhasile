@@ -162,14 +162,15 @@ const getActiviteDownloadContent = (statistiques: StatistiqueApiRead) => ({
   },
 });
 
-const getRmuDownloadContent = (statistiques: StatistiqueApiRead) => ({
+const getRmuDownloadContent = (
+  rmu: NonNullable<StatistiqueApiRead["rmu"]>
+) => ({
   sheetName: "Référés Mesures Utiles",
-  data:
-    statistiques.rmu?.byMonth.map((rmuItem) => ({
-      ...rmuItem,
-      date: formatDate(rmuItem.date),
-      tauxExecute: formatPercentage(Number(rmuItem.tauxExecute)),
-    })) || [],
+  data: rmu.byMonth.map((rmuItem) => ({
+    ...rmuItem,
+    date: formatDate(rmuItem.date),
+    tauxExecute: formatPercentage(Number(rmuItem.tauxExecute)),
+  })),
   headersMap: {
     date: "Date",
     referesEngages: "Référés mesures utiles engagés",
@@ -192,7 +193,7 @@ export const getStatistiquesDownloadContent = (
       getFinanceSubventionneeDownloadContent(statistiques),
       getControleQualiteDownloadContent(statistiques),
       getActiviteDownloadContent(statistiques),
-      getRmuDownloadContent(statistiques),
+      ...(statistiques.rmu ? [getRmuDownloadContent(statistiques.rmu)] : []),
     ],
   };
 };

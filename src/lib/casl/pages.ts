@@ -3,7 +3,7 @@ import { matchesPath } from "@/utils/path.util";
 
 import { canAccessCockpitAdmin } from "./admin.ability";
 import { canAbilityUpdateSomeCpom } from "./cpom.ability";
-import { defineAbilityFor, isAgent } from "./rules";
+import { defineAbilityFor, isAgent, isOperateurUser } from "./rules";
 import { canAbilityUpdateSomeStructure } from "./structure.ability";
 
 export const commonPages = ["/structures"];
@@ -42,7 +42,7 @@ export const canAccessPage = (
   }
 
   if (operateurPages.some((base) => matchesPath(pathname, base))) {
-    return isUserAgent || user.operateurId !== null;
+    return isUserAgent || isOperateurUser(user);
   }
 
   if (agentOnlyPages.some((base) => matchesPath(pathname, base))) {
@@ -52,8 +52,7 @@ export const canAccessPage = (
   if (matchesPath(pathname, "/operateurs")) {
     if (!isUserAgent) {
       return (
-        user.operateurId !== null &&
-        pathname === `/operateurs/${user.operateurId}`
+        isOperateurUser(user) && pathname === `/operateurs/${user.operateurId}`
       );
     }
     return true;

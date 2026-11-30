@@ -134,6 +134,26 @@ describe("getPermissionsFromSession", () => {
     ]);
   });
 
+  it("ne met pas l'opérateur dans la session d'un compte en attente", async () => {
+    mockGetUserWithGrantsByEmail.mockResolvedValue(
+      createUserWithGrants({
+        isActivated: false,
+        operateurId: 3,
+        perimeter: null,
+        grants: [createGrantDb({ scope: GrantScope.NATIONAL })],
+      })
+    );
+
+    const permissions = await getPermissionsFromSession(session);
+
+    expect(permissions).toEqual({
+      operateurId: null,
+      isSuperAdmin: false,
+      isAgent: false,
+      grants: [contactGrant],
+    });
+  });
+
   it("cherche l'utilisateur et ses contacts par son email normalisé", async () => {
     mockGetUserWithGrantsByEmail.mockResolvedValue(
       createUserWithGrants({ isActivated: false })

@@ -63,7 +63,7 @@ const defineReadRules = (
     );
   }
 
-  if (isAgent(user) || user.operateurId !== null) {
+  if (isAgent(user) || isOperateurUser(user)) {
     for (const conditions of user.grants.flatMap(getCpomConditions)) {
       can(
         "read",
@@ -75,7 +75,7 @@ const defineReadRules = (
 
   if (isAgent(user)) {
     can("read", "Operateur");
-  } else if (user.operateurId !== null) {
+  } else if (isOperateurUser(user)) {
     can("read", "Operateur", { id: user.operateurId });
   }
 };
@@ -164,6 +164,11 @@ const getCpomConditions = ({
 
 export const isAgent = (user: SessionPermissions | undefined): boolean =>
   user?.isAgent === true;
+
+export const isOperateurUser = <T extends SessionPermissions>(
+  user: T | undefined
+): user is T & { operateurId: number } =>
+  !isAgent(user) && user?.operateurId != null;
 
 export const canAccessApp = (user: SessionPermissions): boolean =>
   user.isSuperAdmin || (user.grants?.length ?? 0) > 0;
