@@ -3,15 +3,19 @@
 import "chartist/styles.css";
 
 import {
+  alphaNumerate,
+  type Area,
   barChart,
   type BarChartData,
   type BarChartPresetOptions,
   type SceneNode,
 } from "chartist";
-import { ReactNode, useEffect, useId, useRef } from "react";
+import { CSSProperties, ReactNode, useEffect, useRef } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
 import { withCompactAxisY } from "@/app/utils/chart.util";
+import { useChartArea } from "@/hooks/useChartArea";
+import { getBarPlacement } from "@/utils/bar-chart.util";
 
 const defaultColors = [
   "var(--yellow-moutarde-850-200)",
@@ -20,7 +24,7 @@ const defaultColors = [
   "var(--blue-cumulus-850-200)",
 ];
 
-const PADDING_LEFT = 50;
+const CHART_HEIGHT = 340;
 
 export default function BarChart({
   data,
@@ -31,16 +35,35 @@ export default function BarChart({
   renderLabel,
 }: Props) {
   const chartRef = useRef<HTMLDivElement>(null);
-  const id = useId();
-  const chartClass = `barchart-${id.replace(/:/g, "-")}`;
+  const { area, trackArea } = useChartArea();
 
   useEffect(() => {
     if (!chartRef.current) {
       return;
     }
 
+    let stepWidth = 0;
+    const labelsCount = data.labels?.length ?? 0;
+    const seriesCount = data.series.length;
+
+    const placeBar = (current: SceneNode) => {
+      if (current.role !== "bar") {
+        return;
+      }
+      const { offset, width } = getBarPlacement({
+        seriesIndex: current.ctx.seriesIndex,
+        seriesCount,
+        stepWidth,
+      });
+      return current.attr({
+        x1: current.ctx.x1 + offset,
+        x2: current.ctx.x2 + offset,
+        style: `stroke-width: ${width}px`,
+      });
+    };
+
     const chart = barChart(chartRef.current, data, {
-      height: "340px",
+      height: `${CHART_HEIGHT}px`,
       width: "100%",
       ...withCompactAxisY({
         ...options,
@@ -49,109 +72,75 @@ export default function BarChart({
           showLabel: !renderLabel,
         },
       }),
-      on: { compose: shiftSecondaryBars },
+      seriesBarDistance: 0,
+      on: {
+        layout: (layout) => {
+          stepWidth = labelsCount > 0 ? layout.area.width / labelsCount : 0;
+          trackArea(layout);
+        },
+        compose: placeBar,
+      },
     });
 
     return () => chart.destroy();
-  }, [data, options, renderLabel]);
-
-  const totalColumns = data.labels?.length ?? 0;
+  }, [data, options, renderLabel, trackArea]);
 
   return (
-    <div className={`${chartClass} w-full`}>
+    <div className="w-full">
       <ChartAxisLabels startLabel={axisYLabel} />
-      <div style={{ position: "relative", height: 340 }} className="w-full">
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: PADDING_LEFT,
-            right: 0,
-            bottom: 0,
-            display: "flex",
-            pointerEvents: "none",
-          }}
-        >
-          {data.labels?.map((_, index) => {
-            const isIncomplete = incompleteYears?.[index] ?? false;
-            return (
+      <div className="relative w-full" style={{ height: CHART_HEIGHT }}>
+        {area && incompleteYears && (
+          <div
+            className="absolute inset-y-0 flex pointer-events-none"
+            style={getAreaColumnsStyle(area)}
+          >
+            {data.labels?.map((_, index) => (
               <div
                 key={`background-column-${index}`}
+                className="flex-1"
                 style={{
-                  flex: 1,
-                  backgroundColor: isIncomplete
+                  backgroundColor: incompleteYears[index]
                     ? "var(--color-background-default-grey-active)"
                     : "transparent",
                 }}
               />
-            );
-          })}
-        </div>
-
+            ))}
+          </div>
+        )}
         <div
           ref={chartRef}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: PADDING_LEFT,
-            right: 0,
-            height: "100%",
-          }}
+          className="absolute inset-0"
+          style={getSeriesColorsStyle(colors)}
         />
       </div>
-
-      {renderLabel && totalColumns > 0 && (
-        <div
-          style={{
-            display: "flex",
-            paddingLeft: PADDING_LEFT,
-            marginTop: 8,
-          }}
-        >
+      {renderLabel && area && (
+        <div className="flex mt-2" style={getAreaColumnsStyle(area)}>
           {data.labels?.map((label, index) => (
             <div
               key={`custom-label-${index}`}
-              style={{
-                flex: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 4,
-              }}
+              className="flex flex-1 items-center justify-center gap-1"
             >
               {renderLabel(String(label), index)}
             </div>
           ))}
         </div>
       )}
-
-      <style>
-        {`
-          .${chartClass} .ct-series-a .ct-bar { stroke: ${colors[0]} !important; }
-          .${chartClass} .ct-series-b .ct-bar { stroke: ${colors[1]} !important; }
-          .${chartClass} .ct-series-c .ct-bar { stroke: ${colors[2]} !important; }
-          .${chartClass} .ct-series-d .ct-bar { stroke: ${colors[3]} !important; }
-        `}
-      </style>
     </div>
   );
 }
 
-const SECONDARY_BARS_FIRST_SERIES_INDEX = 2;
-const SECONDARY_BARS_SHIFT = 10;
+const getAreaColumnsStyle = (area: Area): CSSProperties => ({
+  marginLeft: area.x1,
+  width: area.width,
+});
 
-const shiftSecondaryBars = (current: SceneNode) => {
-  if (
-    current.role !== "bar" ||
-    current.ctx.seriesIndex < SECONDARY_BARS_FIRST_SERIES_INDEX
-  ) {
-    return;
-  }
-  return current.attr({
-    x1: current.ctx.x1 + SECONDARY_BARS_SHIFT,
-    x2: current.ctx.x2 + SECONDARY_BARS_SHIFT,
-  });
-};
+const getSeriesColorsStyle = (colors: string[]): CSSProperties =>
+  Object.fromEntries(
+    colors.map((color, seriesIndex) => [
+      `--ct-series-${alphaNumerate(seriesIndex)}`,
+      color,
+    ])
+  ) as CSSProperties;
 
 type Props = {
   data: BarChartData;
