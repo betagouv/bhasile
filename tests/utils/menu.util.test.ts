@@ -92,6 +92,21 @@ describe("menu.util", () => {
       );
     });
 
+    it("ajoute la gestion des comptes avant le cockpit pour un super admin", () => {
+      const superAdmin: Partial<SessionUser> = {
+        isAgent: true,
+        isSuperAdmin: true,
+        grants: [],
+      };
+
+      const urls = listUrls(resolveMenuItems(superAdmin as SessionUser));
+
+      expect(urls.slice(-2)).toEqual([
+        "/parametres/acces",
+        "/parametres/cockpit-admin",
+      ]);
+    });
+
     it("affiche à un agent le tableau de bord, les CPOM, les opérateurs et les statistiques", () => {
       const agentUser: Partial<SessionUser> = { isAgent: true };
 

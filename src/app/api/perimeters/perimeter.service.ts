@@ -5,7 +5,6 @@ import { DomainError } from "@/app/utils/domain-error.util";
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { PerimeterApiCreate } from "@/schemas/api/perimeter.schema";
 import { PerimeterApiRead, ZoneOption } from "@/types/agent.type";
-import { toZoneKey } from "@/utils/perimeter.util";
 
 import {
   createPerimeter,
@@ -13,28 +12,10 @@ import {
   findPerimeterIdByName,
   findPerimeters,
 } from "./perimeter.repository";
+import { toPerimeterApiRead } from "./perimeter.util";
 
 export const getPerimeters = async (): Promise<PerimeterApiRead[]> =>
-  (await findPerimeters()).map(({ id, name, grants }) => {
-    const [grant] = grants;
-    if (grant?.scope === GrantScope.DEPARTEMENT && grant.departementNumero) {
-      return {
-        id,
-        name,
-        zoneKey: toZoneKey(grant.scope, grant.departementNumero),
-        zoneLabel: `${grant.departementNumero} – ${grant.departement?.name ?? ""}`,
-      };
-    }
-    if (grant?.scope === GrantScope.REGION && grant.regionId) {
-      return {
-        id,
-        name,
-        zoneKey: toZoneKey(grant.scope, grant.regionId),
-        zoneLabel: grant.region?.name ?? "",
-      };
-    }
-    return { id, name, zoneKey: null, zoneLabel: "National" };
-  });
+  (await findPerimeters()).map(toPerimeterApiRead);
 
 export const getZoneOptions = async (): Promise<ZoneOption[]> => {
   const [departements, regions] = await Promise.all([

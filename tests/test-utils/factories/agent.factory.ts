@@ -5,8 +5,10 @@ export const createPerimeterApiRead = (
 ): PerimeterApiRead => ({
   id: 3,
   name: "DDETS Finistère",
+  scope: "DEPARTEMENT",
   zoneKey: "DEPARTEMENT:29",
   zoneLabel: "29 – Finistère",
+  zoneName: "Finistère",
   ...overrides,
 });
 

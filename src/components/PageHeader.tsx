@@ -8,6 +8,7 @@ import { useHeaderHeight } from "@/app/hooks/useHeaderHeight";
 import { useHideOnScroll } from "@/app/hooks/useHideOnScroll";
 import { cn } from "@/app/utils/classname.util";
 import { HeaderFilters } from "@/components/header-filters/HeaderFilters";
+import { FilterKey } from "@/types/filters.type";
 
 export const PageHeader = ({
   title,
@@ -15,6 +16,7 @@ export const PageHeader = ({
   tabs,
   menuActions = [],
   withFilters = true,
+  disabledFilters,
   children,
 }: Props): ReactElement => {
   const { headerRef } = useHeaderHeight();
@@ -77,7 +79,7 @@ export const PageHeader = ({
           )}
           {withFilters && (
             <Suspense fallback={null}>
-              <HeaderFilters />
+              <HeaderFilters disabledFilters={disabledFilters} />
             </Suspense>
           )}
         </div>
@@ -96,5 +98,6 @@ type Props = {
   tabs?: ReactNode;
   menuActions?: PageHeaderAction[];
   withFilters?: boolean;
+  disabledFilters?: FilterKey[];
   children?: ReactNode;
 };

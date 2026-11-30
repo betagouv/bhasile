@@ -1,4 +1,8 @@
-import { canAccessPage, COCKPIT_ADMIN_PAGE } from "@/lib/casl/pages";
+import {
+  ACCESS_MANAGEMENT_PAGE,
+  canAccessPage,
+  COCKPIT_ADMIN_PAGE,
+} from "@/lib/casl/pages";
 import { SessionUser } from "@/types/global";
 
 export type MenuGroupId = "structures" | "parametres";
@@ -78,11 +82,11 @@ const getParametresGroup = (
   canAccess: (url: string) => boolean
 ): MenuGroup[] => {
   const subItems = [
+    ...(canAccess(ACCESS_MANAGEMENT_PAGE)
+      ? [{ label: "Gérer les comptes et accès", url: ACCESS_MANAGEMENT_PAGE }]
+      : []),
     ...(process.env.NEXT_PUBLIC_SHOW_PARAMETRES === "true" //TODO: remove this once the parametres pages are ready
-      ? [
-          { label: "Gérer les accès", url: "/parametres/acces" },
-          { label: "Voir mon compte", url: "/parametres/compte" },
-        ]
+      ? [{ label: "Voir mon compte", url: "/parametres/compte" }]
       : []),
     ...(canAccess(COCKPIT_ADMIN_PAGE)
       ? [{ label: "Cockpit admin", url: COCKPIT_ADMIN_PAGE }]

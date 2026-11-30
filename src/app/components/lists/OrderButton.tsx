@@ -2,7 +2,7 @@ import Button from "@codegouvfr/react-dsfr/Button";
 import { ReactElement } from "react";
 
 import { cn } from "@/app/utils/classname.util";
-import { CpomColumn, StructureColumn } from "@/types/ListColumn";
+import { ListColumn } from "@/types/ListColumn";
 
 export const OrderButton = ({
   column,
@@ -59,8 +59,8 @@ export const OrderButton = ({
 };
 
 type Props = {
-  column: StructureColumn | CpomColumn;
-  currentColumn: StructureColumn | CpomColumn | null;
+  column: ListColumn["column"];
+  currentColumn: ListColumn["column"] | null;
   currentDirection: "asc" | "desc" | null;
-  handleOrdering: (column: StructureColumn | CpomColumn) => void;
+  handleOrdering: (column: ListColumn["column"]) => void;
 };

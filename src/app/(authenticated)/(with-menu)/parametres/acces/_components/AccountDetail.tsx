@@ -1,0 +1,140 @@
+"use client";
+
+import Alert from "@codegouvfr/react-dsfr/Alert";
+import Button from "@codegouvfr/react-dsfr/Button";
+import Input from "@codegouvfr/react-dsfr/Input";
+import { ReactElement, useState } from "react";
+
+import { useSaveMutation } from "@/app/hooks/useSaveMutation";
+import { useFetchState } from "@/contexts/FetchStateContext";
+import { useAgents } from "@/hooks/useAgents";
+import { useModalTarget } from "@/hooks/useModalTarget";
+import {
+  AccountStatus,
+  AgentApiRead,
+  PerimeterApiRead,
+  ZoneOption,
+} from "@/types/agent.type";
+import { FetchState } from "@/types/fetch-state.type";
+
+import { AccessFields } from "./AccessFields";
+import { AccountSection } from "./AccountSection";
+import {
+  AgentDeactivateModal,
+  agentDeactivateModal,
+} from "./AgentDeactivateModal";
+
+export const AccountDetail = ({
+  agent,
+  perimeters,
+  zones,
+}: Props): ReactElement => {
+  const { updateAgentAccess } = useAgents();
+  const { getFetchState } = useFetchState();
+  const { mutate: saveAccess } = useSaveMutation(
+    ACCOUNT_SAVE_KEY,
+    updateAgentAccess
+  );
+  const deactivateModal = useModalTarget<AgentApiRead>(agentDeactivateModal);
+  const [perimeterId, setPerimeterId] = useState(agent.perimeter?.id);
+  const isSaving = getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING;
+  const action = ACCESS_ACTIONS[agent.status];
+  const isUnchanged =
+    agent.status === "ACTIVATED" && perimeterId === agent.perimeter?.id;
+
+  return (
+    <>
+      <AccountSection title="Accès" icon="fr-icon-lock-unlock-line">
+        {action.notice && (
+          <Alert
+            small
+            severity="info"
+            className="mb-6"
+            description={action.notice}
+          />
+        )}
+        <AccessFields
+          perimeters={perimeters}
+          zones={zones}
+          perimeterId={perimeterId}
+          onChange={setPerimeterId}
+        />
+        {!isUnchanged && (
+          <div className="flex justify-end mt-8">
+            <Button
+              disabled={isSaving || !perimeterId}
+              onClick={() =>
+                perimeterId &&
+                saveAccess(agent.id, { status: "ACTIVATED", perimeterId })
+              }
+            >
+              {action.label}
+            </Button>
+          </div>
+        )}
+      </AccountSection>
+
+      <AccountSection title="Compte" icon="fr-icon-user-line">
+        <h3 className="fr-h6 text-title-blue-france">Informations</h3>
+        <Input
+          label="Adresse email"
+          className="max-w-md mb-2"
+          disabled
+          iconId="fr-icon-lock-line"
+          nativeInputProps={{ value: agent.email, readOnly: true }}
+        />
+        <Button priority="secondary" size="small" disabled>
+          Modifier
+        </Button>
+        {agent.status === "ACTIVATED" && (
+          <>
+            <hr className="mt-8" />
+            <h3 className="fr-h6 text-title-blue-france">
+              Désactivation du compte
+            </h3>
+            <button
+              type="button"
+              className="fr-link fr-icon-close-circle-fill fr-link--icon-left text-default-error"
+              onClick={() => deactivateModal.open(agent)}
+            >
+              Désactiver le compte de Bhasile
+            </button>
+          </>
+        )}
+      </AccountSection>
+
+      <AgentDeactivateModal
+        agent={deactivateModal.target}
+        isSaving={isSaving}
+        onConfirm={async (agentId) =>
+          (await saveAccess(agentId, { status: "DEACTIVATED" })) !== null
+        }
+      />
+    </>
+  );
+};
+
+const ACCESS_ACTIONS: Record<
+  AccountStatus,
+  { label: string; notice?: string }
+> = {
+  PENDING: {
+    label: "Valider le compte",
+    notice:
+      "Ce compte attend une validation : choisissez son entité de rattachement pour l’activer.",
+  },
+  ACTIVATED: { label: "Enregistrer" },
+  DEACTIVATED: {
+    label: "Réactiver le compte",
+    notice:
+      "Ce compte est désactivé. Confirmez son entité de rattachement pour le réactiver.",
+  },
+};
+
+const ACCOUNT_SAVE_KEY = "account-save";
+
+type Props = {
+  agent: AgentApiRead;
+  perimeters: PerimeterApiRead[];
+  zones: ZoneOption[];
+};

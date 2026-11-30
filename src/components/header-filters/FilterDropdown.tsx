@@ -16,6 +16,7 @@ export const FilterDropdown = ({
   filterId,
   getSummaryLabel,
   renderOptions,
+  isDisabled = false,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -44,6 +45,26 @@ export const FilterDropdown = ({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   });
+
+  if (isDisabled) {
+    return (
+      <div
+        className="w-50 border-l border-default-grey bg-contrast-grey text-sm relative"
+        aria-disabled
+      >
+        <div className="mx-5 my-3 text-mention-grey opacity-40">
+          <div className="block text-xs font-bold uppercase mb-1">{label}</div>
+          <div className="flex justify-between">
+            <div className="truncate">{placeholder}</div>
+            <span className="fr-icon-arrow-down-s-line shrink-0" />
+          </div>
+        </div>
+        <span className="absolute top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-full px-3 text-xs leading-6 font-bold uppercase text-default-grey">
+          Inactif
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -114,4 +135,5 @@ type Props = {
   filterId: string;
   getSummaryLabel: (selection: string[]) => string | undefined;
   renderOptions: (filterSelection: FilterSelection) => ReactNode;
+  isDisabled?: boolean;
 };

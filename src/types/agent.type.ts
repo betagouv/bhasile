@@ -1,4 +1,5 @@
 import { GrantScope } from "@/generated/prisma/enums";
+import { AgentColumn } from "@/types/ListColumn";
 
 export type AccountStatus = "PENDING" | "ACTIVATED" | "DEACTIVATED";
 
@@ -7,19 +8,41 @@ export type AgentApiRead = {
   email: string;
   name: string | null;
   status: AccountStatus;
-  perimeter: { id: number; name: string } | null;
+  perimeter: PerimeterApiRead | null;
   lastConnection: string | null;
 };
+
+export type PerimeterScope =
+  | typeof GrantScope.DEPARTEMENT
+  | typeof GrantScope.REGION
+  | typeof GrantScope.NATIONAL;
 
 export type PerimeterApiRead = {
   id: number;
   name: string;
+  scope: PerimeterScope;
   zoneKey: string | null;
   zoneLabel: string;
+  zoneName: string | null;
 };
 
 export type ZoneOption = {
   scope: typeof GrantScope.DEPARTEMENT | typeof GrantScope.REGION;
   id: string;
   name: string;
+};
+
+export type AgentsQuery = {
+  page: number;
+  search: string | null;
+  status: AccountStatus | null;
+  departements: string | null;
+  column: AgentColumn | null;
+  direction: "asc" | "desc" | null;
+};
+
+export type AgentsList = {
+  agents: AgentApiRead[];
+  totalAgents: number;
+  statusCounts: Record<AccountStatus, number>;
 };

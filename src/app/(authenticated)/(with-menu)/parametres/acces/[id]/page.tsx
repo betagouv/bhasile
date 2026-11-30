@@ -1,0 +1,47 @@
+import { notFound } from "next/navigation";
+import { ReactElement } from "react";
+
+import { getAgent } from "@/app/api/agents/agent.service";
+import {
+  getPerimeters,
+  getZoneOptions,
+} from "@/app/api/perimeters/perimeter.service";
+import { parseId } from "@/app/utils/string.util";
+import { canManageAgents } from "@/lib/casl";
+import { getSessionUser } from "@/lib/next-auth/session";
+
+import { AccessRightsNotice } from "../_components/AccessRightsNotice";
+import { AccountDetail } from "../_components/AccountDetail";
+import { AccountHeader } from "../_components/AccountHeader";
+
+export default async function AccesCompte({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<ReactElement> {
+  if (!canManageAgents(await getSessionUser())) {
+    notFound();
+  }
+  const id = parseId((await params).id);
+  const agent = id === null ? null : await getAgent(id);
+  if (!agent) {
+    notFound();
+  }
+  const [perimeters, zones] = await Promise.all([
+    getPerimeters(),
+    getZoneOptions(),
+  ]);
+
+  return (
+    <div className="h-full w-full flex flex-col">
+      <AccountHeader
+        title={agent.name ?? agent.email}
+        badge={agent.perimeter?.name}
+      />
+      <div className="p-6 flex flex-col gap-4">
+        <AccessRightsNotice />
+        <AccountDetail agent={agent} perimeters={perimeters} zones={zones} />
+      </div>
+    </div>
+  );
+}

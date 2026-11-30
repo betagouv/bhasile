@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { formatPlural } from "@/app/utils/string.util";
 import { buildZoneSummary } from "@/app/utils/zone.util";
 import { isAgent } from "@/lib/casl";
+import { FilterKey } from "@/types/filters.type";
 import { SessionUser } from "@/types/global";
 import { ACCEPTED_STRUCTURE_TYPES } from "@/types/structure.type";
 import { filterRegionsWithDepartements } from "@/utils/region.util";
@@ -15,7 +16,7 @@ import { FilterOperateur } from "./FilterOperateur";
 import { FiltersDepartement } from "./FiltersDepartement";
 import { FilterTypeStructure } from "./FilterTypeStructure";
 
-export const HeaderFilters = () => {
+export const HeaderFilters = ({ disabledFilters = [] }: Props) => {
   const { data } = useSession();
 
   return (
@@ -24,6 +25,7 @@ export const HeaderFilters = () => {
         label="Zone"
         placeholder="Toute la France"
         filterId="departements"
+        isDisabled={disabledFilters.includes("departements")}
         getSummaryLabel={buildZoneSummary}
         renderOptions={({ getCheckedValues, setCheckedValues }) => (
           <FiltersDepartement
@@ -40,6 +42,7 @@ export const HeaderFilters = () => {
           label="Opérateurs"
           placeholder="Tous les opérateurs"
           filterId="operateurs"
+          isDisabled={disabledFilters.includes("operateurs")}
           getSummaryLabel={(operateurIds) =>
             formatPlural(operateurIds.length, "opérateur")
           }
@@ -53,6 +56,7 @@ export const HeaderFilters = () => {
         label="Types structure"
         placeholder="Tous les types"
         filterId="types"
+        isDisabled={disabledFilters.includes("types")}
         getSummaryLabel={buildTypesSummary}
         renderOptions={({ getCheckedValues, setCheckedValues }) => (
           <FilterTypeStructure
@@ -70,3 +74,7 @@ export const HeaderFilters = () => {
 const ALL_DEPARTEMENTS = filterRegionsWithDepartements("").flatMap(
   ({ departements }) => departements.map(({ numero }) => numero)
 );
+
+type Props = {
+  disabledFilters?: FilterKey[];
+};
