@@ -18,7 +18,11 @@ import { AccountFormActions } from "./AccountFormActions";
 import { AccountSection } from "./AccountSection";
 import { OperateurGrantsFields } from "./OperateurGrantsFields";
 
-export const OperateurAccountCreateForm = ({ zones }: Props): ReactElement => {
+export const OperateurAccountCreateForm = ({
+  zones,
+  initialEmail,
+  cancelHref,
+}: Props): ReactElement => {
   const router = useRouter();
   const { addOperateurUser } = useOperateurUsers();
   const { getFetchState } = useFetchState();
@@ -29,7 +33,7 @@ export const OperateurAccountCreateForm = ({ zones }: Props): ReactElement => {
     { operateur: { id: undefined, name: undefined }, grants: [] },
     zones
   );
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail ?? "");
   const [errors, setErrors] = useState<Errors>({});
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -59,6 +63,7 @@ export const OperateurAccountCreateForm = ({ zones }: Props): ReactElement => {
             nativeInputProps={{
               type: "email",
               value: email,
+              readOnly: Boolean(initialEmail),
               onChange: (event) => setEmail(event.target.value),
             }}
             state={errors.email ? "error" : "default"}
@@ -80,7 +85,7 @@ export const OperateurAccountCreateForm = ({ zones }: Props): ReactElement => {
           error={errors.grants}
         />
         <AccountFormActions
-          cancelHref={OPERATEUR_ACCESS_PAGE}
+          cancelHref={cancelHref}
           disabled={
             getFetchState(SAVE_KEY) === FetchState.LOADING ||
             Boolean(access.conflict) ||
@@ -103,4 +108,6 @@ type Errors = Partial<Record<"email" | "operateurId" | "grants", string>>;
 
 type Props = {
   zones: ZoneOption[];
+  initialEmail: string | null;
+  cancelHref: string;
 };

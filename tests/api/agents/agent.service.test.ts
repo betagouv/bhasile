@@ -6,16 +6,16 @@ import {
   getAgentsList,
   updateAgentAccess,
 } from "@/app/api/agents/agent.service";
+import { DomainError } from "@/app/utils/domain-error.util";
 
 const mockFindAgents = vi.fn();
-const mockFindUserIdByEmail = vi.fn();
+const mockGetAttachableAccount = vi.fn();
 const mockFindAgentById = vi.fn();
 const mockCreateActivatedAgent = vi.fn();
 const mockActivateAgent = vi.fn();
 const mockDeactivateAgent = vi.fn();
 const mockGetPerimeterOrThrow = vi.fn();
 const mockCreateAgentAccessEvent = vi.fn();
-const mockGetContactEmails = vi.fn();
 
 vi.mock("@/app/api/agents/agent.repository", () => ({
   findAgents: (...args: unknown[]) => mockFindAgents(...args),
@@ -26,16 +26,16 @@ vi.mock("@/app/api/agents/agent.repository", () => ({
 }));
 
 vi.mock("@/app/api/users/user.repository", () => ({
-  findUserIdByEmail: (...args: unknown[]) => mockFindUserIdByEmail(...args),
   deactivateUser: (...args: unknown[]) => mockDeactivateAgent(...args),
+}));
+
+vi.mock("@/app/api/users/user.service", () => ({
+  getAttachableAccount: (...args: unknown[]) =>
+    mockGetAttachableAccount(...args),
 }));
 
 vi.mock("@/app/api/perimeters/perimeter.service", () => ({
   getPerimeterOrThrow: (...args: unknown[]) => mockGetPerimeterOrThrow(...args),
-}));
-
-vi.mock("@/app/api/contacts/contact.service", () => ({
-  getContactEmails: (...args: unknown[]) => mockGetContactEmails(...args),
 }));
 
 vi.mock("@/app/api/user-actions/user-action.service", () => ({
@@ -102,31 +102,6 @@ describe("agent.service", () => {
     vi.clearAllMocks();
     mockGetPerimeterOrThrow.mockResolvedValue(finistere);
     mockFindAgentById.mockResolvedValue(pendingAgent);
-    mockGetContactEmails.mockResolvedValue(new Set());
-  });
-
-  it("retire des comptes en attente les contacts de structure, sans toucher aux comptes déjà gérés", async () => {
-    const activeContact = {
-      ...activeAgent,
-      id: 13,
-      email: "contact-actif@operateur.fr",
-    };
-    mockFindAgents.mockResolvedValue([
-      pendingAgent,
-      { ...pendingAgent, id: 14, email: "contact@operateur.fr" },
-      activeContact,
-    ]);
-    mockGetContactEmails.mockResolvedValue(
-      new Set(["contact@operateur.fr", "contact-actif@operateur.fr"])
-    );
-
-    const { agents } = await getAgentsList(defaultQuery);
-
-    expect(mockGetContactEmails).toHaveBeenCalledWith([
-      "agent@finistere.gouv.fr",
-      "contact@operateur.fr",
-    ]);
-    expect(agents.map(({ id }) => id)).toEqual([12, 13]);
   });
 
   describe("liste des comptes", () => {
@@ -238,23 +213,34 @@ describe("agent.service", () => {
     });
   });
 
-  it("ne renvoie pas un contact de structure en attente", async () => {
-    mockGetContactEmails.mockResolvedValue(new Set([pendingAgent.email]));
-
-    expect(await getAgent(12)).toBeNull();
-  });
-
-  it("refuse d'ajouter un email qui a déjà un compte", async () => {
-    mockFindUserIdByEmail.mockResolvedValue({ id: 4 });
+  it("n'ajoute rien quand l'email a déjà un compte non rattachable", async () => {
+    mockGetAttachableAccount.mockRejectedValue(
+      new DomainError("Un compte existe déjà", 409)
+    );
 
     await expect(
       addAgent({ email: "agent@gouv.fr", perimeterId: 3 }, "POST")
     ).rejects.toMatchObject({ status: 409 });
     expect(mockCreateActivatedAgent).not.toHaveBeenCalled();
+    expect(mockActivateAgent).not.toHaveBeenCalled();
+  });
+
+  it("rattache à son périmètre un utilisateur en attente et trace « En attente »", async () => {
+    mockGetAttachableAccount.mockResolvedValue({ id: 12 });
+
+    await addAgent({ email: "agent@gouv.fr", perimeterId: 3 }, "POST");
+
+    expect(mockActivateAgent).toHaveBeenCalledWith(12, 3);
+    expect(mockCreateActivatedAgent).not.toHaveBeenCalled();
+    expect(mockCreateAgentAccessEvent).toHaveBeenCalledWith("POST", {
+      targetUserId: "12",
+      from: "En attente",
+      to: "Actif · DDETS Finistère",
+    });
   });
 
   it("crée un agent absent de la base, activé dans son périmètre, et trace l'action", async () => {
-    mockFindUserIdByEmail.mockResolvedValue(null);
+    mockGetAttachableAccount.mockResolvedValue(null);
     mockCreateActivatedAgent.mockResolvedValue({ id: 20 });
 
     await addAgent({ email: "agent@gouv.fr", perimeterId: 3 }, "POST");
@@ -267,18 +253,8 @@ describe("agent.service", () => {
     });
   });
 
-  it.each([
-    [
-      "un compte qui n'est pas un agent gérable",
-      () => mockFindAgentById.mockResolvedValue(null),
-    ],
-    [
-      "un contact de structure en attente",
-      () =>
-        mockGetContactEmails.mockResolvedValue(new Set([pendingAgent.email])),
-    ],
-  ])("renvoie une 404 pour %s", async (_, arrange) => {
-    arrange();
+  it("renvoie une 404 pour un compte qui n'est pas un agent gérable", async () => {
+    mockFindAgentById.mockResolvedValue(null);
 
     await expect(
       updateAgentAccess(12, { status: "ACTIVATED", perimeterId: 3 }, "PUT")

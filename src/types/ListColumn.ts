@@ -39,8 +39,26 @@ export const OPERATEUR_USER_COLUMNS = [
 
 export type OperateurUserColumn = (typeof OPERATEUR_USER_COLUMNS)[number];
 
+export const UNASSIGNED_ACCOUNT_COLUMNS = [
+  "name",
+  "email",
+  "contact",
+  "lastConnection",
+] as const;
+
+export type UnassignedAccountColumn =
+  (typeof UNASSIGNED_ACCOUNT_COLUMNS)[number];
+
+type UnassignedAccountListColumn = UnassignedAccountColumn | "assignment";
+
 export type ListColumn = {
   label: string;
-  column: StructureColumn | CpomColumn | AgentColumn | OperateurUserColumn;
+  column:
+    | StructureColumn
+    | CpomColumn
+    | AgentColumn
+    | OperateurUserColumn
+    | UnassignedAccountListColumn;
   orderBy: boolean;
+  centered?: boolean;
 };

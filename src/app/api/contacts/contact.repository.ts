@@ -50,11 +50,18 @@ export const createOrUpdateContacts = async (
   });
 };
 
-export const findContactsByEmails = (emails: string[]) =>
+export const findContactStructuresByEmails = (emails: string[]) =>
   prisma.contact.findMany({
-    where: { email: { in: emails } },
-    distinct: ["email"],
-    select: { email: true },
+    where: { email: { in: emails }, structureVersionId: { not: null } },
+    select: {
+      email: true,
+      structureVersion: {
+        select: {
+          nom: true,
+          structure: { select: { id: true, codeBhasile: true } },
+        },
+      },
+    },
   });
 
 export const findStructuresWithContactEmail = (email: string) =>

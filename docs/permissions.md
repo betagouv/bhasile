@@ -102,11 +102,10 @@ Un superadmin gère les agents dans **Paramètres → Gérer les comptes et acc�
 - **Périmètre** : départemental ou régional, un binôme `ADMIN` sur la zone, nom unique pré-rempli (« DDETS Finistère »). Les périmètres déjà définis sur la même zone sont signalés avant création. Un binôme sans zone valide est affiché « Sans zone ».
 - **Valider** un compte en attente, **changer** le périmètre d'un agent actif, **réactiver** un compte désactivé : un périmètre est toujours exigé.
 - **Désactiver** un agent actif (refusé sinon) : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation. Pas de suppression : l'historique reste rattaché.
-- **Ajouter** un agent jamais connecté par son email : compte créé activé, droits dès la première connexion ProConnect.
+- **Ajouter** un agent par son email : compte créé activé, droits dès la première connexion ProConnect. Un utilisateur en attente est rattaché (`getAttachableAccount`), tout autre compte existant est refusé (409).
 - Le filtre Zone de la liste est le filtre global (`filtersPages`).
-- **Comptes opérateur** (`/parametres/acces/operateurs`) : un opérateur et ses binômes. Un binôme déjà couvert par un rôle égal ou supérieur sur une zone plus large est refusé.
-- Opérateurs et superadmins n'y figurent pas, ni les contacts de structure en attente (email présent dans `Contact`). Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
-- **Limite connue** : un agent en attente dont l'email figure aussi dans `Contact` ne peut pas être validé depuis le cockpit. Il n'est pas listé, son ajout est refusé (409, compte existant) et la modification de son accès renvoie 404. Même refus à l'ajout pour un email déjà rattaché à un opérateur ou à un superadmin.
+- **Comptes opérateur** (`/parametres/acces/operateurs`) : un opérateur et ses binômes. Un binôme déjà couvert par un rôle égal ou supérieur sur une zone plus large est refusé. La création rattache un utilisateur en attente, comme pour un agent.
+- **Utilisateurs en attente** (`/parametres/acces/en-attente`) : comptes en attente sans périmètre ni opérateur, contacts compris (rond bleu dans la colonne « Contact de structure », structures au survol), affectés comme agent ou opérateur par le formulaire de création prérempli. Les superadmins ne figurent dans aucun onglet. Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
 
 ## Reste à faire
 
@@ -117,7 +116,7 @@ Un superadmin gère les agents dans **Paramètres → Gérer les comptes et acc�
    - un admin ajoute ou retire un binôme dont la cible est dans son périmètre d'admin ; un admin opérateur ne gère que les users de son opérateur ;
    - désactivation par un admin qui couvre **tous** les binômes du user (inclusion complète) ; un agent national n'est géré que par un superadmin ;
    - affichage de la désactivation dans la messagerie ;
-   - cockpit : pouvoir valider un agent en attente qui est aussi contact (voir la limite connue ci-dessus).
+   - cockpit : ignorer un utilisateur en attente, avec les notifications.
 2. **Ouverture aux opérateurs** :
    - authentification via ProConnect, seul accès depuis la suppression du formulaire opérateur par mot de passe ;
    - initialisation des structures sans formulaire de finalisation ni transformation `CREATION` (36 au 27/11/2026, hors PRAHDA et NH) : invisibles et `A_INITIALISER` depuis la suppression du formulaire opérateur, il faut un point d'entrée qui crée leur formulaire de finalisation ;

@@ -29,6 +29,8 @@ import {
 export const AccountCreateForm = ({
   perimeters,
   zones,
+  initialEmail,
+  cancelHref,
 }: Props): ReactElement => {
   const router = useRouter();
   const { addAgent } = useAgents();
@@ -43,7 +45,7 @@ export const AccountCreateForm = ({
     formState: { errors },
   } = useForm<AgentFormValues>({
     resolver: zodResolver(agentFormSchema),
-    defaultValues: { email: "" },
+    defaultValues: { email: initialEmail ?? "" },
   });
   const { field: perimeterField } = useController({
     control,
@@ -72,7 +74,11 @@ export const AccountCreateForm = ({
           <Input
             label="Email"
             className="max-w-md"
-            nativeInputProps={{ ...register("email"), type: "email" }}
+            nativeInputProps={{
+              ...register("email"),
+              type: "email",
+              readOnly: Boolean(initialEmail),
+            }}
             state={errors.email ? "error" : "default"}
             stateRelatedMessage={errors.email?.message}
           />
@@ -85,7 +91,7 @@ export const AccountCreateForm = ({
             errorMessage={errors.perimeterId?.message}
           />
           <AccountFormActions
-            cancelHref={ACCESS_MANAGEMENT_PAGE}
+            cancelHref={cancelHref}
             disabled={getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING}
           />
         </form>
@@ -102,4 +108,6 @@ const ACCOUNT_SAVE_KEY = "account-create-save";
 type Props = {
   perimeters: PerimeterApiRead[];
   zones: ZoneOption[];
+  initialEmail: string | null;
+  cancelHref: string;
 };

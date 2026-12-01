@@ -2,7 +2,12 @@ import { getNow } from "@/app/utils/now.util";
 import { GrantScope } from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 
-import { UserWithGrants, userWithGrantsSelect } from "./user.db.type";
+import {
+  unassignedAccountSelect,
+  unassignedAccountWhere,
+  UserWithGrants,
+  userWithGrantsSelect,
+} from "./user.db.type";
 
 const UPDATE_INTERVAL_MINUTES = 60;
 
@@ -68,6 +73,15 @@ export const findUserAccountByEmail = (email: string) =>
       perimeterId: true,
     },
   });
+
+export const findUnassignedAccounts = () =>
+  prisma.user.findMany({
+    where: unassignedAccountWhere,
+    select: unassignedAccountSelect,
+  });
+
+export const countUnassignedAccounts = () =>
+  prisma.user.count({ where: unassignedAccountWhere });
 
 export const deactivateUser = (id: number, deactivatedAt: Date) =>
   prisma.user.update({

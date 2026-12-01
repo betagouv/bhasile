@@ -1,14 +1,11 @@
-import { getContactEmails } from "@/app/api/contacts/contact.service";
 import { getPerimeterOrThrow } from "@/app/api/perimeters/perimeter.service";
 import {
   getPerimeterDepartementNumeros,
   toPerimeterApiRead,
 } from "@/app/api/perimeters/perimeter.util";
 import { createAgentAccessEvent } from "@/app/api/user-actions/user-action.service";
-import {
-  deactivateUser,
-  findUserIdByEmail,
-} from "@/app/api/users/user.repository";
+import { deactivateUser } from "@/app/api/users/user.repository";
+import { getAttachableAccount } from "@/app/api/users/user.service";
 import {
   countByStatus,
   getAccountStatus,
@@ -39,7 +36,7 @@ export const getAgentsList = async ({
   column,
   direction,
 }: AgentsQuery): Promise<AgentsList> => {
-  const agents = await excludePendingContacts(await findAgents());
+  const agents = await findAgents();
   const { departementList } = parseFilters({ departements });
   const matchingAgents = agents
     .filter((agent) =>
@@ -67,28 +64,22 @@ export const getAgentsList = async ({
 
 export const getAgent = async (id: number): Promise<AgentApiRead | null> => {
   const agent = await findAgentById(id);
-  if (!agent || (await excludePendingContacts([agent])).length === 0) {
-    return null;
-  }
-  return toAgentApiRead(agent);
+  return agent ? toAgentApiRead(agent) : null;
 };
 
 export const addAgent = async (
   { email, perimeterId }: AgentApiCreate,
   method: string
 ): Promise<void> => {
-  if (await findUserIdByEmail(email)) {
-    throw new DomainError(
-      `Un compte existe déjà pour ${email} : retrouvez-le dans la liste`,
-      409
-    );
-  }
+  const account = await getAttachableAccount(email);
   const perimeter = await getPerimeterOrThrow(perimeterId);
-  const { id } = await createActivatedAgent(email, perimeter.id);
+  const id = account
+    ? await attachAgent(account.id, perimeter.id)
+    : (await createActivatedAgent(email, perimeter.id)).id;
 
   await createAgentAccessEvent(method, {
     targetUserId: String(id),
-    from: "Absent de Bhasile",
+    from: account ? "En attente" : "Absent de Bhasile",
     to: describeAgentAccess("ACTIVATED", perimeter),
   });
 };
@@ -99,7 +90,7 @@ export const updateAgentAccess = async (
   method: string
 ): Promise<void> => {
   const agent = await findAgentById(id);
-  if (!agent || (await excludePendingContacts([agent])).length === 0) {
+  if (!agent) {
     throw new DomainError("Agent introuvable", 404);
   }
   const status = getAccountStatus(agent);
@@ -130,16 +121,12 @@ const applyAccessUpdate = async (
   return describeAgentAccess("DEACTIVATED", currentPerimeter);
 };
 
-const excludePendingContacts = async <T extends AccountStatusFields>(
-  users: T[]
-): Promise<T[]> => {
-  const isPending = (user: T) => getAccountStatus(user) === "PENDING";
-  const contactEmails = await getContactEmails(
-    users.filter(isPending).map(({ email }) => email)
-  );
-  return users.filter(
-    (user) => !(isPending(user) && contactEmails.has(user.email))
-  );
+const attachAgent = async (
+  id: number,
+  perimeterId: number
+): Promise<number> => {
+  await activateAgent(id, perimeterId);
+  return id;
 };
 
 const toAgentApiRead = (agent: AgentDbRead): AgentApiRead => ({
@@ -152,9 +139,3 @@ const toAgentApiRead = (agent: AgentDbRead): AgentApiRead => ({
 });
 
 type AgentDbRead = NonNullable<Awaited<ReturnType<typeof findAgentById>>>;
-
-type AccountStatusFields = {
-  email: string;
-  isActivated: boolean;
-  deactivatedAt: Date | null;
-};

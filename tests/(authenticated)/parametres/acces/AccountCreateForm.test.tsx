@@ -35,6 +35,8 @@ const form = (perimeters = [finistere, bretagne]) => (
         { scope: "DEPARTEMENT", id: "29", name: "Finistère" },
         { scope: "DEPARTEMENT", id: "56", name: "Morbihan" },
       ]}
+      initialEmail={null}
+      cancelHref="/parametres/acces"
     />
   </FetchStateProvider>
 );

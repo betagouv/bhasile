@@ -5,6 +5,7 @@ import { ReactElement, useEffect, useRef, useState } from "react";
 
 import { Table } from "@/app/components/common/Table";
 import { useSearchParamsNavigation } from "@/app/hooks/useSearchParamsNavigation";
+import { cn } from "@/app/utils/classname.util";
 import { ListColumn } from "@/types/ListColumn";
 
 import { OrderButton } from "./OrderButton";
@@ -66,7 +67,12 @@ export const ListTableHeadings = ({
       headings={[
         ...columns.map((columnToDisplay) => (
           <th scope="col" key={columnToDisplay.column}>
-            <span className="flex items-center whitespace-nowrap">
+            <span
+              className={cn(
+                "flex items-center whitespace-nowrap",
+                columnToDisplay.centered && "justify-center"
+              )}
+            >
               {columnToDisplay.label}
               {columnToDisplay.orderBy && (
                 <OrderButton

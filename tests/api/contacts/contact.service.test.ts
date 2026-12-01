@@ -1,13 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getContactStructureIds } from "@/app/api/contacts/contact.service";
+import {
+  getContactStructureIds,
+  getContactStructuresByEmail,
+} from "@/app/api/contacts/contact.service";
 import { FINALISATION_FORM_SLUG } from "@/app/api/forms/form.constants";
 
 const mockFindStructuresWithContactEmail = vi.fn();
+const mockFindContactStructuresByEmails = vi.fn();
 
 vi.mock("@/app/api/contacts/contact.repository", () => ({
   findStructuresWithContactEmail: (...args: unknown[]) =>
     mockFindStructuresWithContactEmail(...args),
+  findContactStructuresByEmails: (...args: unknown[]) =>
+    mockFindContactStructuresByEmails(...args),
 }));
 
 vi.mock("@/app/utils/now.util", () => ({
@@ -77,5 +83,36 @@ describe("getContactStructureIds", () => {
     ]);
 
     expect(await getContactStructureIds("contact@coallia.org")).toEqual([]);
+  });
+});
+
+describe("getContactStructuresByEmail", () => {
+  it("donne les structures de chaque contact, une fois par structure", async () => {
+    const version = (id: number, codeBhasile: string, nom: string | null) => ({
+      nom,
+      structure: { id, codeBhasile },
+    });
+    mockFindContactStructuresByEmails.mockResolvedValueOnce([
+      {
+        email: "jules@adoma.fr",
+        structureVersion: version(1, "PAR-1", "CADA"),
+      },
+      {
+        email: "jules@adoma.fr",
+        structureVersion: version(1, "PAR-1", "CADA"),
+      },
+      { email: "jules@adoma.fr", structureVersion: version(2, "PAR-2", null) },
+      { email: "lea@adoma.fr", structureVersion: version(3, "PAR-3", "HUDA") },
+    ]);
+
+    const structures = await getContactStructuresByEmail([
+      "jules@adoma.fr",
+      "lea@adoma.fr",
+    ]);
+
+    expect(Object.fromEntries(structures)).toEqual({
+      "jules@adoma.fr": ["PAR-1 – CADA", "PAR-2"],
+      "lea@adoma.fr": ["PAR-3 – HUDA"],
+    });
   });
 });

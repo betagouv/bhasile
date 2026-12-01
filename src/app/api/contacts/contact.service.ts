@@ -4,18 +4,35 @@ import { resolveDisplayVersion } from "../structure-versions/structure-version.u
 import { isStructureFinalised } from "../structures/structure.util";
 import { normalizeEmail } from "../users/user.util";
 import {
-  findContactsByEmails,
+  findContactStructuresByEmails,
   findStructuresWithContactEmail,
 } from "./contact.repository";
 
-export const getContactEmails = async (
+export const getContactStructuresByEmail = async (
   emails: string[]
-): Promise<Set<string>> =>
-  new Set(
-    (await findContactsByEmails(emails)).flatMap(({ email }) =>
-      email ? [email] : []
-    )
+): Promise<Map<string, string[]>> => {
+  const structuresByEmail = new Map<string, Map<number, string>>();
+  for (const { email, structureVersion } of await findContactStructuresByEmails(
+    emails
+  )) {
+    if (!email || !structureVersion?.structure) {
+      continue;
+    }
+    const { structure, nom } = structureVersion;
+    const structures = structuresByEmail.get(email) ?? new Map();
+    structures.set(
+      structure.id,
+      [structure.codeBhasile, nom].filter(Boolean).join(" – ")
+    );
+    structuresByEmail.set(email, structures);
+  }
+  return new Map(
+    [...structuresByEmail].map(([email, structures]) => [
+      email,
+      [...structures.values()],
+    ])
   );
+};
 
 export const getContactStructureIds = async (
   email: string

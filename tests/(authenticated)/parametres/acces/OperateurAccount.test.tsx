@@ -247,7 +247,11 @@ describe("comptes opérateur", () => {
     const user = userEvent.setup();
     render(
       <FetchStateProvider>
-        <OperateurAccountCreateForm zones={zones} />
+        <OperateurAccountCreateForm
+          zones={zones}
+          initialEmail={null}
+          cancelHref="/parametres/acces/operateurs"
+        />
       </FetchStateProvider>
     );
 

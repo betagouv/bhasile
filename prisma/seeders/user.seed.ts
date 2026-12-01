@@ -76,6 +76,11 @@ export const seedRolesAndAgents = async (
       email: `departemental-en-attente@${TEST_EMAIL_DOMAIN}`,
       isActivated: false,
     },
+    {
+      name: "Jack Opérateur En Attente",
+      email: `operateur-en-attente@${TEST_EMAIL_DOMAIN}`,
+      isActivated: false,
+    },
   ];
 
   const operateurUsers: OperateurUserSeed[] = [
@@ -98,18 +103,6 @@ export const seedRolesAndAgents = async (
     {
       name: "Jack Opérateur Paris",
       email: `operateur-departemental@${TEST_EMAIL_DOMAIN}`,
-      grants: [
-        {
-          role: AccessRole.LECTEUR,
-          scope: GrantScope.DEPARTEMENT,
-          departementNumero: TEST_USER_DEPARTEMENT,
-        },
-      ],
-    },
-    {
-      name: "Jack Opérateur En Attente",
-      email: `operateur-en-attente@${TEST_EMAIL_DOMAIN}`,
-      isActivated: false,
       grants: [
         {
           role: AccessRole.LECTEUR,
@@ -143,7 +136,7 @@ export const seedRolesAndAgents = async (
       data: {
         name: operateurUser.name,
         email: operateurUser.email,
-        isActivated: operateurUser.isActivated ?? true,
+        isActivated: true,
         lastConnection: new Date(),
         operateurId: operateur.id,
         grants: { createMany: { data: operateurUser.grants } },
@@ -229,7 +222,6 @@ type AgentSeed = {
 type OperateurUserSeed = {
   name: string;
   email: string;
-  isActivated?: boolean;
   grants: GrantSeed[];
 };
 
