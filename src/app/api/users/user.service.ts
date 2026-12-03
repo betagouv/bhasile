@@ -1,10 +1,7 @@
 import { cache } from "react";
 
 import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
-import {
-  createAgentAccessEvent,
-  createOperateurAccessEvent,
-} from "@/app/api/user-actions/user-action.service";
+import { createAgentAccessEvent } from "@/app/api/user-actions/user-action.service";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { paginateWithTotal, sortRows } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
@@ -19,8 +16,8 @@ import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
 import {
   countPendingAccounts,
   deactivateUser,
-  findPendingAccountById,
   findPendingAccounts,
+  findUnassignedPendingAccountById,
   findUserAccountByEmail,
   upsertUser,
 } from "./user.repository";
@@ -30,6 +27,7 @@ import {
   isUnassignedAccount,
   matchesAccountSearch,
   normalizeEmail,
+  putRefusedLast,
   sortValueForPendingAccountColumn,
   toPendingAccountApiRead,
 } from "./user.util";
@@ -62,17 +60,12 @@ export const refusePendingAccount = async (
   id: number,
   method: string
 ): Promise<void> => {
-  const account = await findPendingAccountById(id);
-  if (!account) {
+  if (!(await findUnassignedPendingAccountById(id))) {
     throw new DomainError("Utilisateur en attente introuvable", 404);
   }
   await deactivateUser(id, getNow());
 
-  const createAccessEvent =
-    account.operateurId === null
-      ? createAgentAccessEvent
-      : createOperateurAccessEvent;
-  await createAccessEvent(method, {
+  await createAgentAccessEvent(method, {
     targetUserId: String(id),
     from: UNASSIGNED_STATUS_LABELS.PENDING,
     to: UNASSIGNED_STATUS_LABELS.DEACTIVATED,
@@ -108,7 +101,11 @@ export const getPendingAccountsList = cache(
       (account) => ({ value: account.email, kind: "text" }),
       direction ?? (column ? "asc" : "desc")
     );
-    const { total, rows } = paginateWithTotal(sorted, page, DEFAULT_PAGE_SIZE);
+    const { total, rows } = paginateWithTotal(
+      putRefusedLast(sorted),
+      page,
+      DEFAULT_PAGE_SIZE
+    );
 
     return {
       accounts: rows,

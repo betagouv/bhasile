@@ -48,6 +48,12 @@ export const pendingAccountWhere = {
   deactivatedAt: null,
 } satisfies Prisma.UserWhereInput;
 
+export const unassignedPendingAccountWhere = {
+  ...pendingAccountWhere,
+  operateurId: null,
+  perimeterId: null,
+} satisfies Prisma.UserWhereInput;
+
 export const pendingOrRefusedAccountWhere = {
   ...manageableAccountWhere,
   isActivated: false,

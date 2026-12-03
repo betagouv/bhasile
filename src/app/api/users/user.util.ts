@@ -94,6 +94,13 @@ export const sortValueForPendingAccountColumn = (
   }
 };
 
+export const putRefusedLast = <T extends { status: AccountStatus }>(
+  accounts: T[]
+): T[] => [
+  ...accounts.filter(({ status }) => status !== "DEACTIVATED"),
+  ...accounts.filter(({ status }) => status === "DEACTIVATED"),
+];
+
 const getAccessRequest = ({
   operateur,
   perimeter,

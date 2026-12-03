@@ -355,7 +355,7 @@ describe("operateur-user.service", () => {
     expect(mockDeactivateUser).not.toHaveBeenCalled();
   });
 
-  it("désactive un compte opérateur en attente refusé", async () => {
+  it("désactive un compte opérateur en attente", async () => {
     mockFindOperateurUserById.mockResolvedValue({
       ...operateurUser,
       isActivated: false,

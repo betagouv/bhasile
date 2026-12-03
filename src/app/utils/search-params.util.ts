@@ -1,3 +1,4 @@
+import { PENDING_ACCOUNTS_PAGE } from "@/lib/casl/pages";
 import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import {
   AGENT_COLUMNS,
@@ -23,6 +24,14 @@ export const getFirstParam = (
   }
   return value ?? null;
 };
+
+export const getAccountBackHref = (
+  searchParams: SearchParams,
+  defaultHref: string
+): string =>
+  getFirstParam(searchParams.from) === "en-attente"
+    ? PENDING_ACCOUNTS_PAGE
+    : defaultHref;
 
 export const getPageParam = (searchParams: SearchParams, key: string): number =>
   Number(getFirstParam(searchParams[key])) || 0;

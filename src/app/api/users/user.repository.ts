@@ -6,6 +6,7 @@ import {
   pendingAccountSelect,
   pendingAccountWhere,
   pendingOrRefusedAccountWhere,
+  unassignedPendingAccountWhere,
   UserWithGrants,
   userWithGrantsSelect,
 } from "./user.db.type";
@@ -81,10 +82,10 @@ export const findPendingAccounts = () =>
     select: pendingAccountSelect,
   });
 
-export const findPendingAccountById = (id: number) =>
+export const findUnassignedPendingAccountById = (id: number) =>
   prisma.user.findFirst({
-    where: { id, ...pendingAccountWhere },
-    select: { id: true, operateurId: true },
+    where: { id, ...unassignedPendingAccountWhere },
+    select: { id: true },
   });
 
 export const countPendingAccounts = () =>

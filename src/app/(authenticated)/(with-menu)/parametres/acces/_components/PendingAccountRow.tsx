@@ -53,7 +53,7 @@ export const PendingAccountRow = ({
       <td className="text-left! py-0!">
         {request ? (
           <Link
-            href={`${REQUEST_PAGES[request.kind]}/${id}`}
+            href={`${REQUEST_PAGES[request.kind]}/${id}?from=en-attente`}
             className="fr-link fr-link--sm"
             title={`Examiner la demande de ${name ?? email}`}
           >
@@ -81,7 +81,12 @@ export const PendingAccountRow = ({
       </td>
       <td className="py-0! text-right!">
         {status === "PENDING" && (
-          <AccountRefuseButton accountId={id} accountLabel={name ?? email} />
+          <AccountRefuseButton
+            accountId={id}
+            accountLabel={name ?? email}
+            requestKind={request?.kind ?? null}
+            contactStructures={contactStructures}
+          />
         )}
       </td>
     </tr>

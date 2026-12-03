@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { findUsersWithGrantsOnStructure } from "@/app/api/users/user.repository";
+import { findAgents } from "@/app/api/agents/agent.repository";
+import {
+  findPendingAccounts,
+  findUnassignedPendingAccountById,
+  findUsersWithGrantsOnStructure,
+} from "@/app/api/users/user.repository";
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 
@@ -106,5 +111,82 @@ describe("user repository", () => {
     expect(userIds).toContain(structureUserId);
     expect(userIds).not.toContain(deactivatedUserId);
     expect(userIds).not.toContain(otherDepartementUserId);
+  });
+
+  describe("listes des comptes", () => {
+    let accountIds: Record<string, number>;
+    let operateurId: number;
+
+    beforeAll(async () => {
+      const operateur = await prisma.operateur.create({
+        data: { name: `OP-USER-TEST-${testId}` },
+      });
+      operateurId = operateur.id;
+      const refusedAt = new Date();
+      const accounts = {
+        pending: {},
+        refused: { deactivatedAt: refusedAt },
+        agentRequest: { perimeterId: perimeterIds[0] },
+        refusedAgentRequest: {
+          perimeterId: perimeterIds[0],
+          deactivatedAt: refusedAt,
+        },
+        operateurRequest: { operateurId },
+      };
+      accountIds = Object.fromEntries(
+        await Promise.all(
+          Object.entries(accounts).map(async ([key, data]) => {
+            const user = await prisma.user.create({
+              data: {
+                email: `${key}-${testId}@test.fr`,
+                isActivated: false,
+                ...data,
+              },
+            });
+            return [key, user.id];
+          })
+        )
+      );
+    });
+
+    afterAll(async () => {
+      await prisma.user.deleteMany({
+        where: { id: { in: Object.values(accountIds) } },
+      });
+      await prisma.operateur.delete({ where: { id: operateurId } });
+    });
+
+    const listedKeys = (users: { id: number }[]): string[] => {
+      const ids = users.map(({ id }) => id);
+      return Object.keys(accountIds).filter((key) =>
+        ids.includes(accountIds[key])
+      );
+    };
+
+    it("liste en attente les comptes en attente et les utilisateurs sans accès refusés", async () => {
+      expect(listedKeys(await findPendingAccounts())).toEqual([
+        "pending",
+        "refused",
+        "agentRequest",
+        "operateurRequest",
+      ]);
+    });
+
+    it("liste parmi les agents les demandes agent, refusées comprises", async () => {
+      expect(listedKeys(await findAgents())).toEqual([
+        "agentRequest",
+        "refusedAgentRequest",
+      ]);
+    });
+
+    it("ne trouve au refus que l'utilisateur sans accès en attente", async () => {
+      const found = await Promise.all(
+        Object.values(accountIds).map(findUnassignedPendingAccountById)
+      );
+
+      expect(listedKeys(found.flatMap((user) => (user ? [user] : [])))).toEqual(
+        ["pending"]
+      );
+    });
   });
 });
