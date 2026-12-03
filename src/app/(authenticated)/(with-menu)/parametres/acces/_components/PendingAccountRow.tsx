@@ -29,6 +29,7 @@ export const PendingAccountRow = ({
     <tr
       className={cn(
         "border-t border-default-grey h-12",
+        status === "PENDING" && "bg-alt-blue-france",
         status === "DEACTIVATED" && "bg-contrast-grey text-mention-grey"
       )}
     >
