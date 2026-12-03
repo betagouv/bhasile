@@ -2,6 +2,7 @@ import Tooltip from "@codegouvfr/react-dsfr/Tooltip";
 import Link from "next/link";
 import { ReactElement } from "react";
 
+import { cn } from "@/app/utils/classname.util";
 import { formatDate } from "@/app/utils/date.util";
 import {
   ACCESS_MANAGEMENT_PAGE,
@@ -9,13 +10,20 @@ import {
 } from "@/lib/casl/pages";
 import { UnassignedAccountApiRead } from "@/types/unassigned-account.type";
 
+import { AccountRefuseButton } from "./AccountRefuseButton";
+
 export const UnassignedAccountRow = ({
-  account: { name, email, contactStructures, lastConnection },
+  account: { id, name, email, status, contactStructures, lastConnection },
 }: Props): ReactElement => {
   const emailParam = `?email=${encodeURIComponent(email)}`;
 
   return (
-    <tr className="border-t border-default-grey h-12">
+    <tr
+      className={cn(
+        "border-t border-default-grey h-12",
+        status === "DEACTIVATED" && "bg-contrast-grey text-mention-grey"
+      )}
+    >
       <td className="text-left! py-0!">{name ?? "—"}</td>
       <td className="text-left! py-0!">{email}</td>
       <td className="py-0!">
@@ -53,7 +61,11 @@ export const UnassignedAccountRow = ({
           </Link>
         </span>
       </td>
-      <td />
+      <td className="py-0! text-right!">
+        {status === "PENDING" && (
+          <AccountRefuseButton accountId={id} accountLabel={name ?? email} />
+        )}
+      </td>
     </tr>
   );
 };

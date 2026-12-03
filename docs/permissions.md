@@ -101,11 +101,11 @@ Un superadmin gère les agents dans **Paramètres → Gérer les comptes et acc�
 
 - **Périmètre** : départemental ou régional, un binôme `ADMIN` sur la zone, nom unique pré-rempli (« DDETS Finistère »). Les périmètres déjà définis sur la même zone sont signalés avant création. Un binôme sans zone valide est affiché « Sans zone ».
 - **Valider** un compte en attente, **changer** le périmètre d'un agent actif, **réactiver** un compte désactivé : un périmètre est toujours exigé.
-- **Désactiver** un agent actif (refusé sinon) : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation. Pas de suppression : l'historique reste rattaché.
-- **Ajouter** un agent par son email : compte créé activé, droits dès la première connexion ProConnect. Un utilisateur en attente est rattaché (`getAttachableAccount`), tout autre compte existant est refusé (409).
+- **Désactiver** un compte actif ou en attente : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation. Pas de suppression : l'historique reste rattaché.
+- **Ajouter** un agent par son email : compte créé activé, droits dès la première connexion ProConnect. Un utilisateur en attente ou refusé est rattaché (`getAttachableAccount`), tout autre compte existant est refusé (409).
 - Le filtre Zone de la liste est le filtre global (`filtersPages`).
 - **Comptes opérateur** (`/parametres/acces/operateurs`) : un opérateur et ses binômes. Un binôme déjà couvert par un rôle égal ou supérieur sur une zone plus large est refusé. La création rattache un utilisateur en attente, comme pour un agent.
-- **Utilisateurs en attente** (`/parametres/acces/en-attente`) : comptes en attente sans périmètre ni opérateur, contacts compris (rond bleu dans la colonne « Contact de structure », structures au survol), affectés comme agent ou opérateur par le formulaire de création prérempli. Les superadmins ne figurent dans aucun onglet. Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
+- **Utilisateurs en attente** (`/parametres/acces/en-attente`) : comptes en attente sans périmètre ni opérateur, contacts compris, refusables d'un clic (désactivés, retrouvés par la pastille « Refusé » et toujours affectables) (rond bleu dans la colonne « Contact de structure », structures au survol), affectés comme agent ou opérateur par le formulaire de création prérempli. Les superadmins ne figurent dans aucun onglet. Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
 
 ## Reste à faire
 

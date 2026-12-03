@@ -195,7 +195,7 @@ describe("operateur-user.service", () => {
   });
 
   it("rattache à l'opérateur un utilisateur en attente et trace « En attente »", async () => {
-    mockGetAttachableAccount.mockResolvedValue({ id: 30 });
+    mockGetAttachableAccount.mockResolvedValue({ id: 30, status: "PENDING" });
 
     await addOperateurUser(
       { email: "theo@adoma.fr", ...finistereAccess },
@@ -342,16 +342,28 @@ describe("operateur-user.service", () => {
     });
   });
 
-  it("refuse en 409 de désactiver un compte qui n'est pas actif", async () => {
+  it("refuse en 409 de désactiver un compte déjà désactivé", async () => {
     mockFindOperateurUserById.mockResolvedValue({
       ...operateurUser,
       isActivated: false,
+      deactivatedAt: new Date("2026-10-01"),
     });
 
     await expect(
       updateOperateurUserAccess(30, { status: "DEACTIVATED" }, "PUT")
     ).rejects.toMatchObject({ status: 409 });
     expect(mockDeactivateUser).not.toHaveBeenCalled();
+  });
+
+  it("désactive un compte opérateur en attente refusé", async () => {
+    mockFindOperateurUserById.mockResolvedValue({
+      ...operateurUser,
+      isActivated: false,
+    });
+
+    await updateOperateurUserAccess(30, { status: "DEACTIVATED" }, "PUT");
+
+    expect(mockDeactivateUser).toHaveBeenCalledWith(30, expect.any(Date));
   });
 
   it("renvoie une 404 pour un compte qui n'est pas opérateur", async () => {

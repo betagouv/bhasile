@@ -1,3 +1,4 @@
+import { formatPlural } from "@/app/utils/string.util";
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { OperateurGrantApiWrite } from "@/schemas/api/operateur-user.schema";
 import { ZoneOption } from "@/types/agent.type";
@@ -30,20 +31,40 @@ export const GRANT_SCOPE_LABELS: Record<GrantScope, string> = {
 };
 
 export const formatGrantTargets = (
-  grants: Pick<OperateurGrantApiRead, "targetName">[]
+  grants: Pick<OperateurGrantApiRead, "scope" | "targetName">[]
 ): string => {
-  if (grants.length === 0) {
-    return "—";
-  }
-  const targets = grants.map(
-    ({ targetName }) => targetName || "Tout le territoire"
-  );
-  return targets.length > MAX_TARGETS_SHOWN
-    ? `${targets.slice(0, MAX_TARGETS_SHOWN).join(", ")}, …`
-    : targets.join(", ");
+  const targets = GRANT_SCOPES_BY_WIDTH.flatMap((scope) => {
+    const names = grants
+      .filter((grant) => grant.scope === scope)
+      .map(({ targetName }) => targetName || "Tout le territoire");
+    if (names.length > 1) {
+      return [formatPlural(names.length, GRANT_SCOPE_NOUNS[scope])];
+    }
+    return names;
+  });
+  return targets.join(", ") || "—";
 };
 
-const MAX_TARGETS_SHOWN = 4;
+export const getWidestScopeRank = (
+  grants: Pick<OperateurGrantApiWrite, "scope">[]
+): number | null => {
+  const ranks = grants.map(({ scope }) => GRANT_SCOPES_BY_WIDTH.indexOf(scope));
+  return ranks.length > 0 ? Math.min(...ranks) : null;
+};
+
+const GRANT_SCOPES_BY_WIDTH: GrantScope[] = [
+  GrantScope.NATIONAL,
+  GrantScope.REGION,
+  GrantScope.DEPARTEMENT,
+  GrantScope.STRUCTURE,
+];
+
+const GRANT_SCOPE_NOUNS: Record<GrantScope, string> = {
+  [GrantScope.NATIONAL]: "territoire",
+  [GrantScope.REGION]: "région",
+  [GrantScope.DEPARTEMENT]: "département",
+  [GrantScope.STRUCTURE]: "structure",
+};
 
 export const getStrongestRole = (
   grants: Pick<OperateurGrantApiWrite, "role">[]
@@ -56,12 +77,13 @@ export const getStrongestRole = (
     null
   );
 
-export const formatStrongestRole = (
+export const formatRoles = (
   grants: Pick<OperateurGrantApiWrite, "role">[]
-): string => {
-  const role = getStrongestRole(grants);
-  return role ? ACCESS_ROLE_NAMES[role] : "—";
-};
+): string =>
+  [...new Set(grants.map(({ role }) => role))]
+    .sort((a, b) => ROLE_RANKS[b] - ROLE_RANKS[a])
+    .map((role) => ACCESS_ROLE_NAMES[role])
+    .join(", ") || "—";
 
 export const getGrantTargetKey = (grant: OperateurGrantApiWrite): string => {
   switch (grant.scope) {

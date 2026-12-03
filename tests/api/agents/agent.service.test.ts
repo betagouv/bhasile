@@ -226,7 +226,7 @@ describe("agent.service", () => {
   });
 
   it("rattache à son périmètre un utilisateur en attente et trace « En attente »", async () => {
-    mockGetAttachableAccount.mockResolvedValue({ id: 12 });
+    mockGetAttachableAccount.mockResolvedValue({ id: 12, status: "PENDING" });
 
     await addAgent({ email: "agent@gouv.fr", perimeterId: 3 }, "POST");
 
@@ -237,6 +237,21 @@ describe("agent.service", () => {
       from: "En attente",
       to: "Actif · DDETS Finistère",
     });
+  });
+
+  it("rattache un utilisateur refusé et trace « Refusé »", async () => {
+    mockGetAttachableAccount.mockResolvedValue({
+      id: 12,
+      status: "DEACTIVATED",
+    });
+
+    await addAgent({ email: "agent@gouv.fr", perimeterId: 3 }, "POST");
+
+    expect(mockActivateAgent).toHaveBeenCalledWith(12, 3);
+    expect(mockCreateAgentAccessEvent).toHaveBeenCalledWith(
+      "POST",
+      expect.objectContaining({ from: "Refusé" })
+    );
   });
 
   it("crée un agent absent de la base, activé dans son périmètre, et trace l'action", async () => {
@@ -273,19 +288,24 @@ describe("agent.service", () => {
     });
   });
 
-  it.each([
-    ["en attente", pendingAgent],
-    [
-      "déjà désactivé",
-      { ...pendingAgent, deactivatedAt: new Date("2026-10-01") },
-    ],
-  ])("refuse de désactiver un compte %s", async (_, agent) => {
-    mockFindAgentById.mockResolvedValue(agent);
+  it("refuse de désactiver un compte déjà désactivé", async () => {
+    mockFindAgentById.mockResolvedValue({
+      ...pendingAgent,
+      deactivatedAt: new Date("2026-10-01"),
+    });
 
     await expect(
       updateAgentAccess(12, { status: "DEACTIVATED" }, "PUT")
     ).rejects.toMatchObject({ status: 409 });
     expect(mockDeactivateAgent).not.toHaveBeenCalled();
+  });
+
+  it("désactive un agent en attente refusé", async () => {
+    mockFindAgentById.mockResolvedValue(pendingAgent);
+
+    await updateAgentAccess(12, { status: "DEACTIVATED" }, "PUT");
+
+    expect(mockDeactivateAgent).toHaveBeenCalledWith(12, expect.any(Date));
   });
 
   it("désactive un agent en conservant son périmètre", async () => {

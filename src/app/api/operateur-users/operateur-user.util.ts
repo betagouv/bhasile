@@ -12,6 +12,7 @@ import {
   ACCESS_ROLE_LABELS,
   formatGrantTargets,
   getStrongestRole,
+  getWidestScopeRank,
   ROLE_RANKS,
 } from "@/utils/grant.util";
 
@@ -64,7 +65,7 @@ export const sortValueForOperateurUserColumn = (
     case "role":
       return { value: getRoleSortKey(user), kind: "number" };
     case "acces":
-      return { value: formatGrantTargets(user.grants), kind: "text" };
+      return { value: getAccessSortKey(user), kind: "text" };
     default:
       return {
         value: `${ACCOUNT_STATUSES.indexOf(user.status)}${user.operateur.name}`,
@@ -72,6 +73,11 @@ export const sortValueForOperateurUserColumn = (
       };
   }
 };
+
+const getAccessSortKey = ({ grants }: OperateurUserApiRead): string =>
+  `${getWidestScopeRank(grants) ?? NO_GRANT_RANK}${formatGrantTargets(grants)}`;
+
+const NO_GRANT_RANK = 9;
 
 const getRoleSortKey = ({ grants }: OperateurUserApiRead): number | null => {
   const role = getStrongestRole(grants);

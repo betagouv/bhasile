@@ -14,6 +14,7 @@ import {
 import { canManageAgents } from "@/lib/casl";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { ListColumn } from "@/types/ListColumn";
+import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
 
 import { AccountsList } from "../_components/AccountsList";
 import { UnassignedAccountRow } from "../_components/UnassignedAccountRow";
@@ -27,21 +28,26 @@ export default async function AccesEnAttente({
     notFound();
   }
   const params = await searchParams;
-  const { page, search, direction } = getAccountsQueryParams(params);
-  const [{ accounts, totalAccounts }, unassignedCount] = await Promise.all([
-    getUnassignedAccountsList({
-      page,
-      search,
-      direction,
-      column: parseUnassignedAccountColumn(getFirstParam(params.column)),
-    }),
-    countUnassigned(),
-  ]);
+  const { page, search, status, direction } = getAccountsQueryParams(params);
+  const [{ accounts, totalAccounts, statusCounts }, unassignedCount] =
+    await Promise.all([
+      getUnassignedAccountsList({
+        page,
+        search,
+        status,
+        direction,
+        column: parseUnassignedAccountColumn(getFirstParam(params.column)),
+      }),
+      countUnassigned(),
+    ]);
 
   return (
     <AccountsList
       type="en-attente"
       unassignedCount={unassignedCount}
+      status={status}
+      statusCounts={statusCounts}
+      statusLabels={UNASSIGNED_STATUS_LABELS}
       totalAccounts={totalAccounts}
       columns={COLUMNS}
       intro={

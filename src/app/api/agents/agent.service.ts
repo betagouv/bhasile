@@ -17,7 +17,10 @@ import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AgentApiCreate, AgentApiUpdate } from "@/schemas/api/agent.schema";
 import { AgentApiRead, AgentsList, AgentsQuery } from "@/types/agent.type";
-import { describeAgentAccess } from "@/utils/agent.util";
+import {
+  describeAgentAccess,
+  UNASSIGNED_STATUS_LABELS,
+} from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
 
 import {
@@ -79,7 +82,9 @@ export const addAgent = async (
 
   await createAgentAccessEvent(method, {
     targetUserId: String(id),
-    from: account ? "En attente" : "Absent de Bhasile",
+    from: account
+      ? UNASSIGNED_STATUS_LABELS[account.status]
+      : "Absent de Bhasile",
     to: describeAgentAccess("ACTIVATED", perimeter),
   });
 };
@@ -94,8 +99,8 @@ export const updateAgentAccess = async (
     throw new DomainError("Agent introuvable", 404);
   }
   const status = getAccountStatus(agent);
-  if (input.status === "DEACTIVATED" && status !== "ACTIVATED") {
-    throw new DomainError("Seul un agent actif peut être désactivé", 409);
+  if (input.status === "DEACTIVATED" && status === "DEACTIVATED") {
+    throw new DomainError("Ce compte est déjà désactivé", 409);
   }
   const from = describeAgentAccess(status, agent.perimeter);
   const to = await applyAccessUpdate(id, input, agent.perimeter);

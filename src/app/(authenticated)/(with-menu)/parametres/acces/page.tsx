@@ -39,7 +39,6 @@ export default async function Acces({
     <AccountsList
       type="agents"
       unassignedCount={unassignedCount}
-      createHref={`${ACCESS_MANAGEMENT_PAGE}/ajout`}
       status={query.status}
       statusCounts={statusCounts}
       totalAccounts={totalAgents}
@@ -53,7 +52,6 @@ export default async function Acces({
           cells={[
             agent.perimeter ? formatPerimeterAttachment(agent.perimeter) : "—",
           ]}
-          canExamine
         />
       ))}
     </AccountsList>

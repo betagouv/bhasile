@@ -10,6 +10,7 @@ import { AGENT_STATUS_LABELS } from "@/utils/agent.util";
 export const AccountStatusTags = ({
   status,
   statusCounts,
+  labels = AGENT_STATUS_LABELS,
 }: Props): ReactElement => {
   const navigateWithFilter = useFilterNavigation();
 
@@ -18,7 +19,7 @@ export const AccountStatusTags = ({
       className="flex flex-wrap items-center gap-2 list-none m-0 p-0 [&>li]:p-0"
       aria-label="Filtrer par statut"
     >
-      {ACCOUNT_STATUSES.map((value) => (
+      {ACCOUNT_STATUSES.filter((value) => labels[value]).map((value) => (
         <li key={value}>
           <Tag
             small
@@ -28,7 +29,7 @@ export const AccountStatusTags = ({
                 navigateWithFilter("status", status === value ? [] : [value]),
             }}
           >
-            {`${AGENT_STATUS_LABELS[value]} (${statusCounts[value]})`}
+            {`${labels[value]} (${statusCounts[value]})`}
           </Tag>
         </li>
       ))}
@@ -39,4 +40,5 @@ export const AccountStatusTags = ({
 type Props = {
   status: AccountStatus | null;
   statusCounts: Record<AccountStatus, number>;
+  labels?: Partial<Record<AccountStatus, string>>;
 };

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { AccountRow } from "@/app/(authenticated)/(with-menu)/parametres/acces/_components/AccountRow";
 import { AgentApiRead } from "@/types/agent.type";
 
-const renderRow = (account: AgentApiRead, canExamine = false) =>
+const renderRow = (account: AgentApiRead) =>
   render(
     <table>
       <tbody>
@@ -13,7 +13,6 @@ const renderRow = (account: AgentApiRead, canExamine = false) =>
           account={account}
           href="/parametres/acces/12"
           cells={["Département – DDETS Finistère"]}
-          canExamine={canExamine}
         />
       </tbody>
     </table>
@@ -21,7 +20,7 @@ const renderRow = (account: AgentApiRead, canExamine = false) =>
 
 describe("AccountRow", () => {
   it("affiche les cellules propres au type de compte et propose d'examiner un compte en attente", () => {
-    renderRow(createAgentApiRead({ name: null }), true);
+    renderRow(createAgentApiRead({ name: null }));
 
     const row = screen.getByRole("row");
     expect(within(row).getByRole("link", { name: "Examiner" })).toHaveAttribute(
@@ -34,17 +33,18 @@ describe("AccountRow", () => {
     ).toBeInTheDocument();
   });
 
-  it("ne propose pas d'examiner quand le type de compte ne le permet pas", () => {
-    renderRow(createAgentApiRead());
+  it("ne propose pas d'examiner un compte actif", () => {
+    renderRow(createAgentApiRead({ status: "ACTIVATED" }));
 
     expect(
       screen.queryByRole("link", { name: "Examiner" })
     ).not.toBeInTheDocument();
   });
 
-  it("signale un compte désactivé par un badge", () => {
+  it("grise un compte désactivé sans badge", () => {
     renderRow(createAgentApiRead({ status: "DEACTIVATED" }));
 
-    expect(screen.getByText("Désactivé")).toBeInTheDocument();
+    expect(screen.getByRole("row")).toHaveClass("bg-contrast-grey");
+    expect(screen.queryByText("Désactivé")).not.toBeInTheDocument();
   });
 });

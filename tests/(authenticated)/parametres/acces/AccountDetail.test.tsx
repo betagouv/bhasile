@@ -52,9 +52,6 @@ describe("AccountDetail", () => {
 
     const validate = screen.getByRole("button", { name: "Valider le compte" });
     expect(validate).toBeDisabled();
-    expect(
-      screen.queryByRole("button", { name: "Désactiver le compte de Bhasile" })
-    ).not.toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText("Entité rattachement"), "7");
     await user.click(validate);
@@ -79,11 +76,15 @@ describe("AccountDetail", () => {
     await expectAccessRequest({ status: "ACTIVATED", perimeterId: 7 });
   });
 
-  it("désactive un compte actif après confirmation", async () => {
+  it.each([
+    [
+      "actif",
+      createAgentApiRead({ status: "ACTIVATED", perimeter: finistere }),
+    ],
+    ["en attente", createAgentApiRead()],
+  ])("désactive un compte %s après confirmation", async (_, agent) => {
     const user = userEvent.setup();
-    renderDetail(
-      createAgentApiRead({ status: "ACTIVATED", perimeter: finistere })
-    );
+    renderDetail(agent);
 
     await user.click(
       screen.getByRole("button", { name: "Désactiver le compte de Bhasile" })

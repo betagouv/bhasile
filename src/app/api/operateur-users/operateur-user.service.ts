@@ -24,6 +24,7 @@ import {
   OperateurUsersList,
   OperateurUsersQuery,
 } from "@/types/operateur-user.type";
+import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
 import { findGrantConflict } from "@/utils/grant.util";
 
@@ -93,7 +94,9 @@ export const addOperateurUser = async (
 
   await createOperateurAccessEvent(method, {
     targetUserId: String(id),
-    from: account ? "En attente" : "Absent de Bhasile",
+    from: account
+      ? UNASSIGNED_STATUS_LABELS[account.status]
+      : "Absent de Bhasile",
     to: await describeSavedAccess(id),
   });
 };
@@ -108,8 +111,8 @@ export const updateOperateurUserAccess = async (
     throw new DomainError("Compte opérateur introuvable", 404);
   }
   if (input.status === "DEACTIVATED") {
-    if (user.status !== "ACTIVATED") {
-      throw new DomainError("Seul un compte actif peut être désactivé", 409);
+    if (user.status === "DEACTIVATED") {
+      throw new DomainError("Ce compte est déjà désactivé", 409);
     }
     await deactivateUser(id, getNow());
   } else {

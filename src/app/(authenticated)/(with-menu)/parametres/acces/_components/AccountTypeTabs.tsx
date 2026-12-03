@@ -40,7 +40,7 @@ const TABS = [
     label: "Services de l’État",
     href: ACCESS_MANAGEMENT_PAGE,
   },
-  { value: "operateurs", label: "Opérateur", href: OPERATEUR_ACCESS_PAGE },
+  { value: "operateurs", label: "Opérateurs", href: OPERATEUR_ACCESS_PAGE },
   {
     value: "en-attente",
     label: "Utilisateurs en attente",

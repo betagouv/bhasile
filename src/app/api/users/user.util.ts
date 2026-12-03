@@ -55,7 +55,7 @@ export const isUnassignedAccount = (account: {
   isManageableAccount(account) &&
   account.operateurId === null &&
   account.perimeterId === null &&
-  getAccountStatus(account) === "PENDING";
+  getAccountStatus(account) !== "ACTIVATED";
 
 export const toUnassignedAccountApiRead = (
   account: UnassignedAccountDbRead,
@@ -64,6 +64,7 @@ export const toUnassignedAccountApiRead = (
   id: account.id,
   email: account.email,
   name: account.name,
+  status: getAccountStatus(account),
   contactStructures,
   lastConnection: account.lastConnection?.toISOString() ?? null,
 });
