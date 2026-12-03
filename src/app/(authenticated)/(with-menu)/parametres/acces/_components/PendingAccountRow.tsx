@@ -37,12 +37,12 @@ export const PendingAccountRow = ({
       <td className="text-left! py-0!">
         {request && (
           <Tooltip title={request.targetName}>
-            {REQUEST_LABELS[request.kind]}
+            <span tabIndex={0}>{REQUEST_LABELS[request.kind]}</span>
           </Tooltip>
         )}
         {!request && contactStructures.length > 0 && (
           <Tooltip title={contactStructures.join(", ")}>
-            Contact de structure
+            <span tabIndex={0}>Contact de structure</span>
           </Tooltip>
         )}
         {!request && contactStructures.length === 0 && "—"}
