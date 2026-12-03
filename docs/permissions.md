@@ -95,28 +95,27 @@ Mise en prod du basculement :
 2. déployer #1774 : la migration supprime `EmailPattern`, `User.emailPatternId` et `User.isAgent` ;
 3. lancer `yarn one-off 20261104-clean-grants-and-emails [--dry-run]` : supprime les binômes sans user ni périmètre (anciens patterns) et les binômes personnels des agents, normalise les emails des users et des contacts. Entre 2 et 3, les binômes des agents sont déjà ignorés ; seuls les contacts à l'email en majuscules perdent leurs droits.
 
-## Gestion des agents
+## Gestion des comptes
 
-Un superadmin gère les agents dans **Paramètres → Gérer les comptes et accès** (`/parametres/acces`, règle CASL `canManageAgents`, sujet `User`) :
+Un superadmin gère les comptes dans **Paramètres → Gérer les comptes et accès** (`/parametres/acces`, règle CASL `canManageAgents`, sujet `User`) : agents, opérateurs et comptes en attente. Les superadmins n'y figurent pas.
 
-- **Périmètre** : départemental ou régional, un binôme `ADMIN` sur la zone, nom unique pré-rempli (« DDETS Finistère »). Les périmètres déjà définis sur la même zone sont signalés avant création. Un binôme sans zone valide est affiché « Sans zone ».
-- **Valider** un compte en attente, **changer** le périmètre d'un agent actif, **réactiver** un compte désactivé : un périmètre est toujours exigé.
-- **Désactiver** un compte actif ou en attente : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation. Pas de suppression : l'historique reste rattaché.
-- **Ajouter** un agent par son email : compte créé activé, droits dès la première connexion ProConnect. Un utilisateur en attente ou refusé est rattaché (`getAttachableAccount`), tout autre compte existant est refusé (409).
-- Le filtre Zone de la liste est le filtre global (`filtersPages`).
-- **Comptes opérateur** (`/parametres/acces/operateurs`) : un opérateur et ses binômes. Un binôme déjà couvert par un rôle égal ou supérieur sur une zone plus large est refusé. La création rattache un utilisateur en attente ou refusé, comme pour un agent.
-- **En attente** (`/parametres/acces/en-attente`) : tous les comptes en attente, profilés en demande agent, demande opérateur (examinées sur leur fiche) ou contact de structure. Refusables d'un clic, avec confirmation pour un contact qui perd ses droits de contact ; un utilisateur sans accès refusé reste dans la pastille « Refusé », affectable comme agent ou opérateur par le formulaire de création prérempli. Les superadmins ne figurent dans aucun onglet. Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` ou `OPERATEUR_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
+- **Périmètre** : départemental ou régional, un binôme `ADMIN` sur sa zone, nom unique (« DDETS Finistère »). Deux périmètres peuvent couvrir la même zone : c'est signalé, pas interdit.
+- **Agent** : toujours rattaché à un périmètre, à la validation comme à la réactivation.
+- **Opérateur** : un opérateur et ses binômes. Un binôme déjà couvert par un droit égal ou supérieur sur une zone plus large est refusé, il n'ajouterait rien.
+- **En attente** : tout user connecté sans accès. Avec un périmètre ou un opérateur, c'est une demande, validée ou refusée sur sa fiche ; sans, il est affecté comme agent ou opérateur. Un contact de structure garde ses droits de contact tant qu'il n'est pas refusé.
+- **Refuser ou désactiver** : même effet (`isActivated = false`, `deactivatedAt`). Rien n'est supprimé : l'historique reste rattaché, le périmètre ou l'opérateur est conservé pour une réactivation, et un utilisateur refusé reste affectable.
+- **Ajout par email** : compte créé activé, droits dès la première connexion. Un utilisateur en attente ou refusé est rattaché plutôt que dupliqué (`getAttachableAccount`) ; tout autre compte existant est refusé (409).
+- **Traçabilité** : chaque changement d'accès est tracé dans `UserAction` (`AGENT_ACCESS` ou `OPERATEUR_ACCESS`, `details` : `targetUserId`, `from`, `to`), chaque création de périmètre aussi (`PERIMETER_CREATION`, `details` : `perimeterId`, `name`).
 
 ## Reste à faire
 
 1. **Gestion des accès** :
    - écran de demande d'accès après ProConnect ;
-   - création d'accès par les agents admin et par les opérateurs (les superadmins le font déjà depuis le cockpit) ;
+   - création d'accès par les agents admin et par les opérateurs (les superadmins le font déjà depuis Paramètres) ;
    - API de gestion des binômes : un seul propriétaire, cible conforme au `scope`, hiérarchie stricte, refus d'un binôme déjà couvert par un droit égal ou supérieur sur une zone englobante (écriture Bretagne ⇒ pas d'écriture Finistère) ;
    - un admin ajoute ou retire un binôme dont la cible est dans son périmètre d'admin ; un admin opérateur ne gère que les users de son opérateur ;
    - désactivation par un admin qui couvre **tous** les binômes du user (inclusion complète) ; un agent national n'est géré que par un superadmin ;
-   - affichage de la désactivation dans la messagerie ;
-   - cockpit : ignorer un utilisateur en attente, avec les notifications.
+   - affichage de la désactivation dans la messagerie.
 2. **Ouverture aux opérateurs** :
    - authentification via ProConnect, seul accès depuis la suppression du formulaire opérateur par mot de passe ;
    - initialisation des structures sans formulaire de finalisation ni transformation `CREATION` (36 au 27/11/2026, hors PRAHDA et NH) : invisibles et `A_INITIALISER` depuis la suppression du formulaire opérateur, il faut un point d'entrée qui crée leur formulaire de finalisation ;
