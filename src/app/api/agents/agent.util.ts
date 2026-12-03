@@ -35,10 +35,13 @@ export const sortValueForAgentColumn = (
   }
 };
 
-const getPerimeterSortKey = ({ perimeter }: AgentApiRead): string | null =>
-  perimeter
-    ? `${perimeter.scope ? SCOPE_RANKS[perimeter.scope] : NO_ZONE_RANK}${perimeter.name}`
-    : null;
+const getPerimeterSortKey = ({ perimeter }: AgentApiRead): string | null => {
+  if (!perimeter) {
+    return null;
+  }
+  const rank = perimeter.scope ? SCOPE_RANKS[perimeter.scope] : NO_ZONE_RANK;
+  return `${rank}${perimeter.name}`;
+};
 
 const NO_ZONE_RANK = 3;
 

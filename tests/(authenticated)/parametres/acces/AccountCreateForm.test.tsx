@@ -70,6 +70,35 @@ describe("AccountCreateForm", () => {
     );
   });
 
+  it("crée le compte en validant le champ email avec Entrée", async () => {
+    const user = userEvent.setup();
+    render(form());
+
+    await user.selectOptions(screen.getByLabelText("Entité rattachement"), "3");
+    await user.type(
+      screen.getByLabelText("Email"),
+      "jeremie@var.gouv.fr{Enter}"
+    );
+
+    await expectJsonRequest("/api/agents", "POST", {
+      email: "jeremie@var.gouv.fr",
+      perimeterId: 3,
+    });
+  });
+
+  it("rend la modale de périmètre hors du formulaire du compte", async () => {
+    const user = userEvent.setup();
+    render(form());
+
+    await user.click(
+      screen.getByRole("button", { name: "Créer un périmètre" })
+    );
+
+    expect(
+      screen.getByRole("dialog", { name: "Créer un périmètre" }).closest("form")
+    ).toBeNull();
+  });
+
   it("ne propose que les entités de l'échelle choisie", async () => {
     const user = userEvent.setup();
     render(form());

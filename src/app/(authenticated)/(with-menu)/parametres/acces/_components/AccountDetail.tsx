@@ -3,11 +3,12 @@
 import Alert from "@codegouvfr/react-dsfr/Alert";
 import Button from "@codegouvfr/react-dsfr/Button";
 import Input from "@codegouvfr/react-dsfr/Input";
-import { ReactElement, useState } from "react";
+import { FormEvent, ReactElement, useState } from "react";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { formatDate } from "@/app/utils/date.util";
 import { useFetchState } from "@/contexts/FetchStateContext";
+import { useAgentPerimeter } from "@/hooks/useAgentPerimeter";
 import { useAgents } from "@/hooks/useAgents";
 import { useModalTarget } from "@/hooks/useModalTarget";
 import {
@@ -24,6 +25,10 @@ import {
   AgentDeactivateModal,
   agentDeactivateModal,
 } from "./AgentDeactivateModal";
+import {
+  PerimeterCreateModal,
+  perimeterCreateModal,
+} from "./PerimeterCreateModal";
 
 export const AccountDetail = ({
   agent,
@@ -38,41 +43,50 @@ export const AccountDetail = ({
   );
   const deactivateModal = useModalTarget<AgentApiRead>(agentDeactivateModal);
   const [perimeterId, setPerimeterId] = useState(agent.perimeter?.id);
+  const access = useAgentPerimeter({
+    perimeters,
+    zones,
+    perimeterId,
+    onChange: setPerimeterId,
+    modal: perimeterCreateModal,
+  });
   const isSaving = getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING;
   const action = ACCESS_ACTIONS[agent.status];
   const isUnchanged =
     agent.status === "ACTIVATED" && perimeterId === agent.perimeter?.id;
 
+  const saveSelectedPerimeter = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    if (perimeterId && !isUnchanged) {
+      saveAccess(agent.id, { status: "ACTIVATED", perimeterId });
+    }
+  };
+
   return (
     <>
       <AccountSection title="Accès" icon="fr-icon-lock-unlock-line">
-        {action.notice && (
-          <Alert
-            small
-            severity="info"
-            className="mb-6"
-            description={action.notice}
+        <form onSubmit={saveSelectedPerimeter}>
+          {action.notice && (
+            <Alert
+              small
+              severity="info"
+              className="mb-6"
+              description={action.notice}
+            />
+          )}
+          <AccessFields
+            access={access}
+            perimeterId={perimeterId}
+            onChange={setPerimeterId}
           />
-        )}
-        <AccessFields
-          perimeters={perimeters}
-          zones={zones}
-          perimeterId={perimeterId}
-          onChange={setPerimeterId}
-        />
-        {!isUnchanged && (
-          <div className="flex justify-end mt-8">
-            <Button
-              disabled={isSaving || !perimeterId}
-              onClick={() =>
-                perimeterId &&
-                saveAccess(agent.id, { status: "ACTIVATED", perimeterId })
-              }
-            >
-              {action.label}
-            </Button>
-          </div>
-        )}
+          {!isUnchanged && (
+            <div className="flex justify-end mt-8">
+              <Button type="submit" disabled={isSaving || !perimeterId}>
+                {action.label}
+              </Button>
+            </div>
+          )}
+        </form>
       </AccountSection>
 
       <AccountSection title="Compte" icon="fr-icon-user-line">
@@ -106,6 +120,9 @@ export const AccountDetail = ({
         )}
       </AccountSection>
 
+      {access.perimeterModal && (
+        <PerimeterCreateModal {...access.perimeterModal} />
+      )}
       <AgentDeactivateModal
         agent={deactivateModal.target}
         isSaving={isSaving}

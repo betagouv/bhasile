@@ -9,6 +9,7 @@ import { useController, useForm } from "react-hook-form";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { useFetchState } from "@/contexts/FetchStateContext";
+import { useAgentPerimeter } from "@/hooks/useAgentPerimeter";
 import { useAgents } from "@/hooks/useAgents";
 import { ACCESS_MANAGEMENT_PAGE } from "@/lib/casl/pages";
 import {
@@ -20,6 +21,10 @@ import { FetchState } from "@/types/fetch-state.type";
 
 import { AccessFields } from "./AccessFields";
 import { AccountSection } from "./AccountSection";
+import {
+  PerimeterCreateModal,
+  perimeterCreateModal,
+} from "./PerimeterCreateModal";
 
 export const AccountCreateForm = ({
   perimeters,
@@ -44,6 +49,13 @@ export const AccountCreateForm = ({
     control,
     name: "perimeterId",
   });
+  const access = useAgentPerimeter({
+    perimeters,
+    zones,
+    perimeterId: perimeterField.value,
+    onChange: perimeterField.onChange,
+    modal: perimeterCreateModal,
+  });
 
   const submit = handleSubmit(async (values) => {
     if ((await saveAgent(values)) !== null) {
@@ -53,40 +65,45 @@ export const AccountCreateForm = ({
   });
 
   return (
-    <AccountSection>
-      <h3 className="fr-h6 text-title-blue-france">Informations</h3>
-      <Input
-        label="Email"
-        className="max-w-md"
-        nativeInputProps={{ ...register("email"), type: "email" }}
-        state={errors.email ? "error" : "default"}
-        stateRelatedMessage={errors.email?.message}
-      />
-      <hr className="mt-2" />
-      <h3 className="fr-h6 text-title-blue-france">Accès</h3>
-      <AccessFields
-        perimeters={perimeters}
-        zones={zones}
-        perimeterId={perimeterField.value}
-        onChange={perimeterField.onChange}
-        errorMessage={errors.perimeterId?.message}
-      />
-      <div className="flex justify-end gap-4 mt-8">
-        <Button
-          priority="secondary"
-          linkProps={{ href: ACCESS_MANAGEMENT_PAGE }}
-        >
-          Annuler
-        </Button>
-        <Button
-          type="button"
-          onClick={submit}
-          disabled={getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING}
-        >
-          Créer le compte
-        </Button>
-      </div>
-    </AccountSection>
+    <>
+      <AccountSection>
+        <form onSubmit={submit} noValidate>
+          <h3 className="fr-h6 text-title-blue-france">Informations</h3>
+          <Input
+            label="Email"
+            className="max-w-md"
+            nativeInputProps={{ ...register("email"), type: "email" }}
+            state={errors.email ? "error" : "default"}
+            stateRelatedMessage={errors.email?.message}
+          />
+          <hr className="mt-2" />
+          <h3 className="fr-h6 text-title-blue-france">Accès</h3>
+          <AccessFields
+            access={access}
+            perimeterId={perimeterField.value}
+            onChange={perimeterField.onChange}
+            errorMessage={errors.perimeterId?.message}
+          />
+          <div className="flex justify-end gap-4 mt-8">
+            <Button
+              priority="secondary"
+              linkProps={{ href: ACCESS_MANAGEMENT_PAGE }}
+            >
+              Annuler
+            </Button>
+            <Button
+              type="submit"
+              disabled={getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING}
+            >
+              Créer le compte
+            </Button>
+          </div>
+        </form>
+      </AccountSection>
+      {access.perimeterModal && (
+        <PerimeterCreateModal {...access.perimeterModal} />
+      )}
+    </>
   );
 };
 

@@ -58,13 +58,13 @@ export const toPerimeterApiRead = ({
   };
 };
 
-export const getPerimeterDepartementNumeros = ({
-  grants,
-}: PerimeterDbRead): string[] | undefined => {
-  if (grants.length === 0) {
+export const getPerimeterDepartementNumeros = (
+  perimeter: PerimeterDbRead | null
+): string[] | undefined => {
+  if (!perimeter || perimeter.grants.length === 0) {
     return undefined;
   }
-  return grants.flatMap((grant) => {
+  return perimeter.grants.flatMap((grant) => {
     if (grant.scope === GrantScope.REGION) {
       return grant.region?.departements.map(({ numero }) => numero) ?? [];
     }

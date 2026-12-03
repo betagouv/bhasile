@@ -1,5 +1,3 @@
-import { cache } from "react";
-
 import { getContactEmails } from "@/app/api/contacts/contact.service";
 import { getPerimeterOrThrow } from "@/app/api/perimeters/perimeter.service";
 import {
@@ -33,45 +31,39 @@ import {
 } from "./agent.repository";
 import { matchesAgentSearch, sortValueForAgentColumn } from "./agent.util";
 
-export const getAgentsList = cache(
-  async ({
-    page,
-    search,
-    status,
-    departements,
-    column,
-    direction,
-  }: AgentsQuery): Promise<AgentsList> => {
-    const agents = await excludePendingContacts(await findAgents());
-    const { departementList } = parseFilters({ departements });
-    const matchingAgents = agents
-      .filter((agent) =>
-        matchesFilters(
-          {
-            departements: agent.perimeter
-              ? getPerimeterDepartementNumeros(agent.perimeter)
-              : undefined,
-          },
-          { departementList, operateurList: [], typeList: [] }
-        )
+export const getAgentsList = async ({
+  page,
+  search,
+  status,
+  departements,
+  column,
+  direction,
+}: AgentsQuery): Promise<AgentsList> => {
+  const agents = await excludePendingContacts(await findAgents());
+  const { departementList } = parseFilters({ departements });
+  const matchingAgents = agents
+    .filter((agent) =>
+      matchesFilters(
+        { departements: getPerimeterDepartementNumeros(agent.perimeter) },
+        { departementList, operateurList: [], typeList: [] }
       )
-      .map(toAgentApiRead)
-      .filter((agent) => matchesAgentSearch(agent, search));
-    const sorted = sortRows(
-      matchingAgents.filter((agent) => !status || agent.status === status),
-      (agent) => sortValueForAgentColumn(agent, column),
-      (agent) => ({ value: agent.email, kind: "text" }),
-      direction ?? "asc"
-    );
-    const { total, rows } = paginateWithTotal(sorted, page, DEFAULT_PAGE_SIZE);
+    )
+    .map(toAgentApiRead)
+    .filter((agent) => matchesAgentSearch(agent, search));
+  const sorted = sortRows(
+    matchingAgents.filter((agent) => !status || agent.status === status),
+    (agent) => sortValueForAgentColumn(agent, column),
+    (agent) => ({ value: agent.email, kind: "text" }),
+    direction ?? "asc"
+  );
+  const { total, rows } = paginateWithTotal(sorted, page, DEFAULT_PAGE_SIZE);
 
-    return {
-      agents: rows,
-      totalAgents: total,
-      statusCounts: countByStatus(matchingAgents),
-    };
-  }
-);
+  return {
+    agents: rows,
+    totalAgents: total,
+    statusCounts: countByStatus(matchingAgents),
+  };
+};
 
 export const getAgent = async (id: number): Promise<AgentApiRead | null> => {
   const agent = await findAgentById(id);
