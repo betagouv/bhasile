@@ -3,13 +3,15 @@ import Image from "next/image";
 import { ActiviteHistoriqueTable } from "@/app/components/activites/ActiviteHistoriqueTable";
 import { ActiviteMotifsIndisponibilite } from "@/app/components/activites/ActiviteMotifsIndisponibilite";
 import { ActivitePlaces } from "@/app/components/activites/ActivitePlaces";
-import { formatDate } from "@/app/utils/date.util";
+import { endOfMonthUtcFromDate, formatDate } from "@/app/utils/date.util";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 
 import { ActiviteStatsChart } from "./ActiviteStatsChart";
 
 export const ActiviteBlock = ({ startMonth, endMonth }: Props) => {
   const { statistiques } = useStatistiquesContext();
+
+  const lastMonthDate = statistiques.activite.byMonth.at(-1)?.date;
 
   return (
     <div className="bg-white pt-6 px-6 pb-8 border border-default-grey rounded-[10px] border-solid">
@@ -24,9 +26,7 @@ export const ActiviteBlock = ({ startMonth, endMonth }: Props) => {
             <span className="italic block">
               mises à jour le{" "}
               {formatDate(
-                statistiques.activite.byMonth[
-                  statistiques.activite.byMonth.length - 1
-                ]?.date
+                lastMonthDate && endOfMonthUtcFromDate(new Date(lastMonthDate))
               )}
             </span>
           </span>
