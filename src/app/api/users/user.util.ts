@@ -1,5 +1,7 @@
+import { normalizeWords } from "@/app/utils/string.util";
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
-import { AccountStatus } from "@/types/agent.type";
+import { isManageableAccount } from "@/lib/casl/admin.ability";
+import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import { SessionGrant } from "@/types/global";
 
 import { GrantDb, PerimeterDb, UserWithGrants } from "./user.db.type";
@@ -16,6 +18,36 @@ export const getAccountStatus = (user: {
   }
   return user.deactivatedAt ? "DEACTIVATED" : "PENDING";
 };
+
+export const matchesAccountSearch = (
+  { email, name }: { email: string; name: string | null },
+  search: string | null
+): boolean =>
+  normalizeWords(`${email} ${name ?? ""}`).includes(
+    normalizeWords(search ?? "")
+  );
+
+export const countByStatus = (
+  accounts: { status: AccountStatus }[]
+): Record<AccountStatus, number> =>
+  Object.fromEntries(
+    ACCOUNT_STATUSES.map((value) => [
+      value,
+      accounts.filter(({ status }) => status === value).length,
+    ])
+  ) as Record<AccountStatus, number>;
+
+export const isUnassignedAccount = (account: {
+  isSuperAdmin: boolean;
+  operateurId: number | null;
+  perimeterId: number | null;
+  isActivated: boolean;
+  deactivatedAt: Date | null;
+}): boolean =>
+  isManageableAccount(account) &&
+  account.operateurId === null &&
+  account.perimeterId === null &&
+  getAccountStatus(account) === "PENDING";
 
 export const isAgentUser = (
   user: Pick<UserWithGrants, "isSuperAdmin" | "operateurId" | "perimeter">

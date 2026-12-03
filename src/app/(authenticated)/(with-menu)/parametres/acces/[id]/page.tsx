@@ -36,6 +36,7 @@ export default async function AccesCompte({
     <div className="h-full w-full flex flex-col">
       <AccountHeader
         title={agent.name ?? agent.email}
+        subtitle={agent.name ? agent.email : undefined}
         badge={agent.perimeter?.name}
       />
       <div className="p-6 flex flex-col gap-4">

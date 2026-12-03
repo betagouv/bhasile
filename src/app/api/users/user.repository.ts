@@ -56,6 +56,25 @@ export const findUserIdByEmail = (email: string) =>
     select: { id: true },
   });
 
+export const findUserAccountByEmail = (email: string) =>
+  prisma.user.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      isActivated: true,
+      deactivatedAt: true,
+      isSuperAdmin: true,
+      operateurId: true,
+      perimeterId: true,
+    },
+  });
+
+export const deactivateUser = (id: number, deactivatedAt: Date) =>
+  prisma.user.update({
+    where: { id },
+    data: { isActivated: false, deactivatedAt },
+  });
+
 export const getUserWithGrantsByEmail = async ({
   email,
 }: {

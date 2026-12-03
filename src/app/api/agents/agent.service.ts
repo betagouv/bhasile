@@ -5,31 +5,31 @@ import {
   toPerimeterApiRead,
 } from "@/app/api/perimeters/perimeter.util";
 import { createAgentAccessEvent } from "@/app/api/user-actions/user-action.service";
-import { findUserIdByEmail } from "@/app/api/users/user.repository";
-import { getAccountStatus } from "@/app/api/users/user.util";
+import {
+  deactivateUser,
+  findUserIdByEmail,
+} from "@/app/api/users/user.repository";
+import {
+  countByStatus,
+  getAccountStatus,
+  matchesAccountSearch,
+} from "@/app/api/users/user.util";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { paginateWithTotal, sortRows } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AgentApiCreate, AgentApiUpdate } from "@/schemas/api/agent.schema";
-import {
-  ACCOUNT_STATUSES,
-  AccountStatus,
-  AgentApiRead,
-  AgentsList,
-  AgentsQuery,
-} from "@/types/agent.type";
+import { AgentApiRead, AgentsList, AgentsQuery } from "@/types/agent.type";
 import { describeAgentAccess } from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
 
 import {
   activateAgent,
   createActivatedAgent,
-  deactivateAgent,
   findAgentById,
   findAgents,
 } from "./agent.repository";
-import { matchesAgentSearch, sortValueForAgentColumn } from "./agent.util";
+import { sortValueForAgentColumn } from "./agent.util";
 
 export const getAgentsList = async ({
   page,
@@ -49,7 +49,7 @@ export const getAgentsList = async ({
       )
     )
     .map(toAgentApiRead)
-    .filter((agent) => matchesAgentSearch(agent, search));
+    .filter((agent) => matchesAccountSearch(agent, search));
   const sorted = sortRows(
     matchingAgents.filter((agent) => !status || agent.status === status),
     (agent) => sortValueForAgentColumn(agent, column),
@@ -86,7 +86,7 @@ export const addAgent = async (
   const perimeter = await getPerimeterOrThrow(perimeterId);
   const { id } = await createActivatedAgent(email, perimeter.id);
 
-  createAgentAccessEvent(method, {
+  await createAgentAccessEvent(method, {
     targetUserId: String(id),
     from: "Absent de Bhasile",
     to: describeAgentAccess("ACTIVATED", perimeter),
@@ -109,7 +109,11 @@ export const updateAgentAccess = async (
   const from = describeAgentAccess(status, agent.perimeter);
   const to = await applyAccessUpdate(id, input, agent.perimeter);
 
-  createAgentAccessEvent(method, { targetUserId: String(id), from, to });
+  await createAgentAccessEvent(method, {
+    targetUserId: String(id),
+    from,
+    to,
+  });
 };
 
 const applyAccessUpdate = async (
@@ -122,7 +126,7 @@ const applyAccessUpdate = async (
     await activateAgent(id, perimeter.id);
     return describeAgentAccess("ACTIVATED", perimeter);
   }
-  await deactivateAgent(id, getNow());
+  await deactivateUser(id, getNow());
   return describeAgentAccess("DEACTIVATED", currentPerimeter);
 };
 
@@ -146,14 +150,6 @@ const toAgentApiRead = (agent: AgentDbRead): AgentApiRead => ({
   perimeter: agent.perimeter ? toPerimeterApiRead(agent.perimeter) : null,
   lastConnection: agent.lastConnection?.toISOString() ?? null,
 });
-
-const countByStatus = (agents: AgentApiRead[]): Record<AccountStatus, number> =>
-  Object.fromEntries(
-    ACCOUNT_STATUSES.map((value) => [
-      value,
-      agents.filter(({ status }) => status === value).length,
-    ])
-  ) as Record<AccountStatus, number>;
 
 type AgentDbRead = NonNullable<Awaited<ReturnType<typeof findAgentById>>>;
 

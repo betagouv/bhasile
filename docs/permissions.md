@@ -104,6 +104,7 @@ Un superadmin gère les agents dans **Paramètres → Gérer les comptes et acc�
 - **Désactiver** un agent actif (refusé sinon) : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation. Pas de suppression : l'historique reste rattaché.
 - **Ajouter** un agent jamais connecté par son email : compte créé activé, droits dès la première connexion ProConnect.
 - Le filtre Zone de la liste est le filtre global (`filtersPages`).
+- **Comptes opérateur** (`/parametres/acces/operateurs`) : un opérateur et ses binômes. Un binôme déjà couvert par un rôle égal ou supérieur sur une zone plus large est refusé.
 - Opérateurs et superadmins n'y figurent pas, ni les contacts de structure en attente (email présent dans `Contact`). Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
 - **Limite connue** : un agent en attente dont l'email figure aussi dans `Contact` ne peut pas être validé depuis le cockpit. Il n'est pas listé, son ajout est refusé (409, compte existant) et la modification de son accès renvoie 404. Même refus à l'ajout pour un email déjà rattaché à un opérateur ou à un superadmin.
 

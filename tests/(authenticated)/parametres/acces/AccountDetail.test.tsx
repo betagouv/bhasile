@@ -88,7 +88,7 @@ describe("AccountDetail", () => {
     await user.click(
       screen.getByRole("button", { name: "Désactiver le compte de Bhasile" })
     );
-    const dialog = screen.getByRole("dialog", { name: "Désactiver l’agent" });
+    const dialog = screen.getByRole("dialog", { name: "Désactiver le compte" });
     await user.click(
       within(dialog).getByRole("button", { name: "Désactiver" })
     );

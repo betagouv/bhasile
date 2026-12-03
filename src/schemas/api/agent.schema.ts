@@ -5,12 +5,14 @@ const perimeterIdSchema = z
   .int()
   .positive({ error: "Le périmètre est requis" });
 
+export const accountEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email({ error: "Adresse mail invalide" }));
+
 export const agentApiCreateSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email({ error: "Adresse mail invalide" })),
+  email: accountEmailSchema,
   perimeterId: perimeterIdSchema,
 });
 

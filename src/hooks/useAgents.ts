@@ -2,10 +2,10 @@ import { ApiError, extractApiError } from "@/app/utils/api-error.util";
 import { AgentApiCreate, AgentApiUpdate } from "@/schemas/api/agent.schema";
 import { PerimeterApiCreate } from "@/schemas/api/perimeter.schema";
 
-const sendAgentsRequest = async (
+export const sendAccountsRequest = async (
   url: string,
   method: "POST" | "PUT",
-  data: AgentApiCreate | AgentApiUpdate | PerimeterApiCreate
+  data: unknown
 ): Promise<Response> => {
   const response = await fetch(url, { method, body: JSON.stringify(data) });
   if (!response.ok) {
@@ -18,17 +18,17 @@ export const useAgents = () => {
   const addPerimeter = async (
     perimeter: PerimeterApiCreate
   ): Promise<{ id: number }> =>
-    (await sendAgentsRequest("/api/perimeters", "POST", perimeter)).json();
+    (await sendAccountsRequest("/api/perimeters", "POST", perimeter)).json();
 
   const addAgent = async (agent: AgentApiCreate): Promise<void> => {
-    await sendAgentsRequest("/api/agents", "POST", agent);
+    await sendAccountsRequest("/api/agents", "POST", agent);
   };
 
   const updateAgentAccess = async (
     id: number,
     access: AgentApiUpdate
   ): Promise<void> => {
-    await sendAgentsRequest(`/api/agents/${id}`, "PUT", access);
+    await sendAccountsRequest(`/api/agents/${id}`, "PUT", access);
   };
 
   return { addPerimeter, addAgent, updateAgentAccess };

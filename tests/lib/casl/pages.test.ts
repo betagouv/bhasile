@@ -179,6 +179,9 @@ describe("canAccessPage", () => {
       expect(canAccessPage(superAdmin, "/parametres/acces")).toBe(true);
       expect(canAccessPage(superAdmin, "/parametres/acces/ajout")).toBe(true);
       expect(canAccessPage(superAdmin, "/parametres/acces/12")).toBe(true);
+      expect(canAccessPage(superAdmin, "/parametres/acces/operateurs")).toBe(
+        true
+      );
     });
 
     it("ferme la gestion des comptes à un agent admin de son département", () => {

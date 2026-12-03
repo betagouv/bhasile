@@ -65,6 +65,9 @@ export const findOperateurFamille = async (
 export const findAllOperateurs = (): Promise<OperateurListRow[]> =>
   prisma.operateur.findMany({ select: operateurListSelect });
 
+export const findOperateurId = (id: number) =>
+  prisma.operateur.findUnique({ where: { id }, select: { id: true } });
+
 export const findOne = async (
   id: number
 ): Promise<OperateurDbDetail | null> => {

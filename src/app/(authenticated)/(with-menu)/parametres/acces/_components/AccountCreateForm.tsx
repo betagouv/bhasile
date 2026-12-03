@@ -1,6 +1,5 @@
 "use client";
 
-import Button from "@codegouvfr/react-dsfr/Button";
 import Input from "@codegouvfr/react-dsfr/Input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -20,6 +19,7 @@ import { PerimeterApiRead, ZoneOption } from "@/types/agent.type";
 import { FetchState } from "@/types/fetch-state.type";
 
 import { AccessFields } from "./AccessFields";
+import { AccountFormActions } from "./AccountFormActions";
 import { AccountSection } from "./AccountSection";
 import {
   PerimeterCreateModal,
@@ -84,20 +84,10 @@ export const AccountCreateForm = ({
             onChange={perimeterField.onChange}
             errorMessage={errors.perimeterId?.message}
           />
-          <div className="flex justify-end gap-4 mt-8">
-            <Button
-              priority="secondary"
-              linkProps={{ href: ACCESS_MANAGEMENT_PAGE }}
-            >
-              Annuler
-            </Button>
-            <Button
-              type="submit"
-              disabled={getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING}
-            >
-              Créer le compte
-            </Button>
-          </div>
+          <AccountFormActions
+            cancelHref={ACCESS_MANAGEMENT_PAGE}
+            disabled={getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING}
+          />
         </form>
       </AccountSection>
       {access.perimeterModal && (

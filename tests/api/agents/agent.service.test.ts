@@ -23,11 +23,11 @@ vi.mock("@/app/api/agents/agent.repository", () => ({
   createActivatedAgent: (...args: unknown[]) =>
     mockCreateActivatedAgent(...args),
   activateAgent: (...args: unknown[]) => mockActivateAgent(...args),
-  deactivateAgent: (...args: unknown[]) => mockDeactivateAgent(...args),
 }));
 
 vi.mock("@/app/api/users/user.repository", () => ({
   findUserIdByEmail: (...args: unknown[]) => mockFindUserIdByEmail(...args),
+  deactivateUser: (...args: unknown[]) => mockDeactivateAgent(...args),
 }));
 
 vi.mock("@/app/api/perimeters/perimeter.service", () => ({

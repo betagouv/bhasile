@@ -67,6 +67,7 @@ enum UserActionType {
   STATISTIQUES_PDF_EXPORT
   AGENT_ACCESS
   PERIMETER_CREATION
+  OPERATEUR_ACCESS
 
   @@schema("public")
 }

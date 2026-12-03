@@ -84,7 +84,23 @@ export const findStructureDepartement = async (
 export const findStructuresOperateur = (ids: number[]) =>
   prisma.structure.findMany({
     where: { id: { in: ids } },
-    select: { codeBhasile: true, operateurId: true },
+    select: {
+      id: true,
+      codeBhasile: true,
+      operateurId: true,
+      departementAdministratif: true,
+    },
+  });
+
+export const findGrantableStructures = (ids: number[]) =>
+  prisma.structure.findMany({
+    where: { id: { in: ids }, ...includedStructureWhere },
+    select: {
+      id: true,
+      operateurId: true,
+      departementAdministratif: true,
+      fermetureDate: true,
+    },
   });
 
 export const findValidatedActualisationForm = (

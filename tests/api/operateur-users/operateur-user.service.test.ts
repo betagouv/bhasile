@@ -1,0 +1,364 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  addOperateurUser,
+  getOperateurUsersList,
+  updateOperateurUserAccess,
+} from "@/app/api/operateur-users/operateur-user.service";
+
+const mockFindOperateurUsers = vi.fn();
+const mockFindOperateurUserById = vi.fn();
+const mockCreateOperateurUser = vi.fn();
+const mockActivateOperateurUser = vi.fn();
+const mockGetAttachableAccount = vi.fn();
+const mockDeactivateUser = vi.fn();
+const mockFindGrantableStructures = vi.fn();
+const mockFindRegions = vi.fn();
+const mockFindDepartements = vi.fn();
+const mockFindOperateurId = vi.fn();
+const mockCreateOperateurAccessEvent = vi.fn();
+
+vi.mock("@/app/api/operateur-users/operateur-user.repository", () => ({
+  findOperateurUsers: (...args: unknown[]) => mockFindOperateurUsers(...args),
+  findOperateurUserById: (...args: unknown[]) =>
+    mockFindOperateurUserById(...args),
+  createOperateurUser: (...args: unknown[]) => mockCreateOperateurUser(...args),
+  activateOperateurUser: (...args: unknown[]) =>
+    mockActivateOperateurUser(...args),
+}));
+
+vi.mock("@/app/api/users/user.repository", () => ({
+  deactivateUser: (...args: unknown[]) => mockDeactivateUser(...args),
+}));
+
+vi.mock("@/app/api/users/user.service", () => ({
+  getAttachableAccount: (...args: unknown[]) =>
+    mockGetAttachableAccount(...args),
+}));
+
+vi.mock("@/app/api/structures/structure.repository", () => ({
+  findGrantableStructures: (...args: unknown[]) =>
+    mockFindGrantableStructures(...args),
+}));
+
+vi.mock("@/app/api/departements/departement.repository", () => ({
+  findDepartements: (...args: unknown[]) => mockFindDepartements(...args),
+}));
+
+vi.mock("@/app/api/operateurs/operateur.repository", () => ({
+  findOperateurId: (...args: unknown[]) => mockFindOperateurId(...args),
+}));
+
+vi.mock("@/app/api/regions/region.repository", () => ({
+  findRegions: (...args: unknown[]) => mockFindRegions(...args),
+}));
+
+vi.mock("@/app/api/user-actions/user-action.service", () => ({
+  createOperateurAccessEvent: (...args: unknown[]) =>
+    mockCreateOperateurAccessEvent(...args),
+}));
+
+const adoma = { id: 4, name: "Adoma" };
+const departementGrant = {
+  role: "EDITEUR",
+  scope: "DEPARTEMENT",
+  regionId: null,
+  departementNumero: "29",
+  structureId: null,
+  region: null,
+  departement: { name: "Finistère" },
+  structure: null,
+};
+const nationalGrant = {
+  ...departementGrant,
+  role: "LECTEUR",
+  scope: "NATIONAL",
+  departementNumero: null,
+  departement: null,
+};
+const operateurUser = {
+  id: 30,
+  email: "theo@adoma.fr",
+  name: "Théo Roques",
+  isActivated: true,
+  deactivatedAt: null,
+  lastConnection: null,
+  operateur: adoma,
+  grants: [departementGrant],
+};
+const finistereAccess = {
+  operateurId: 4,
+  grants: [
+    {
+      scope: "DEPARTEMENT" as const,
+      role: "EDITEUR" as const,
+      departementNumero: "29",
+    },
+  ],
+};
+
+describe("operateur-user.service", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockFindGrantableStructures.mockResolvedValue([]);
+    mockFindRegions.mockResolvedValue([]);
+    mockFindDepartements.mockResolvedValue([
+      { numero: "29", name: "Finistère" },
+    ]);
+    mockFindOperateurId.mockResolvedValue({ id: 4 });
+    mockFindOperateurUserById.mockResolvedValue(operateurUser);
+  });
+
+  describe("liste des comptes", () => {
+    beforeEach(() => {
+      mockFindOperateurUsers.mockResolvedValue([
+        operateurUser,
+        {
+          ...operateurUser,
+          id: 31,
+          email: "nina@adoma.fr",
+          grants: [nationalGrant],
+        },
+      ]);
+    });
+
+    it("résume les départements couverts, « tous » pour un accès national", async () => {
+      const { operateurUsers } = await getOperateurUsersList({
+        page: 0,
+        search: null,
+        status: null,
+        departements: null,
+        column: "email",
+        direction: "desc",
+      });
+
+      expect(
+        operateurUsers.map(({ email, departementNumeros }) => [
+          email,
+          departementNumeros,
+        ])
+      ).toEqual([
+        ["theo@adoma.fr", ["29"]],
+        ["nina@adoma.fr", null],
+      ]);
+    });
+
+    it("trie par rôle le plus fort", async () => {
+      const { operateurUsers } = await getOperateurUsersList({
+        page: 0,
+        search: null,
+        status: null,
+        departements: null,
+        column: "role",
+        direction: "desc",
+      });
+
+      expect(operateurUsers.map(({ email }) => email)).toEqual([
+        "theo@adoma.fr",
+        "nina@adoma.fr",
+      ]);
+    });
+
+    it("garde pour une zone les comptes qui la couvrent et les comptes nationaux", async () => {
+      const { operateurUsers } = await getOperateurUsersList({
+        page: 0,
+        search: null,
+        status: null,
+        departements: "56",
+        column: null,
+        direction: null,
+      });
+
+      expect(operateurUsers.map(({ id }) => id)).toEqual([31]);
+    });
+  });
+
+  it("crée un compte opérateur absent de la base et trace ses accès", async () => {
+    mockGetAttachableAccount.mockResolvedValue(null);
+    mockCreateOperateurUser.mockResolvedValue({ id: 30 });
+
+    await addOperateurUser(
+      { email: "theo@adoma.fr", ...finistereAccess },
+      "POST"
+    );
+
+    expect(mockCreateOperateurUser).toHaveBeenCalledWith(
+      "theo@adoma.fr",
+      4,
+      finistereAccess.grants
+    );
+    expect(mockCreateOperateurAccessEvent).toHaveBeenCalledWith("POST", {
+      targetUserId: "30",
+      from: "Absent de Bhasile",
+      to: "Actif · Adoma · Éditer Finistère",
+    });
+  });
+
+  it("rattache à l'opérateur un utilisateur en attente et trace « En attente »", async () => {
+    mockGetAttachableAccount.mockResolvedValue({ id: 30 });
+
+    await addOperateurUser(
+      { email: "theo@adoma.fr", ...finistereAccess },
+      "POST"
+    );
+
+    expect(mockActivateOperateurUser).toHaveBeenCalledWith(
+      30,
+      4,
+      finistereAccess.grants
+    );
+    expect(mockCreateOperateurUser).not.toHaveBeenCalled();
+    expect(mockCreateOperateurAccessEvent).toHaveBeenCalledWith(
+      "POST",
+      expect.objectContaining({ targetUserId: "30", from: "En attente" })
+    );
+  });
+
+  it.each([
+    [
+      "une région inconnue",
+      { scope: "REGION" as const, role: "LECTEUR" as const, regionId: 9999 },
+    ],
+    [
+      "un département inconnu",
+      {
+        scope: "DEPARTEMENT" as const,
+        role: "LECTEUR" as const,
+        departementNumero: "ZZ",
+      },
+    ],
+    [
+      "une structure introuvable ou hors application",
+      { scope: "STRUCTURE" as const, role: "LECTEUR" as const, structureId: 7 },
+    ],
+  ])("refuse en 404 %s", async (_, grant) => {
+    await expect(
+      addOperateurUser(
+        { email: "theo@adoma.fr", operateurId: 4, grants: [grant] },
+        "POST"
+      )
+    ).rejects.toMatchObject({ status: 404 });
+    expect(mockCreateOperateurUser).not.toHaveBeenCalled();
+  });
+
+  it("refuse en 404 un opérateur inconnu", async () => {
+    mockFindOperateurId.mockResolvedValue(null);
+
+    await expect(
+      addOperateurUser({ email: "theo@adoma.fr", ...finistereAccess }, "POST")
+    ).rejects.toMatchObject({ status: 404 });
+    expect(mockCreateOperateurUser).not.toHaveBeenCalled();
+  });
+
+  it("refuse une structure fermée", async () => {
+    mockFindGrantableStructures.mockResolvedValue([
+      {
+        id: 7,
+        operateurId: 4,
+        departementAdministratif: "29",
+        fermetureDate: new Date("2025-01-01"),
+      },
+    ]);
+
+    await expect(
+      addOperateurUser(
+        {
+          email: "theo@adoma.fr",
+          operateurId: 4,
+          grants: [{ scope: "STRUCTURE", role: "LECTEUR", structureId: 7 }],
+        },
+        "POST"
+      )
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("refuse une structure d'un autre opérateur", async () => {
+    mockFindGrantableStructures.mockResolvedValue([
+      {
+        id: 7,
+        operateurId: 9,
+        departementAdministratif: "29",
+        fermetureDate: null,
+      },
+    ]);
+
+    await expect(
+      updateOperateurUserAccess(
+        30,
+        {
+          status: "ACTIVATED",
+          operateurId: 4,
+          grants: [{ scope: "STRUCTURE", role: "LECTEUR", structureId: 7 }],
+        },
+        "PUT"
+      )
+    ).rejects.toMatchObject({ status: 400 });
+    expect(mockActivateOperateurUser).not.toHaveBeenCalled();
+  });
+
+  it("refuse un accès déjà couvert par un droit plus large", async () => {
+    mockFindRegions.mockResolvedValue([
+      { id: 53, name: "Bretagne", departements: [{ numero: "29" }] },
+    ]);
+
+    await expect(
+      updateOperateurUserAccess(
+        30,
+        {
+          status: "ACTIVATED",
+          operateurId: 4,
+          grants: [
+            { scope: "REGION", role: "EDITEUR", regionId: 53 },
+            { scope: "DEPARTEMENT", role: "LECTEUR", departementNumero: "29" },
+          ],
+        },
+        "PUT"
+      )
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("remplace les accès d'un compte et trace l'avant-après", async () => {
+    mockFindOperateurUserById
+      .mockResolvedValueOnce(operateurUser)
+      .mockResolvedValueOnce({ ...operateurUser, grants: [nationalGrant] });
+
+    await updateOperateurUserAccess(
+      30,
+      {
+        status: "ACTIVATED",
+        operateurId: 4,
+        grants: [{ scope: "NATIONAL", role: "LECTEUR" }],
+      },
+      "PUT"
+    );
+
+    expect(mockActivateOperateurUser).toHaveBeenCalledWith(30, 4, [
+      { scope: "NATIONAL", role: "LECTEUR" },
+    ]);
+    expect(mockCreateOperateurAccessEvent).toHaveBeenCalledWith("PUT", {
+      targetUserId: "30",
+      from: "Actif · Adoma · Éditer Finistère",
+      to: "Actif · Adoma · Voir tout le territoire",
+    });
+  });
+
+  it("refuse en 409 de désactiver un compte qui n'est pas actif", async () => {
+    mockFindOperateurUserById.mockResolvedValue({
+      ...operateurUser,
+      isActivated: false,
+    });
+
+    await expect(
+      updateOperateurUserAccess(30, { status: "DEACTIVATED" }, "PUT")
+    ).rejects.toMatchObject({ status: 409 });
+    expect(mockDeactivateUser).not.toHaveBeenCalled();
+  });
+
+  it("renvoie une 404 pour un compte qui n'est pas opérateur", async () => {
+    mockFindOperateurUserById.mockResolvedValue(null);
+
+    await expect(
+      updateOperateurUserAccess(30, { status: "DEACTIVATED" }, "PUT")
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});

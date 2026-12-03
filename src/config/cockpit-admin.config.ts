@@ -78,9 +78,9 @@ export const COCKPIT_SECTIONS: CockpitSection[] = [
     title: "Utilisateurs",
     features: [
       {
-        title: "Agents et périmètres",
+        title: "Comptes et accès",
         description:
-          "Créer des périmètres, valider ou désactiver des agents et les rattacher à un périmètre.",
+          "Créer, valider ou désactiver les comptes des services de l’État et des opérateurs, et gérer leurs accès.",
         icon: "fr-icon-team-line",
         href: ACCESS_MANAGEMENT_PAGE,
         isEnabled: true,

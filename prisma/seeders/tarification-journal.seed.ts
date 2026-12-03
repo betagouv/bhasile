@@ -1,7 +1,9 @@
 import { fakerFR as faker } from "@faker-js/faker";
 
 import {
+  AccessRole,
   AuthorLevel,
+  GrantScope,
   PrismaClient,
   TarificationDocumentStatus,
   TarificationDocumentType,
@@ -13,6 +15,7 @@ import { isEventShapeValid } from "@/lib/tarification/tarification.event";
 
 import { createFakeFileUpload } from "./file-upload.seed";
 import { daysAgo, SCENARIOS } from "./tarification-journal.scenarios";
+import { TEST_EMAIL_DOMAIN } from "./user.seed";
 
 const DRL_PUBLISHED_DAYS_AGO = 55;
 
@@ -51,13 +54,20 @@ export const createFakeTarificationJournals = async (
 
   for (const [index, tarification] of tarifications.entries()) {
     const operateurId = tarification.structure.operateurId!;
+    const structureGrant = {
+      role: AccessRole.LECTEUR,
+      scope: GrantScope.STRUCTURE,
+      structureId: tarification.structureId,
+    };
     const operateurUser = await prisma.user.upsert({
-      where: { email: `operateur-${operateurId}@bhasile.test` },
-      update: {},
+      where: { email: `operateur-${operateurId}@${TEST_EMAIL_DOMAIN}` },
+      update: { grants: { create: structureGrant } },
       create: {
         name: faker.person.fullName(),
-        email: `operateur-${operateurId}@bhasile.test`,
+        email: `operateur-${operateurId}@${TEST_EMAIL_DOMAIN}`,
         operateurId,
+        isActivated: true,
+        grants: { create: structureGrant },
       },
       select: { id: true },
     });

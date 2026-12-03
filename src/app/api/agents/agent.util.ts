@@ -1,5 +1,4 @@
 import { SortKind, SortValue } from "@/app/utils/list.util";
-import { normalizeWords } from "@/app/utils/string.util";
 import { GrantScope } from "@/generated/prisma/enums";
 import {
   ACCOUNT_STATUSES,
@@ -7,14 +6,6 @@ import {
   PerimeterScope,
 } from "@/types/agent.type";
 import { AgentColumn } from "@/types/ListColumn";
-
-export const matchesAgentSearch = (
-  { email, name }: AgentApiRead,
-  search: string | null
-): boolean =>
-  normalizeWords(`${email} ${name ?? ""}`).includes(
-    normalizeWords(search ?? "")
-  );
 
 export const sortValueForAgentColumn = (
   agent: AgentApiRead,
