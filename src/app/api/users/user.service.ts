@@ -1,5 +1,3 @@
-import { cache } from "react";
-
 import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
 import { createAgentAccessEvent } from "@/app/api/user-actions/user-action.service";
 import { DomainError } from "@/app/utils/domain-error.util";
@@ -72,50 +70,46 @@ export const refusePendingAccount = async (
   });
 };
 
-export const getPendingAccountsList = cache(
-  async ({
-    page,
-    search,
-    status,
-    column,
-    direction,
-  }: PendingAccountsQuery): Promise<PendingAccountsList> => {
-    const accounts = await findPendingAccounts();
-    const contactStructures = await getContactStructuresByEmail(
-      accounts.map(({ email }) => email)
-    );
-    const matchingAccounts = accounts
-      .map((account) =>
-        toPendingAccountApiRead(
-          account,
-          contactStructures.get(account.email) ?? []
-        )
+export const getPendingAccountsList = async ({
+  page,
+  search,
+  status,
+  column,
+  direction,
+}: PendingAccountsQuery): Promise<PendingAccountsList> => {
+  const accounts = await findPendingAccounts();
+  const contactStructures = await getContactStructuresByEmail(
+    accounts.map(({ email }) => email)
+  );
+  const matchingAccounts = accounts
+    .map((account) =>
+      toPendingAccountApiRead(
+        account,
+        contactStructures.get(account.email) ?? []
       )
-      .filter((account) => matchesAccountSearch(account, search));
-    const sorted = sortRows(
-      matchingAccounts.filter(
-        (account) => !status || account.status === status
-      ),
-      (account) =>
-        sortValueForPendingAccountColumn(account, column ?? "lastConnection"),
-      (account) => ({ value: account.email, kind: "text" }),
-      direction ?? (column ? "asc" : "desc")
-    );
-    const { total, rows } = paginateWithTotal(
-      putRefusedLast(sorted),
-      page,
-      DEFAULT_PAGE_SIZE
-    );
+    )
+    .filter((account) => matchesAccountSearch(account, search));
+  const sorted = sortRows(
+    matchingAccounts.filter((account) => !status || account.status === status),
+    (account) =>
+      sortValueForPendingAccountColumn(account, column ?? "lastConnection"),
+    (account) => ({ value: account.email, kind: "text" }),
+    direction ?? (column ? "asc" : "desc")
+  );
+  const { total, rows } = paginateWithTotal(
+    putRefusedLast(sorted),
+    page,
+    DEFAULT_PAGE_SIZE
+  );
 
-    return {
-      accounts: rows,
-      totalAccounts: total,
-      statusCounts: countByStatus(matchingAccounts),
-    };
-  }
-);
+  return {
+    accounts: rows,
+    totalAccounts: total,
+    statusCounts: countByStatus(matchingAccounts),
+  };
+};
 
-export const countPending = cache(countPendingAccounts);
+export const countPending = countPendingAccounts;
 
 type CreateOrUpdateUserArgs = {
   name: string;

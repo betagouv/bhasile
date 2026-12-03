@@ -81,7 +81,9 @@ export const formatRoles = (
   grants: Pick<OperateurGrantApiWrite, "role">[]
 ): string =>
   [...new Set(grants.map(({ role }) => role))]
-    .sort((a, b) => ROLE_RANKS[b] - ROLE_RANKS[a])
+    .sort(
+      (firstRole, secondRole) => ROLE_RANKS[secondRole] - ROLE_RANKS[firstRole]
+    )
     .map((role) => ACCESS_ROLE_NAMES[role])
     .join(", ") || "—";
 

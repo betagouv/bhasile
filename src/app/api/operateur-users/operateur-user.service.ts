@@ -1,5 +1,3 @@
-import { cache } from "react";
-
 import { findDepartements } from "@/app/api/departements/departement.repository";
 import { findOperateurId } from "@/app/api/operateurs/operateur.repository";
 import { findRegions } from "@/app/api/regions/region.repository";
@@ -40,40 +38,38 @@ import {
   toOperateurUserApiRead,
 } from "./operateur-user.util";
 
-export const getOperateurUsersList = cache(
-  async ({
-    page,
-    search,
-    status,
-    departements,
-    column,
-    direction,
-  }: OperateurUsersQuery): Promise<OperateurUsersList> => {
-    const { departementList } = parseFilters({ departements });
-    const matchingUsers = (await findOperateurUsers())
-      .map(toOperateurUserApiRead)
-      .filter(
-        (user) =>
-          matchesFilters(
-            { departements: user.departementNumeros ?? undefined },
-            { departementList, operateurList: [], typeList: [] }
-          ) && matchesAccountSearch(user, search)
-      );
-    const sorted = sortRows(
-      matchingUsers.filter((user) => !status || user.status === status),
-      (user) => sortValueForOperateurUserColumn(user, column),
-      (user) => ({ value: user.email, kind: "text" }),
-      direction ?? "asc"
+export const getOperateurUsersList = async ({
+  page,
+  search,
+  status,
+  departements,
+  column,
+  direction,
+}: OperateurUsersQuery): Promise<OperateurUsersList> => {
+  const { departementList } = parseFilters({ departements });
+  const matchingUsers = (await findOperateurUsers())
+    .map(toOperateurUserApiRead)
+    .filter(
+      (user) =>
+        matchesFilters(
+          { departements: user.departementNumeros ?? undefined },
+          { departementList, operateurList: [], typeList: [] }
+        ) && matchesAccountSearch(user, search)
     );
-    const { total, rows } = paginateWithTotal(sorted, page, DEFAULT_PAGE_SIZE);
+  const sorted = sortRows(
+    matchingUsers.filter((user) => !status || user.status === status),
+    (user) => sortValueForOperateurUserColumn(user, column),
+    (user) => ({ value: user.email, kind: "text" }),
+    direction ?? "asc"
+  );
+  const { total, rows } = paginateWithTotal(sorted, page, DEFAULT_PAGE_SIZE);
 
-    return {
-      operateurUsers: rows,
-      totalOperateurUsers: total,
-      statusCounts: countByStatus(matchingUsers),
-    };
-  }
-);
+  return {
+    operateurUsers: rows,
+    totalOperateurUsers: total,
+    statusCounts: countByStatus(matchingUsers),
+  };
+};
 
 export const getOperateurUser = async (
   id: number
