@@ -1,6 +1,5 @@
 "use client";
 
-import { Select } from "@codegouvfr/react-dsfr/Select";
 import { ReactElement, useEffect, useRef, useState } from "react";
 
 import { DeleteButton } from "@/app/components/common/DeleteButton";
@@ -9,17 +8,17 @@ import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { StructureMinimalApiType } from "@/schemas/api/structure.schema";
 import { ZoneOption } from "@/types/agent.type";
 import { OperateurGrantApiRead } from "@/types/operateur-user.type";
-import {
-  ACCESS_ROLE_ICONS,
-  ACCESS_ROLE_LABELS,
-  describeGrantZone,
-  getGrantTargetKey,
-  GRANT_SCOPE_LABELS,
-  GrantConflict,
-} from "@/utils/grant.util";
+import { getGrantTargetKey, GrantConflict } from "@/utils/grant.util";
 import { formatZoneLabel } from "@/utils/perimeter.util";
 
-import { ZoneDescription } from "./ZoneDescription";
+import { GrantDescription } from "./GrantDescription";
+import {
+  GRANT_ROW_GRID,
+  GrantDraft,
+  GrantDraftRow,
+  GrantTarget,
+} from "./GrantDraftRow";
+import { RoleSelect } from "./RoleSelect";
 
 export const GrantsEditor = ({
   grants,
@@ -36,23 +35,28 @@ export const GrantsEditor = ({
     onPendingChange(drafts.length > 0);
   }, [drafts.length, onPendingChange]);
 
-  const updateDraft = (draft: GrantDraft, patch: Partial<GrantDraft>): void => {
-    const nextDraft = { ...draft, ...patch };
-    const grant = toGrant(
-      nextDraft,
-      getTargets(nextDraft.scope, zones, structures)
+  const commit = (
+    nextGrants: OperateurGrantApiRead[],
+    nextDrafts: GrantDraft[]
+  ): void => {
+    const promoted = promoteCompleteDrafts(
+      nextGrants,
+      nextDrafts,
+      zones,
+      structures
     );
-    if (grant && !isDuplicateGrant(grant, grants)) {
-      onChange([...grants, grant]);
-      removeDraft(draft.key);
-      return;
+    if (promoted.grants !== grants) {
+      onChange(promoted.grants);
     }
-    setDrafts((current) =>
-      current.map((other) => (other.key === draft.key ? nextDraft : other))
-    );
+    setDrafts(promoted.drafts);
   };
-  const removeDraft = (key: number): void =>
-    setDrafts((current) => current.filter((draft) => draft.key !== key));
+  const updateDraft = (draft: GrantDraft, patch: Partial<GrantDraft>): void =>
+    commit(
+      grants,
+      drafts.map((other) =>
+        other.key === draft.key ? { ...draft, ...patch } : other
+      )
+    );
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,7 +64,7 @@ export const GrantsEditor = ({
         <ul className="list-none p-0 m-0 flex flex-col gap-6">
           {grants.map((grant, index) => (
             <li key={getGrantTargetKey(grant)} className="pb-0">
-              <div className={cn(ROW_GRID, "items-center")}>
+              <div className={cn(GRANT_ROW_GRID, "items-center")}>
                 <span className="flex items-center gap-4">
                   <span
                     className={`${grant.scope === GrantScope.STRUCTURE ? "fr-icon-building-line" : "fr-icon-focus-3-line"} text-title-blue-france`}
@@ -88,8 +92,9 @@ export const GrantsEditor = ({
                   backgroundColor="blue"
                   title="Retirer cet accès"
                   onClick={() =>
-                    onChange(
-                      grants.filter((_, otherIndex) => otherIndex !== index)
+                    commit(
+                      grants.filter((_, otherIndex) => otherIndex !== index),
+                      drafts
                     )
                   }
                 />
@@ -102,17 +107,22 @@ export const GrantsEditor = ({
         </ul>
       )}
 
-      {drafts.map((draft) => (
-        <GrantDraftRow
-          key={draft.key}
-          draft={draft}
-          grants={grants}
-          zones={zones}
-          structures={structures}
-          onChange={(patch) => updateDraft(draft, patch)}
-          onRemove={() => removeDraft(draft.key)}
-        />
-      ))}
+      {drafts.map((draft) => {
+        const targets = getTargets(draft.scope, zones, structures);
+        const grant = toGrant(draft, targets);
+        return (
+          <GrantDraftRow
+            key={draft.key}
+            draft={draft}
+            targets={targets}
+            isDuplicate={grant !== null && isDuplicateGrant(grant, grants)}
+            onChange={(patch) => updateDraft(draft, patch)}
+            onRemove={() =>
+              setDrafts(drafts.filter((other) => other.key !== draft.key))
+            }
+          />
+        );
+      })}
 
       <button
         type="button"
@@ -135,156 +145,21 @@ export const GrantsEditor = ({
   );
 };
 
-const GrantDescription = ({
-  grant,
-  structures,
-}: {
-  grant: OperateurGrantApiRead;
-  structures: StructureMinimalApiType[];
-}): ReactElement => {
-  if (grant.scope !== GrantScope.STRUCTURE) {
-    return (
-      <ZoneDescription
-        zone={describeGrantZone(grant)}
-        suffix="et leur éventuel CPOM, de l’opérateur rattaché"
-      />
-    );
-  }
-  const nom = structures.find(({ id }) => id === grant.structureId)?.nom;
-  return (
-    <>
-      <strong>{nom ? `${grant.targetName} – ${nom}` : grant.targetName}</strong>
-      ,
-      <br />
-      et son éventuel CPOM
-    </>
+const promoteCompleteDrafts = (
+  grants: OperateurGrantApiRead[],
+  drafts: GrantDraft[],
+  zones: ZoneOption[],
+  structures: StructureMinimalApiType[]
+): { grants: OperateurGrantApiRead[]; drafts: GrantDraft[] } =>
+  drafts.reduce(
+    (promoted, draft) => {
+      const grant = toGrant(draft, getTargets(draft.scope, zones, structures));
+      return grant && !isDuplicateGrant(grant, promoted.grants)
+        ? { ...promoted, grants: [...promoted.grants, grant] }
+        : { ...promoted, drafts: [...promoted.drafts, draft] };
+    },
+    { grants, drafts: [] as GrantDraft[] }
   );
-};
-
-const GrantDraftRow = ({
-  draft,
-  grants,
-  zones,
-  structures,
-  onChange,
-  onRemove,
-}: {
-  draft: GrantDraft;
-  grants: OperateurGrantApiRead[];
-  zones: ZoneOption[];
-  structures: StructureMinimalApiType[];
-  onChange: (patch: Partial<GrantDraft>) => void;
-  onRemove: () => void;
-}): ReactElement => {
-  const targets = getTargets(draft.scope, zones, structures);
-  const grant = toGrant(draft, targets);
-  const isDuplicate = grant !== null && isDuplicateGrant(grant, grants);
-
-  return (
-    <div>
-      <div className={cn(ROW_GRID, "items-end")}>
-        <div className="grid grid-cols-[14rem_minmax(0,1fr)] gap-x-4 items-end">
-          <Select
-            label="Échelle"
-            className="mb-0"
-            nativeSelectProps={{
-              value: draft.scope,
-              onChange: (event) =>
-                onChange({
-                  scope: event.target.value as GrantScope | "",
-                  targetId: "",
-                }),
-            }}
-          >
-            <option value="">Choisir une option</option>
-            {SCOPES.map((scope) => (
-              <option key={scope} value={scope}>
-                {GRANT_SCOPE_LABELS[scope]}
-              </option>
-            ))}
-          </Select>
-          {draft.scope && draft.scope !== GrantScope.NATIONAL ? (
-            <Select
-              label={
-                draft.scope === GrantScope.STRUCTURE ? "Structure" : "Zone"
-              }
-              className="mb-0"
-              nativeSelectProps={{
-                value: draft.targetId,
-                onChange: (event) => onChange({ targetId: event.target.value }),
-              }}
-            >
-              <option value="">
-                {targets.length === 0 ? "Aucun choix disponible" : "Choisir"}
-              </option>
-              {targets.map(({ id, label }) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          ) : (
-            <span />
-          )}
-        </div>
-        <RoleSelect
-          id={`grant-draft-role-${draft.key}`}
-          label="Permission"
-          value={draft.role}
-          onChange={(role) => onChange({ role })}
-        />
-        <DeleteButton
-          size="small"
-          backgroundColor="blue"
-          title="Annuler cet accès"
-          className="mb-1"
-          onClick={onRemove}
-        />
-      </div>
-      {isDuplicate && (
-        <p className="fr-error-text mt-1">
-          Un accès porte déjà sur cette cible
-        </p>
-      )}
-    </div>
-  );
-};
-
-const RoleSelect = ({
-  id,
-  label,
-  hideLabel = false,
-  value,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  hideLabel?: boolean;
-  value: AccessRole;
-  onChange: (role: AccessRole) => void;
-}): ReactElement => (
-  <div className="relative">
-    <Select
-      label={hideLabel ? <span className="fr-sr-only">{label}</span> : label}
-      className={cn("mb-0 [&_select]:pl-10", hideLabel && "[&_select]:mt-0!")}
-      nativeSelectProps={{
-        id,
-        value,
-        onChange: (event) => onChange(event.target.value as AccessRole),
-      }}
-    >
-      {ROLES.map((role) => (
-        <option key={role} value={role}>
-          {ACCESS_ROLE_LABELS[role]}
-        </option>
-      ))}
-    </Select>
-    <span
-      className={`${ACCESS_ROLE_ICONS[value]} fr-icon--sm absolute left-3 bottom-2.5 pointer-events-none`}
-      aria-hidden="true"
-    />
-  </div>
-);
 
 const isDuplicateGrant = (
   grant: OperateurGrantApiRead,
@@ -353,21 +228,6 @@ const toGrant = (
       return null;
   }
 };
-
-const ROW_GRID = "grid grid-cols-[minmax(0,1fr)_11rem_2rem] gap-x-4";
-
-const SCOPES = Object.keys(GRANT_SCOPE_LABELS) as GrantScope[];
-
-const ROLES = Object.keys(ACCESS_ROLE_LABELS) as AccessRole[];
-
-type GrantDraft = {
-  key: number;
-  scope: GrantScope | "";
-  targetId: string;
-  role: AccessRole;
-};
-
-type GrantTarget = { id: string; label: string; name: string };
 
 type Props = {
   grants: OperateurGrantApiRead[];

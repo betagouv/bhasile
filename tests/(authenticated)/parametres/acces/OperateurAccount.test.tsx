@@ -135,6 +135,30 @@ describe("comptes opérateur", () => {
       expect(screen.getAllByLabelText(/^Permission sur/)).toHaveLength(1);
     });
 
+    it("valide l'accès en cours dès que l'accès identique est retiré", async () => {
+      const user = userEvent.setup();
+      renderDetail();
+
+      await addGrant(user, "DEPARTEMENT", "75", "EDITEUR");
+      await user.click(
+        screen.getByRole("button", { name: "Retirer cet accès" })
+      );
+
+      expect(
+        screen.queryByText(/Complétez ou retirez l’accès en cours/)
+      ).not.toBeInTheDocument();
+      await user.click(
+        screen.getByRole("button", { name: "Enregistrer les accès" })
+      );
+      await expectJsonRequest("/api/operateur-users/30", "PUT", {
+        status: "ACTIVATED",
+        operateurId: 4,
+        grants: [
+          { scope: "DEPARTEMENT", role: "EDITEUR", departementNumero: "75" },
+        ],
+      });
+    });
+
     it("garde la notice des accès structure retirés après un retour au premier opérateur", async () => {
       const user = userEvent.setup();
       mockFetch.mockImplementation((url: string) =>

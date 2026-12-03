@@ -1,4 +1,3 @@
-import Button from "@codegouvfr/react-dsfr/Button";
 import { ReactElement, ReactNode } from "react";
 
 import { ListLoader } from "@/app/components/lists/ListLoader";
@@ -9,8 +8,8 @@ import { LIST_NAVIGATION_KEY } from "@/constants";
 import { AccountStatus } from "@/types/agent.type";
 import { ListColumn } from "@/types/ListColumn";
 
+import { AccountActions } from "./AccountActions";
 import { AccountsTable } from "./AccountsTable";
-import { AccountStatusTags } from "./AccountStatusTags";
 import { AccountTypeTabs } from "./AccountTypeTabs";
 
 export const AccountsList = ({
@@ -57,23 +56,6 @@ export const AccountsList = ({
         {children}
       </AccountsTable>
     </ListLoader>
-  </div>
-);
-
-const AccountActions = ({
-  createHref,
-  status,
-  statusCounts,
-}: Pick<Props, "createHref" | "status" | "statusCounts">): ReactElement => (
-  <div className="flex flex-wrap items-center gap-4">
-    <Button
-      iconId="fr-icon-add-line"
-      size="small"
-      linkProps={{ href: createHref }}
-    >
-      Créer un compte
-    </Button>
-    <AccountStatusTags status={status} statusCounts={statusCounts} />
   </div>
 );
 
