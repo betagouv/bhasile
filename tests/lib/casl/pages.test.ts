@@ -171,4 +171,20 @@ describe("canAccessPage", () => {
       ).toBe(false);
     });
   });
+
+  describe("pour la gestion des comptes", () => {
+    it("ouvre la liste, la création et la fiche d'un compte à un super admin", () => {
+      const superAdmin = createSessionUser({ isSuperAdmin: true });
+
+      expect(canAccessPage(superAdmin, "/parametres/acces")).toBe(true);
+      expect(canAccessPage(superAdmin, "/parametres/acces/ajout")).toBe(true);
+      expect(canAccessPage(superAdmin, "/parametres/acces/12")).toBe(true);
+    });
+
+    it("ferme la gestion des comptes à un agent admin de son département", () => {
+      expect(
+        canAccessPage(createDepartementalAgent(["75"]), "/parametres/acces")
+      ).toBe(false);
+    });
+  });
 });

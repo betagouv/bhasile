@@ -1,7 +1,7 @@
 import { SessionUser } from "@/types/global";
 import { matchesPath } from "@/utils/path.util";
 
-import { canAccessCockpitAdmin } from "./admin.ability";
+import { canAccessCockpitAdmin, canManageAgents } from "./admin.ability";
 import { canAbilityUpdateSomeCpom } from "./cpom.ability";
 import { defineAbilityFor, isAgent, isOperateurUser } from "./rules";
 import { canAbilityUpdateSomeStructure } from "./structure.ability";
@@ -15,6 +15,8 @@ export const agentOnlyPages = ["/", "/ressources"];
 export const COCKPIT_ADMIN_PAGE = "/parametres/cockpit-admin";
 const CPOM_EDITION_PATH = /^\/cpoms\/(ajout|[^/]+\/(ajout|modification))(\/|$)/;
 
+export const ACCESS_MANAGEMENT_PAGE = "/parametres/acces";
+
 export const canAccessPage = (
   user: SessionUser | undefined,
   pathname: string
@@ -25,6 +27,10 @@ export const canAccessPage = (
 
   if (matchesPath(pathname, COCKPIT_ADMIN_PAGE)) {
     return canAccessCockpitAdmin(user);
+  }
+
+  if (matchesPath(pathname, ACCESS_MANAGEMENT_PAGE)) {
+    return canManageAgents(user);
   }
 
   if (matchesPath(pathname, "/structures/transformation")) {

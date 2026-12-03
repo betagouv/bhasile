@@ -1,4 +1,7 @@
+import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import {
+  AGENT_COLUMNS,
+  AgentColumn,
   CPOM_COLUMNS,
   CpomColumn,
   STRUCTURE_COLUMNS,
@@ -48,6 +51,14 @@ export const parseStructureColumn = (
 
 export const parseCpomColumn = (value: string | null): CpomColumn | null =>
   CPOM_COLUMNS.find((column) => column === value) ?? null;
+
+export const parseAgentColumn = (value: string | null): AgentColumn | null =>
+  AGENT_COLUMNS.find((column) => column === value) ?? null;
+
+export const parseAccountStatus = (
+  value: string | null
+): AccountStatus | null =>
+  ACCOUNT_STATUSES.find((status) => status === value) ?? null;
 
 export const parseSortDirection = (
   value: string | null

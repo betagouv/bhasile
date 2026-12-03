@@ -5,10 +5,41 @@ export const createPerimeterApiRead = (
 ): PerimeterApiRead => ({
   id: 3,
   name: "DDETS Finistère",
+  scope: "DEPARTEMENT",
   zoneKey: "DEPARTEMENT:29",
   zoneLabel: "29 – Finistère",
+  zoneName: "Finistère",
   ...overrides,
 });
+
+export const createMorbihanPerimeterApiRead = (): PerimeterApiRead =>
+  createPerimeterApiRead({
+    id: 7,
+    name: "DDETS Morbihan",
+    zoneKey: "DEPARTEMENT:56",
+    zoneLabel: "56 – Morbihan",
+    zoneName: "Morbihan",
+  });
+
+export const createBretagnePerimeterApiRead = (): PerimeterApiRead =>
+  createPerimeterApiRead({
+    id: 5,
+    name: "DREETS Bretagne",
+    scope: "REGION",
+    zoneKey: "REGION:53",
+    zoneLabel: "Bretagne",
+    zoneName: "Bretagne",
+  });
+
+export const createNationalPerimeterApiRead = (): PerimeterApiRead =>
+  createPerimeterApiRead({
+    id: 1,
+    name: "Administration centrale",
+    scope: "NATIONAL",
+    zoneKey: null,
+    zoneLabel: "National",
+    zoneName: null,
+  });
 
 export const createAgentApiRead = (
   overrides: Partial<AgentApiRead> = {}

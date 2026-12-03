@@ -37,6 +37,14 @@ describe("filtersProxy", () => {
     );
   });
 
+  it("applique la zone mémorisée à la gestion des comptes", () => {
+    const response = filtersProxy(
+      buildRequest("/parametres/acces", "departements=75")
+    );
+
+    expect(getLocation(response)).toBe("/parametres/acces?departements=75");
+  });
+
   it("retire de l'URL un identifiant d'opérateur invalide", () => {
     const response = filtersProxy(
       buildRequest("/structures?operateurs=Coallia", "")

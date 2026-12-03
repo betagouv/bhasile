@@ -107,4 +107,23 @@ describe("FilterDropdown", () => {
       scroll: false,
     });
   });
+
+  it("affiche un filtre inactif sans permettre de l'ouvrir", async () => {
+    const user = userEvent.setup();
+    render(
+      <FilterDropdown
+        label="Opérateurs"
+        placeholder="Tous les opérateurs"
+        filterId="operateurs"
+        getSummaryLabel={() => undefined}
+        renderOptions={() => <p>Options</p>}
+        isDisabled
+      />
+    );
+
+    expect(screen.getByText("Inactif")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    await user.click(screen.getByText("Tous les opérateurs"));
+    expect(screen.queryByText("Options")).not.toBeInTheDocument();
+  });
 });

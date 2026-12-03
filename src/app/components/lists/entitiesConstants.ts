@@ -10,6 +10,7 @@ export const LIST_ENTITIES = {
   operateur: { singular: "opérateur", plural: "opérateurs", gender: "m" },
   structure: { singular: "structure", plural: "structures", gender: "f" },
   cpom: { singular: "CPOM", plural: "CPOM", gender: "m" },
+  compte: { singular: "compte", plural: "comptes", gender: "m" },
 } as const satisfies Record<string, ListEntity>;
 
 export type ListEntityKey = keyof typeof LIST_ENTITIES;

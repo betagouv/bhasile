@@ -1,3 +1,4 @@
+import { ACCESS_MANAGEMENT_PAGE } from "@/lib/casl/pages";
 import { CockpitSection } from "@/types/cockpit-admin.type";
 
 export const COCKPIT_ADMIN_URL = "/parametres/cockpit-admin";
@@ -81,7 +82,7 @@ export const COCKPIT_SECTIONS: CockpitSection[] = [
         description:
           "Créer des périmètres, valider ou désactiver des agents et les rattacher à un périmètre.",
         icon: "fr-icon-team-line",
-        href: `${COCKPIT_ADMIN_URL}/agents`,
+        href: ACCESS_MANAGEMENT_PAGE,
         isEnabled: true,
       },
     ],

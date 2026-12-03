@@ -2,23 +2,12 @@ import { AccessRole } from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 import { PerimeterApiCreate } from "@/schemas/api/perimeter.schema";
 
+import { perimeterSelect } from "./perimeter.db.type";
+
 export const findPerimeters = () =>
   prisma.perimeter.findMany({
     orderBy: { name: "asc" },
-    select: {
-      id: true,
-      name: true,
-      grants: {
-        orderBy: { id: "asc" },
-        select: {
-          scope: true,
-          regionId: true,
-          departementNumero: true,
-          region: { select: { name: true } },
-          departement: { select: { name: true } },
-        },
-      },
-    },
+    select: perimeterSelect,
   });
 
 export const findPerimeterIdByName = (name: string) =>

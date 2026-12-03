@@ -95,15 +95,15 @@ Mise en prod du basculement :
 2. déployer #1774 : la migration supprime `EmailPattern`, `User.emailPatternId` et `User.isAgent` ;
 3. lancer `yarn one-off 20261104-clean-grants-and-emails [--dry-run]` : supprime les binômes sans user ni périmètre (anciens patterns) et les binômes personnels des agents, normalise les emails des users et des contacts. Entre 2 et 3, les binômes des agents sont déjà ignorés ; seuls les contacts à l'email en majuscules perdent leurs droits.
 
-## Gestion des agents (cockpit admin)
+## Gestion des agents
 
-Un superadmin gère les agents dans **Cockpit admin → Agents et périmètres** (règle CASL `canManageAgents`, sujet `User`) :
+Un superadmin gère les agents dans **Paramètres → Gérer les comptes et accès** (`/parametres/acces`, règle CASL `canManageAgents`, sujet `User`) :
 
-- **Périmètre** : départemental ou régional, un binôme `ADMIN` sur la zone, nom unique pré-rempli (« DDETS Finistère »). Les périmètres déjà définis sur la même zone sont signalés avant création.
+- **Périmètre** : départemental ou régional, un binôme `ADMIN` sur la zone, nom unique pré-rempli (« DDETS Finistère »). Les périmètres déjà définis sur la même zone sont signalés avant création. Un binôme sans zone valide est affiché « Sans zone ».
 - **Valider** un compte en attente, **changer** le périmètre d'un agent actif, **réactiver** un compte désactivé : un périmètre est toujours exigé.
-- **Désactiver** un agent actif (refusé sinon) : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation.
+- **Désactiver** un agent actif (refusé sinon) : `isActivated = false` et `deactivatedAt`, périmètre conservé pour une réactivation. Pas de suppression : l'historique reste rattaché.
 - **Ajouter** un agent jamais connecté par son email : compte créé activé, droits dès la première connexion ProConnect.
-- Dans ces modales, le périmètre se cherche par nom ou numéro de département, et un périmètre manquant peut être créé sans quitter la modale.
+- Le filtre Zone de la liste est le filtre global (`filtersPages`).
 - Opérateurs et superadmins n'y figurent pas, ni les contacts de structure en attente (email présent dans `Contact`). Chaque action est tracée dans `UserAction` : type `AGENT_ACCESS` pour les accès (`details` : `targetUserId`, `from`, `to`), `PERIMETER_CREATION` pour les périmètres (`details` : `perimeterId`, `name`).
 - **Limite connue** : un agent en attente dont l'email figure aussi dans `Contact` ne peut pas être validé depuis le cockpit. Il n'est pas listé, son ajout est refusé (409, compte existant) et la modification de son accès renvoie 404. Même refus à l'ajout pour un email déjà rattaché à un opérateur ou à un superadmin.
 

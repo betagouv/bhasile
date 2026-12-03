@@ -68,7 +68,7 @@ describe("perimeter.service", () => {
             departementNumero: null,
             regionId: 5,
             departement: null,
-            region: { name: "Bretagne" },
+            region: { name: "Bretagne", departements: [] },
           },
         ],
       },
@@ -79,20 +79,55 @@ describe("perimeter.service", () => {
       {
         id: 1,
         name: "DDETS Finistère",
+        scope: "DEPARTEMENT",
         zoneKey: "DEPARTEMENT:29",
         zoneLabel: "29 – Finistère",
+        zoneName: "Finistère",
       },
       {
         id: 2,
         name: "DREETS Bretagne",
+        scope: "REGION",
         zoneKey: "REGION:5",
         zoneLabel: "Bretagne",
+        zoneName: "Bretagne",
       },
       {
         id: 3,
         name: "Lecture nationale",
+        scope: "NATIONAL",
         zoneKey: null,
         zoneLabel: "National",
+        zoneName: null,
+      },
+    ]);
+  });
+
+  it("présente sans zone un périmètre dont le binôme est incomplet", async () => {
+    mockFindPerimeters.mockResolvedValue([
+      {
+        id: 9,
+        name: "Périmètre incomplet",
+        grants: [
+          {
+            scope: "DEPARTEMENT",
+            departementNumero: null,
+            regionId: null,
+            departement: null,
+            region: null,
+          },
+        ],
+      },
+    ]);
+
+    expect(await getPerimeters()).toEqual([
+      {
+        id: 9,
+        name: "Périmètre incomplet",
+        scope: null,
+        zoneKey: null,
+        zoneLabel: "Sans zone",
+        zoneName: null,
       },
     ]);
   });

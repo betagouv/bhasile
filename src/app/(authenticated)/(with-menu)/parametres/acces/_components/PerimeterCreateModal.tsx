@@ -23,6 +23,7 @@ import {
 
 export const PerimeterCreateModal = ({
   openCount,
+  initialScope,
   zones,
   perimeters,
   isSaving,
@@ -41,8 +42,8 @@ export const PerimeterCreateModal = ({
   });
 
   useEffect(() => {
-    reset(EMPTY_PERIMETER);
-  }, [openCount, reset]);
+    reset({ ...EMPTY_PERIMETER, scope: initialScope });
+  }, [openCount, initialScope, reset]);
 
   const [scope, zoneId] = useWatch({ control, name: ["scope", "zoneId"] });
   const zoneOptions = zones.filter((zone) => zone.scope === scope);
@@ -145,6 +146,7 @@ const EMPTY_PERIMETER: PerimeterFormValues = {
 
 type Props = {
   openCount: number;
+  initialScope: PerimeterFormValues["scope"];
   zones: ZoneOption[];
   perimeters: PerimeterApiRead[];
   isSaving: boolean;

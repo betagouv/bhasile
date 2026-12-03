@@ -11,6 +11,7 @@ export const filtersPages = [
   "/operateurs",
   "/statistiques",
   "/statistiques/cartographie",
+  "/parametres/acces",
 ];
 
 export const filtersProxy = (request: NextRequest): NextResponse => {

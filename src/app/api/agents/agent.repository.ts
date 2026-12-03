@@ -1,5 +1,7 @@
 import prisma from "@/lib/prisma";
 
+import { perimeterSelect } from "../perimeters/perimeter.db.type";
+
 const agentSelect = {
   id: true,
   email: true,
@@ -7,7 +9,7 @@ const agentSelect = {
   isActivated: true,
   deactivatedAt: true,
   lastConnection: true,
-  perimeter: { select: { id: true, name: true } },
+  perimeter: { select: perimeterSelect },
 } as const;
 
 const manageableAgentWhere = { operateurId: null, isSuperAdmin: false };
@@ -15,7 +17,6 @@ const manageableAgentWhere = { operateurId: null, isSuperAdmin: false };
 export const findAgents = () =>
   prisma.user.findMany({
     where: manageableAgentWhere,
-    orderBy: { email: "asc" },
     select: agentSelect,
   });
 
