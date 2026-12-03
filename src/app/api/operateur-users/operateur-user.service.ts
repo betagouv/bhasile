@@ -1,5 +1,3 @@
-import { cache } from "react";
-
 import { findDepartements } from "@/app/api/departements/departement.repository";
 import { findOperateurId } from "@/app/api/operateurs/operateur.repository";
 import { findRegions } from "@/app/api/regions/region.repository";
@@ -24,6 +22,7 @@ import {
   OperateurUsersList,
   OperateurUsersQuery,
 } from "@/types/operateur-user.type";
+import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
 import { findGrantConflict } from "@/utils/grant.util";
 
@@ -39,40 +38,42 @@ import {
   toOperateurUserApiRead,
 } from "./operateur-user.util";
 
-export const getOperateurUsersList = cache(
-  async ({
-    page,
-    search,
-    status,
-    departements,
-    column,
-    direction,
-  }: OperateurUsersQuery): Promise<OperateurUsersList> => {
-    const { departementList } = parseFilters({ departements });
-    const matchingUsers = (await findOperateurUsers())
-      .map(toOperateurUserApiRead)
-      .filter(
-        (user) =>
-          matchesFilters(
-            { departements: user.departementNumeros ?? undefined },
-            { departementList, operateurList: [], typeList: [] }
-          ) && matchesAccountSearch(user, search)
-      );
-    const sorted = sortRows(
-      matchingUsers.filter((user) => !status || user.status === status),
-      (user) => sortValueForOperateurUserColumn(user, column),
-      (user) => ({ value: user.email, kind: "text" }),
-      direction ?? "asc"
+export const getOperateurUsersList = async ({
+  page,
+  search,
+  status,
+  departements,
+  operateurs,
+  column,
+  direction,
+}: OperateurUsersQuery): Promise<OperateurUsersList> => {
+  const filters = parseFilters({ departements, operateurs });
+  const matchingUsers = (await findOperateurUsers())
+    .map(toOperateurUserApiRead)
+    .filter(
+      (user) =>
+        matchesFilters(
+          {
+            departements: user.departementNumeros ?? undefined,
+            operateurIds: [user.operateur.id],
+          },
+          filters
+        ) && matchesAccountSearch(user, search)
     );
-    const { total, rows } = paginateWithTotal(sorted, page, DEFAULT_PAGE_SIZE);
+  const sorted = sortRows(
+    matchingUsers.filter((user) => !status || user.status === status),
+    (user) => sortValueForOperateurUserColumn(user, column),
+    (user) => ({ value: user.email, kind: "text" }),
+    direction ?? "asc"
+  );
+  const { total, rows } = paginateWithTotal(sorted, page, DEFAULT_PAGE_SIZE);
 
-    return {
-      operateurUsers: rows,
-      totalOperateurUsers: total,
-      statusCounts: countByStatus(matchingUsers),
-    };
-  }
-);
+  return {
+    operateurUsers: rows,
+    totalOperateurUsers: total,
+    statusCounts: countByStatus(matchingUsers),
+  };
+};
 
 export const getOperateurUser = async (
   id: number
@@ -93,7 +94,9 @@ export const addOperateurUser = async (
 
   await createOperateurAccessEvent(method, {
     targetUserId: String(id),
-    from: account ? "En attente" : "Absent de Bhasile",
+    from: account
+      ? UNASSIGNED_STATUS_LABELS[account.status]
+      : "Absent de Bhasile",
     to: await describeSavedAccess(id),
   });
 };
@@ -108,8 +111,8 @@ export const updateOperateurUserAccess = async (
     throw new DomainError("Compte opérateur introuvable", 404);
   }
   if (input.status === "DEACTIVATED") {
-    if (user.status !== "ACTIVATED") {
-      throw new DomainError("Seul un compte actif peut être désactivé", 409);
+    if (user.status === "DEACTIVATED") {
+      throw new DomainError("Ce compte est déjà désactivé", 409);
     }
     await deactivateUser(id, getNow());
   } else {

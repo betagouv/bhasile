@@ -9,7 +9,7 @@ import { getFirstParam, SearchParams } from "@/app/utils/search-params.util";
 import { canManageAgents } from "@/lib/casl";
 import {
   ACCESS_MANAGEMENT_PAGE,
-  UNASSIGNED_ACCOUNTS_PAGE,
+  PENDING_ACCOUNTS_PAGE,
 } from "@/lib/casl/pages";
 import { getSessionUser } from "@/lib/next-auth/session";
 
@@ -26,7 +26,7 @@ export default async function AccesAjout({
     notFound();
   }
   const email = getFirstParam((await searchParams).email);
-  const backHref = email ? UNASSIGNED_ACCOUNTS_PAGE : ACCESS_MANAGEMENT_PAGE;
+  const backHref = email ? PENDING_ACCOUNTS_PAGE : ACCESS_MANAGEMENT_PAGE;
   const [perimeters, zones] = await Promise.all([
     getPerimeters(),
     getZoneOptions(),

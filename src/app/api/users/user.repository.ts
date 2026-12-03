@@ -3,8 +3,10 @@ import { GrantScope } from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 
 import {
-  unassignedAccountSelect,
-  unassignedAccountWhere,
+  pendingAccountSelect,
+  pendingAccountWhere,
+  pendingOrRefusedAccountWhere,
+  unassignedPendingAccountWhere,
   UserWithGrants,
   userWithGrantsSelect,
 } from "./user.db.type";
@@ -74,14 +76,20 @@ export const findUserAccountByEmail = (email: string) =>
     },
   });
 
-export const findUnassignedAccounts = () =>
+export const findPendingAccounts = () =>
   prisma.user.findMany({
-    where: unassignedAccountWhere,
-    select: unassignedAccountSelect,
+    where: pendingOrRefusedAccountWhere,
+    select: pendingAccountSelect,
   });
 
-export const countUnassignedAccounts = () =>
-  prisma.user.count({ where: unassignedAccountWhere });
+export const findUnassignedPendingAccountById = (id: number) =>
+  prisma.user.findFirst({
+    where: { id, ...unassignedPendingAccountWhere },
+    select: { id: true },
+  });
+
+export const countPendingAccounts = () =>
+  prisma.user.count({ where: pendingAccountWhere });
 
 export const deactivateUser = (id: number, deactivatedAt: Date) =>
   prisma.user.update({

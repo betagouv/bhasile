@@ -1,3 +1,4 @@
+import { PENDING_ACCOUNTS_PAGE } from "@/lib/casl/pages";
 import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import {
   AGENT_COLUMNS,
@@ -6,10 +7,10 @@ import {
   CpomColumn,
   OPERATEUR_USER_COLUMNS,
   OperateurUserColumn,
+  PENDING_ACCOUNT_COLUMNS,
+  PendingAccountColumn,
   STRUCTURE_COLUMNS,
   StructureColumn,
-  UNASSIGNED_ACCOUNT_COLUMNS,
-  UnassignedAccountColumn,
 } from "@/types/ListColumn";
 import { MapMode } from "@/types/structure-list.type";
 
@@ -23,6 +24,14 @@ export const getFirstParam = (
   }
   return value ?? null;
 };
+
+export const getAccountBackHref = (
+  searchParams: SearchParams,
+  defaultHref: string
+): string =>
+  getFirstParam(searchParams.from) === "en-attente"
+    ? PENDING_ACCOUNTS_PAGE
+    : defaultHref;
 
 export const getPageParam = (searchParams: SearchParams, key: string): number =>
   Number(getFirstParam(searchParams[key])) || 0;
@@ -64,10 +73,10 @@ export const parseOperateurUserColumn = (
 ): OperateurUserColumn | null =>
   OPERATEUR_USER_COLUMNS.find((column) => column === value) ?? null;
 
-export const parseUnassignedAccountColumn = (
+export const parsePendingAccountColumn = (
   value: string | null
-): UnassignedAccountColumn | null =>
-  UNASSIGNED_ACCOUNT_COLUMNS.find((column) => column === value) ?? null;
+): PendingAccountColumn | null =>
+  PENDING_ACCOUNT_COLUMNS.find((column) => column === value) ?? null;
 
 export const parseAccountStatus = (
   value: string | null

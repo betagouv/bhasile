@@ -128,6 +128,7 @@ describe("operateur-user.service", () => {
         search: null,
         status: null,
         departements: null,
+        operateurs: null,
         column: "email",
         direction: "desc",
       });
@@ -149,6 +150,7 @@ describe("operateur-user.service", () => {
         search: null,
         status: null,
         departements: null,
+        operateurs: null,
         column: "role",
         direction: "desc",
       });
@@ -165,11 +167,31 @@ describe("operateur-user.service", () => {
         search: null,
         status: null,
         departements: "56",
+        operateurs: null,
         column: null,
         direction: null,
       });
 
       expect(operateurUsers.map(({ id }) => id)).toEqual([31]);
+    });
+
+    it("garde pour un opérateur les seuls comptes qui lui sont rattachés", async () => {
+      mockFindOperateurUsers.mockResolvedValue([
+        operateurUser,
+        { ...operateurUser, id: 32, operateur: { id: 5, name: "Coallia" } },
+      ]);
+
+      const { operateurUsers } = await getOperateurUsersList({
+        page: 0,
+        search: null,
+        status: null,
+        departements: null,
+        operateurs: "5",
+        column: null,
+        direction: null,
+      });
+
+      expect(operateurUsers.map(({ id }) => id)).toEqual([32]);
     });
   });
 
@@ -195,7 +217,7 @@ describe("operateur-user.service", () => {
   });
 
   it("rattache à l'opérateur un utilisateur en attente et trace « En attente »", async () => {
-    mockGetAttachableAccount.mockResolvedValue({ id: 30 });
+    mockGetAttachableAccount.mockResolvedValue({ id: 30, status: "PENDING" });
 
     await addOperateurUser(
       { email: "theo@adoma.fr", ...finistereAccess },
@@ -250,36 +272,12 @@ describe("operateur-user.service", () => {
     expect(mockCreateOperateurUser).not.toHaveBeenCalled();
   });
 
-  it("refuse une structure fermée", async () => {
+  it.each([
+    ["fermée", { operateurId: 4, fermetureDate: new Date("2025-01-01") }],
+    ["d'un autre opérateur", { operateurId: 9, fermetureDate: null }],
+  ])("refuse une structure %s", async (_, structure) => {
     mockFindGrantableStructures.mockResolvedValue([
-      {
-        id: 7,
-        operateurId: 4,
-        departementAdministratif: "29",
-        fermetureDate: new Date("2025-01-01"),
-      },
-    ]);
-
-    await expect(
-      addOperateurUser(
-        {
-          email: "theo@adoma.fr",
-          operateurId: 4,
-          grants: [{ scope: "STRUCTURE", role: "LECTEUR", structureId: 7 }],
-        },
-        "POST"
-      )
-    ).rejects.toMatchObject({ status: 400 });
-  });
-
-  it("refuse une structure d'un autre opérateur", async () => {
-    mockFindGrantableStructures.mockResolvedValue([
-      {
-        id: 7,
-        operateurId: 9,
-        departementAdministratif: "29",
-        fermetureDate: null,
-      },
+      { id: 7, departementAdministratif: "29", ...structure },
     ]);
 
     await expect(
@@ -342,16 +340,28 @@ describe("operateur-user.service", () => {
     });
   });
 
-  it("refuse en 409 de désactiver un compte qui n'est pas actif", async () => {
+  it("refuse en 409 de désactiver un compte déjà désactivé", async () => {
     mockFindOperateurUserById.mockResolvedValue({
       ...operateurUser,
       isActivated: false,
+      deactivatedAt: new Date("2026-10-01"),
     });
 
     await expect(
       updateOperateurUserAccess(30, { status: "DEACTIVATED" }, "PUT")
     ).rejects.toMatchObject({ status: 409 });
     expect(mockDeactivateUser).not.toHaveBeenCalled();
+  });
+
+  it("désactive un compte opérateur en attente", async () => {
+    mockFindOperateurUserById.mockResolvedValue({
+      ...operateurUser,
+      isActivated: false,
+    });
+
+    await updateOperateurUserAccess(30, { status: "DEACTIVATED" }, "PUT");
+
+    expect(mockDeactivateUser).toHaveBeenCalledWith(30, expect.any(Date));
   });
 
   it("renvoie une 404 pour un compte qui n'est pas opérateur", async () => {

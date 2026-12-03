@@ -22,6 +22,7 @@ export type OperateurUsersQuery = {
   search: string | null;
   status: AccountStatus | null;
   departements: string | null;
+  operateurs: string | null;
   column: OperateurUserColumn | null;
   direction: "asc" | "desc" | null;
 };

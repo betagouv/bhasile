@@ -225,19 +225,25 @@ describe("agent.service", () => {
     expect(mockActivateAgent).not.toHaveBeenCalled();
   });
 
-  it("rattache à son périmètre un utilisateur en attente et trace « En attente »", async () => {
-    mockGetAttachableAccount.mockResolvedValue({ id: 12 });
+  it.each([
+    ["en attente", "PENDING", "En attente"],
+    ["refusé", "DEACTIVATED", "Refusé"],
+  ] as const)(
+    "rattache à son périmètre un utilisateur %s et trace son statut",
+    async (_, status, from) => {
+      mockGetAttachableAccount.mockResolvedValue({ id: 12, status });
 
-    await addAgent({ email: "agent@gouv.fr", perimeterId: 3 }, "POST");
+      await addAgent({ email: "agent@gouv.fr", perimeterId: 3 }, "POST");
 
-    expect(mockActivateAgent).toHaveBeenCalledWith(12, 3);
-    expect(mockCreateActivatedAgent).not.toHaveBeenCalled();
-    expect(mockCreateAgentAccessEvent).toHaveBeenCalledWith("POST", {
-      targetUserId: "12",
-      from: "En attente",
-      to: "Actif · DDETS Finistère",
-    });
-  });
+      expect(mockActivateAgent).toHaveBeenCalledWith(12, 3);
+      expect(mockCreateActivatedAgent).not.toHaveBeenCalled();
+      expect(mockCreateAgentAccessEvent).toHaveBeenCalledWith("POST", {
+        targetUserId: "12",
+        from,
+        to: "Actif · DDETS Finistère",
+      });
+    }
+  );
 
   it("crée un agent absent de la base, activé dans son périmètre, et trace l'action", async () => {
     mockGetAttachableAccount.mockResolvedValue(null);
@@ -273,14 +279,11 @@ describe("agent.service", () => {
     });
   });
 
-  it.each([
-    ["en attente", pendingAgent],
-    [
-      "déjà désactivé",
-      { ...pendingAgent, deactivatedAt: new Date("2026-10-01") },
-    ],
-  ])("refuse de désactiver un compte %s", async (_, agent) => {
-    mockFindAgentById.mockResolvedValue(agent);
+  it("refuse de désactiver un compte déjà désactivé", async () => {
+    mockFindAgentById.mockResolvedValue({
+      ...pendingAgent,
+      deactivatedAt: new Date("2026-10-01"),
+    });
 
     await expect(
       updateAgentAccess(12, { status: "DEACTIVATED" }, "PUT")
@@ -288,16 +291,22 @@ describe("agent.service", () => {
     expect(mockDeactivateAgent).not.toHaveBeenCalled();
   });
 
-  it("désactive un agent en conservant son périmètre", async () => {
-    mockFindAgentById.mockResolvedValue(activeAgent);
+  it.each([
+    ["actif", activeAgent, "Actif"],
+    ["en attente", { ...pendingAgent, perimeter: finistere }, "En attente"],
+  ])(
+    "désactive un agent %s en conservant son périmètre",
+    async (_, agent, fromStatus) => {
+      mockFindAgentById.mockResolvedValue(agent);
 
-    await updateAgentAccess(12, { status: "DEACTIVATED" }, "PUT");
+      await updateAgentAccess(12, { status: "DEACTIVATED" }, "PUT");
 
-    expect(mockDeactivateAgent).toHaveBeenCalledWith(12, expect.any(Date));
-    expect(mockCreateAgentAccessEvent).toHaveBeenCalledWith("PUT", {
-      targetUserId: "12",
-      from: "Actif · DDETS Finistère",
-      to: "Désactivé · DDETS Finistère",
-    });
-  });
+      expect(mockDeactivateAgent).toHaveBeenCalledWith(12, expect.any(Date));
+      expect(mockCreateAgentAccessEvent).toHaveBeenCalledWith("PUT", {
+        targetUserId: "12",
+        from: `${fromStatus} · DDETS Finistère`,
+        to: "Désactivé · DDETS Finistère",
+      });
+    }
+  );
 });

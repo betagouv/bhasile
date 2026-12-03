@@ -37,7 +37,7 @@ export const AccountInfoSection = ({
           ? `Dernière connexion : ${formatDate(account.lastConnection)}`
           : "Jamais connecté"}
       </p>
-      {account.status === "ACTIVATED" && (
+      {account.status !== "DEACTIVATED" && (
         <>
           <hr className="mt-8" />
           <h3 className="fr-h6 text-title-blue-france">

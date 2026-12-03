@@ -3,6 +3,10 @@ import { ReactElement } from "react";
 
 import { getOperateurUser } from "@/app/api/operateur-users/operateur-user.service";
 import { getZoneOptions } from "@/app/api/perimeters/perimeter.service";
+import {
+  getAccountBackHref,
+  SearchParams,
+} from "@/app/utils/search-params.util";
 import { parseId } from "@/app/utils/string.util";
 import { canManageAgents } from "@/lib/casl";
 import { OPERATEUR_ACCESS_PAGE } from "@/lib/casl/pages";
@@ -14,8 +18,10 @@ import { OperateurAccountDetail } from "../../_components/OperateurAccountDetail
 
 export default async function AccesOperateurCompte({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
 }): Promise<ReactElement> {
   if (!canManageAgents(await getSessionUser())) {
     notFound();
@@ -33,7 +39,7 @@ export default async function AccesOperateurCompte({
         title={operateurUser.name ?? operateurUser.email}
         subtitle={operateurUser.name ? operateurUser.email : undefined}
         badge={operateurUser.operateur.name}
-        backHref={OPERATEUR_ACCESS_PAGE}
+        backHref={getAccountBackHref(await searchParams, OPERATEUR_ACCESS_PAGE)}
       />
       <div className="p-6 flex flex-col gap-4">
         <AccessRightsNotice />

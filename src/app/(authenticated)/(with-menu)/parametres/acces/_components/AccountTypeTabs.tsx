@@ -7,16 +7,16 @@ import { ReactElement } from "react";
 import {
   ACCESS_MANAGEMENT_PAGE,
   OPERATEUR_ACCESS_PAGE,
-  UNASSIGNED_ACCOUNTS_PAGE,
+  PENDING_ACCOUNTS_PAGE,
 } from "@/lib/casl/pages";
 
 export const AccountTypeTabs = ({
   active,
-  unassignedCount,
+  pendingCount,
 }: Props): ReactElement => {
   const router = useRouter();
   const toSegment = ({ value, label, href }: (typeof TABS)[number]) => ({
-    label: value === "en-attente" ? `${label} (${unassignedCount})` : label,
+    label: value === "en-attente" ? `${label} (${pendingCount})` : label,
     nativeInputProps: {
       value,
       checked: active === value,
@@ -37,20 +37,20 @@ export const AccountTypeTabs = ({
 const TABS = [
   {
     value: "agents",
-    label: "Services de l’État",
+    label: "Agents",
     href: ACCESS_MANAGEMENT_PAGE,
   },
-  { value: "operateurs", label: "Opérateur", href: OPERATEUR_ACCESS_PAGE },
+  { value: "operateurs", label: "Opérateurs", href: OPERATEUR_ACCESS_PAGE },
   {
     value: "en-attente",
-    label: "Utilisateurs en attente",
-    href: UNASSIGNED_ACCOUNTS_PAGE,
+    label: "En attente",
+    href: PENDING_ACCOUNTS_PAGE,
   },
 ] as const;
 
 type Props = {
   active: AccountType;
-  unassignedCount: number;
+  pendingCount: number;
 };
 
 export type AccountType = (typeof TABS)[number]["value"];

@@ -4,7 +4,7 @@ import { OperateurGrantApiWrite } from "@/schemas/api/operateur-user.schema";
 import {
   findGrantConflict,
   formatGrantTargets,
-  formatStrongestRole,
+  formatRoles,
 } from "@/utils/grant.util";
 
 const zones = {
@@ -62,23 +62,30 @@ describe("findGrantConflict", () => {
 describe("formatGrantTargets", () => {
   it.each([
     [[], "—"],
-    [[{ targetName: "" }], "Tout le territoire"],
+    [[{ scope: "NATIONAL" as const, targetName: "" }], "Tout le territoire"],
     [
-      [{ targetName: "Bretagne" }, { targetName: "PAR-0123" }],
+      [
+        { scope: "STRUCTURE" as const, targetName: "PAR-0123" },
+        { scope: "REGION" as const, targetName: "Bretagne" },
+      ],
       "Bretagne, PAR-0123",
     ],
     [
-      ["Ain", "Aisne", "Allier", "Ardèche", "Ardennes"].map((targetName) => ({
-        targetName,
-      })),
-      "Ain, Aisne, Allier, Ardèche, …",
+      [
+        { scope: "STRUCTURE" as const, targetName: "PAR-0123" },
+        { scope: "DEPARTEMENT" as const, targetName: "Ain" },
+        { scope: "STRUCTURE" as const, targetName: "PAR-0124" },
+        { scope: "REGION" as const, targetName: "Bretagne" },
+        { scope: "REGION" as const, targetName: "Normandie" },
+      ],
+      "2 régions, Ain, 2 structures",
     ],
   ])("affiche %j en « %s »", (grants, expected) => {
     expect(formatGrantTargets(grants)).toBe(expected);
   });
 });
 
-describe("formatStrongestRole", () => {
+describe("formatRoles", () => {
   it.each([
     [[], "—"],
     [[{ role: "LECTEUR" as const }], "Lecteur"],
@@ -86,11 +93,12 @@ describe("formatStrongestRole", () => {
       [
         { role: "LECTEUR" as const },
         { role: "ADMIN" as const },
+        { role: "LECTEUR" as const },
         { role: "EDITEUR" as const },
       ],
-      "Admin",
+      "Admin, Éditeur, Lecteur",
     ],
   ])("affiche %j en « %s »", (grants, expected) => {
-    expect(formatStrongestRole(grants)).toBe(expected);
+    expect(formatRoles(grants)).toBe(expected);
   });
 });

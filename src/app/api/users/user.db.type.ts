@@ -42,22 +42,28 @@ export type UserWithGrants = Prisma.UserGetPayload<{
   select: typeof userWithGrantsSelect;
 }>;
 
-const pendingAccountWhere = {
+export const pendingAccountWhere = {
+  ...manageableAccountWhere,
   isActivated: false,
   deactivatedAt: null,
 } satisfies Prisma.UserWhereInput;
 
-export const unassignedAccountWhere = {
-  ...manageableAccountWhere,
+export const unassignedPendingAccountWhere = {
   ...pendingAccountWhere,
   operateurId: null,
   perimeterId: null,
 } satisfies Prisma.UserWhereInput;
 
+export const pendingOrRefusedAccountWhere = {
+  ...manageableAccountWhere,
+  isActivated: false,
+  OR: [{ deactivatedAt: null }, { operateurId: null, perimeterId: null }],
+} satisfies Prisma.UserWhereInput;
+
 export const agentAccountWhere = {
   ...manageableAccountWhere,
   operateurId: null,
-  NOT: { ...pendingAccountWhere, perimeterId: null },
+  NOT: { isActivated: false, perimeterId: null },
 } satisfies Prisma.UserWhereInput;
 
 export const operateurAccountWhere = {
@@ -65,13 +71,17 @@ export const operateurAccountWhere = {
   operateurId: { not: null },
 } satisfies Prisma.UserWhereInput;
 
-export const unassignedAccountSelect = {
+export const pendingAccountSelect = {
   id: true,
   email: true,
   name: true,
+  isActivated: true,
+  deactivatedAt: true,
   lastConnection: true,
+  perimeter: { select: { name: true } },
+  operateur: { select: { name: true } },
 } satisfies Prisma.UserSelect;
 
-export type UnassignedAccountDbRead = Prisma.UserGetPayload<{
-  select: typeof unassignedAccountSelect;
+export type PendingAccountDbRead = Prisma.UserGetPayload<{
+  select: typeof pendingAccountSelect;
 }>;
