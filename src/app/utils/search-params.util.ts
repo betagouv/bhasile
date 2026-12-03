@@ -4,6 +4,8 @@ import {
   AgentColumn,
   CPOM_COLUMNS,
   CpomColumn,
+  OPERATEUR_USER_COLUMNS,
+  OperateurUserColumn,
   STRUCTURE_COLUMNS,
   StructureColumn,
 } from "@/types/ListColumn";
@@ -55,10 +57,23 @@ export const parseCpomColumn = (value: string | null): CpomColumn | null =>
 export const parseAgentColumn = (value: string | null): AgentColumn | null =>
   AGENT_COLUMNS.find((column) => column === value) ?? null;
 
+export const parseOperateurUserColumn = (
+  value: string | null
+): OperateurUserColumn | null =>
+  OPERATEUR_USER_COLUMNS.find((column) => column === value) ?? null;
+
 export const parseAccountStatus = (
   value: string | null
 ): AccountStatus | null =>
   ACCOUNT_STATUSES.find((status) => status === value) ?? null;
+
+export const getAccountsQueryParams = (params: SearchParams) => ({
+  page: getPageParam(params, "page"),
+  search: getFirstParam(params.search),
+  status: parseAccountStatus(getFirstParam(params.status)),
+  departements: getFirstParam(params.departements),
+  direction: parseSortDirection(getFirstParam(params.direction)),
+});
 
 export const parseSortDirection = (
   value: string | null

@@ -1,4 +1,5 @@
 import { DomainError } from "@/app/utils/domain-error.util";
+import type { Prisma } from "@/generated/prisma/client";
 import { SessionPermissions } from "@/types/global";
 
 import { defineAbilityFor } from "./rules";
@@ -8,6 +9,14 @@ export const canAccessCockpitAdmin = (user?: SessionPermissions): boolean =>
 
 export const canManageAgents = (user?: SessionPermissions): boolean =>
   defineAbilityFor(user).can("manage", "User");
+
+export const manageableAccountWhere = {
+  isSuperAdmin: false,
+} satisfies Prisma.UserWhereInput;
+
+export const isManageableAccount = (account: {
+  isSuperAdmin: boolean;
+}): boolean => !account.isSuperAdmin;
 
 export const assertCockpitAdminAccess = (user?: SessionPermissions): void =>
   assertAllowed(user, canAccessCockpitAdmin);

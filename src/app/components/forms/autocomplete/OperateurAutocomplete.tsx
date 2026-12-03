@@ -16,6 +16,7 @@ export const OperateurAutocomplete = ({
   onBlurExtra,
   disabled,
   id = LABELS.id,
+  label = LABELS.label,
 }: Props): ReactElement => {
   const { searchOperateurs } = useOperateurSuggestion();
 
@@ -23,6 +24,7 @@ export const OperateurAutocomplete = ({
     <AutocompleteField
       {...LABELS}
       id={id}
+      label={label}
       name="operateur.name"
       value={operateurName ?? ""}
       inputRef={inputRef}
@@ -53,6 +55,7 @@ type Props = {
   inputRef?: Ref<HTMLInputElement>;
   onBlurExtra?: () => void;
   id?: string;
+  label?: string;
   disabled?: boolean;
 };
 

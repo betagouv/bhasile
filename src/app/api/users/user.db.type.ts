@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { manageableAccountWhere } from "@/lib/casl/admin.ability";
 
 export const grantSelect = {
   role: true,
@@ -40,3 +41,13 @@ export type PerimeterDb = Prisma.PerimeterGetPayload<{
 export type UserWithGrants = Prisma.UserGetPayload<{
   select: typeof userWithGrantsSelect;
 }>;
+
+export const agentAccountWhere = {
+  ...manageableAccountWhere,
+  operateurId: null,
+} satisfies Prisma.UserWhereInput;
+
+export const operateurAccountWhere = {
+  ...manageableAccountWhere,
+  operateurId: { not: null },
+} satisfies Prisma.UserWhereInput;

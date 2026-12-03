@@ -7,7 +7,7 @@ import {
 import { createFakeContact } from "./contact.seed";
 
 // Comptes du fournisseur d'identité de test ProConnect (FIA1)
-const TEST_EMAIL_DOMAIN = "test.proconnect.gouv.fr";
+export const TEST_EMAIL_DOMAIN = "test.proconnect.gouv.fr";
 
 const ILE_DE_FRANCE = "Île-de-France";
 
@@ -106,6 +106,18 @@ export const seedRolesAndAgents = async (
         },
       ],
     },
+    {
+      name: "Jack Opérateur En Attente",
+      email: `operateur-en-attente@${TEST_EMAIL_DOMAIN}`,
+      isActivated: false,
+      grants: [
+        {
+          role: AccessRole.LECTEUR,
+          scope: GrantScope.DEPARTEMENT,
+          departementNumero: TEST_USER_DEPARTEMENT,
+        },
+      ],
+    },
   ];
 
   for (const agent of agents) {
@@ -131,7 +143,7 @@ export const seedRolesAndAgents = async (
       data: {
         name: operateurUser.name,
         email: operateurUser.email,
-        isActivated: true,
+        isActivated: operateurUser.isActivated ?? true,
         lastConnection: new Date(),
         operateurId: operateur.id,
         grants: { createMany: { data: operateurUser.grants } },
@@ -217,6 +229,7 @@ type AgentSeed = {
 type OperateurUserSeed = {
   name: string;
   email: string;
+  isActivated?: boolean;
   grants: GrantSeed[];
 };
 

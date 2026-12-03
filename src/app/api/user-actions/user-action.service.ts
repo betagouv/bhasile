@@ -171,6 +171,17 @@ type AgentAccessEventDetails = {
   to: string;
 };
 
+export const createOperateurAccessEvent = async (
+  method: string,
+  details: AgentAccessEventDetails
+) => {
+  await createUserAction({
+    action: getActionFromMethod(method),
+    type: UserActionType.OPERATEUR_ACCESS,
+    details,
+  });
+};
+
 export const createPerimeterCreationEvent = async (
   method: string,
   details: PerimeterCreationEventDetails

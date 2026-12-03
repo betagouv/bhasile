@@ -26,7 +26,7 @@ Ouvrez [http://localhost:3000](http://localhost:3000) avec votre navigateur pour
 
 ### 🧑 Se connecter avec un rôle
 
-Le seed crée onze utilisateurs de test (un super admin, trois agents, deux agents en attente, trois opérateurs, deux contacts). Connectez-vous via ProConnect avec l'email voulu (n'importe quel mot de passe) :
+Le seed crée douze utilisateurs de test (un super admin, trois agents, deux agents en attente, trois opérateurs, un opérateur en attente, deux contacts). Connectez-vous via ProConnect avec l'email voulu (n'importe quel mot de passe) :
 
 | Rôle                    | Email                                              | Périmètre                                       |
 | ----------------------- | -------------------------------------------------- | ----------------------------------------------- |
@@ -39,6 +39,7 @@ Le seed crée onze utilisateurs de test (un super admin, trois agents, deux agen
 | Opérateur national      | `operateur-national@test.proconnect.gouv.fr`       | Structures du 1er opérateur, en lecture         |
 | Opérateur régional      | `operateur-regional@test.proconnect.gouv.fr`       | Structures du 1er opérateur en IDF, en lecture  |
 | Opérateur départemental | `operateur-departemental@test.proconnect.gouv.fr`  | Structures du 1er opérateur à Paris, en lecture |
+| Opérateur en attente    | `operateur-en-attente@test.proconnect.gouv.fr`     | Paris, à valider depuis Comptes et accès        |
 | Contact 1               | `contact-operateur-1@test.proconnect.gouv.fr`      | 1 structure dont il est contact                 |
 | Contact 2               | `contact-operateur-2@test.proconnect.gouv.fr`      | 2 structures dont il est contact                |
 

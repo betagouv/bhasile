@@ -3,6 +3,8 @@ export {
   assertCockpitAdminAccess,
   canAccessCockpitAdmin,
   canManageAgents,
+  isManageableAccount,
+  manageableAccountWhere,
 } from "./admin.ability";
 export {
   canAbilityReadCpom,

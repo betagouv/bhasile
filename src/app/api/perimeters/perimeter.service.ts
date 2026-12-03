@@ -28,10 +28,11 @@ export const getZoneOptions = async (): Promise<ZoneOption[]> => {
       id: numero,
       name,
     })),
-    ...regions.map(({ id, name }) => ({
+    ...regions.map(({ id, name, departements }) => ({
       scope: GrantScope.REGION,
       id: String(id),
       name,
+      departementNumeros: departements.map(({ numero }) => numero),
     })),
   ];
 };

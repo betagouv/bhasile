@@ -136,11 +136,18 @@ describe("perimeter.service", () => {
     mockFindDepartements.mockResolvedValue([
       { numero: "29", name: "Finistère" },
     ]);
-    mockFindRegions.mockResolvedValue([{ id: 5, name: "Bretagne" }]);
+    mockFindRegions.mockResolvedValue([
+      { id: 5, name: "Bretagne", departements: [{ numero: "29" }] },
+    ]);
 
     expect(await getZoneOptions()).toEqual([
       { scope: "DEPARTEMENT", id: "29", name: "Finistère" },
-      { scope: "REGION", id: "5", name: "Bretagne" },
+      {
+        scope: "REGION",
+        id: "5",
+        name: "Bretagne",
+        departementNumeros: ["29"],
+      },
     ]);
   });
 

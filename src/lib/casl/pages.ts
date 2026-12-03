@@ -17,6 +17,8 @@ const CPOM_EDITION_PATH = /^\/cpoms\/(ajout|[^/]+\/(ajout|modification))(\/|$)/;
 
 export const ACCESS_MANAGEMENT_PAGE = "/parametres/acces";
 
+export const OPERATEUR_ACCESS_PAGE = `${ACCESS_MANAGEMENT_PAGE}/operateurs`;
+
 export const canAccessPage = (
   user: SessionUser | undefined,
   pathname: string

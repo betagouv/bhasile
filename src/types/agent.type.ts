@@ -36,6 +36,7 @@ export type ZoneOption = {
   scope: typeof GrantScope.DEPARTEMENT | typeof GrantScope.REGION;
   id: string;
   name: string;
+  departementNumeros?: string[];
 };
 
 export type AgentsQuery = {

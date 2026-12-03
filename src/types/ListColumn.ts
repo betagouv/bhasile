@@ -29,8 +29,17 @@ export const AGENT_COLUMNS = ["name", "email", "perimeter"] as const;
 
 export type AgentColumn = (typeof AGENT_COLUMNS)[number];
 
+export const OPERATEUR_USER_COLUMNS = [
+  "name",
+  "email",
+  "operateur",
+  "acces",
+] as const;
+
+export type OperateurUserColumn = (typeof OPERATEUR_USER_COLUMNS)[number];
+
 export type ListColumn = {
   label: string;
-  column: StructureColumn | CpomColumn | AgentColumn;
+  column: StructureColumn | CpomColumn | AgentColumn | OperateurUserColumn;
   orderBy: boolean;
 };
