@@ -65,7 +65,6 @@ export const RMUChart = ({ startMonth, endMonth }: Props): ReactElement => {
   const colors = useMemo(() => ["#BD987A", "#EAC7AD"], []);
   const options = useMemo(
     () => ({
-      seriesBarDistance: 10,
       axisY: { offset: 50 },
       axisX: { showGrid: false },
     }),

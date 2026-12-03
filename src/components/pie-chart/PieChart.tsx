@@ -1,6 +1,6 @@
 "use client";
 
-import "chartist/dist/index.css";
+import "chartist/styles.css";
 
 import type { PieChartData, PieChartPresetOptions } from "chartist";
 import { PropsWithChildren, ReactNode, useId, useMemo, useRef } from "react";
