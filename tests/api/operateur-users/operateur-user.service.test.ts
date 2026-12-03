@@ -128,6 +128,7 @@ describe("operateur-user.service", () => {
         search: null,
         status: null,
         departements: null,
+        operateurs: null,
         column: "email",
         direction: "desc",
       });
@@ -149,6 +150,7 @@ describe("operateur-user.service", () => {
         search: null,
         status: null,
         departements: null,
+        operateurs: null,
         column: "role",
         direction: "desc",
       });
@@ -165,11 +167,31 @@ describe("operateur-user.service", () => {
         search: null,
         status: null,
         departements: "56",
+        operateurs: null,
         column: null,
         direction: null,
       });
 
       expect(operateurUsers.map(({ id }) => id)).toEqual([31]);
+    });
+
+    it("garde pour un opérateur les seuls comptes qui lui sont rattachés", async () => {
+      mockFindOperateurUsers.mockResolvedValue([
+        operateurUser,
+        { ...operateurUser, id: 32, operateur: { id: 5, name: "Coallia" } },
+      ]);
+
+      const { operateurUsers } = await getOperateurUsersList({
+        page: 0,
+        search: null,
+        status: null,
+        departements: null,
+        operateurs: "5",
+        column: null,
+        direction: null,
+      });
+
+      expect(operateurUsers.map(({ id }) => id)).toEqual([32]);
     });
   });
 

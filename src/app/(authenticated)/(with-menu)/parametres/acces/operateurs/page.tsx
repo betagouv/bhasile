@@ -31,6 +31,7 @@ export default async function AccesOperateurs({
   const params = await searchParams;
   const query: OperateurUsersQuery = {
     ...getAccountsQueryParams(params),
+    operateurs: getFirstParam(params.operateurs),
     column: parseOperateurUserColumn(getFirstParam(params.column)),
   };
   const [{ operateurUsers, totalOperateurUsers, statusCounts }, pendingCount] =

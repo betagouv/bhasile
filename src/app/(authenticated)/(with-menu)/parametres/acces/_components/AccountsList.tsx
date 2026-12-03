@@ -34,9 +34,7 @@ export const AccountsList = ({
       titleId="acces-titre"
       tabs={<AccountTypeTabs active={type} pendingCount={pendingCount} />}
       menuActions={CREATE_ACTIONS}
-      disabledFilters={
-        type === "en-attente" ? [...FILTER_KEYS] : ACCOUNT_DISABLED_FILTERS
-      }
+      disabledFilters={DISABLED_FILTERS[type]}
     />
     <div className="flex flex-wrap gap-4 justify-between items-center py-3.5 px-6">
       <div className="flex flex-wrap items-center gap-4 min-h-10">
@@ -83,7 +81,11 @@ const CREATE_ACTIONS = [
   },
 ];
 
-const ACCOUNT_DISABLED_FILTERS: FilterKey[] = ["operateurs", "types"];
+const DISABLED_FILTERS: Record<AccountType, FilterKey[]> = {
+  agents: ["operateurs", "types"],
+  operateurs: ["types"],
+  "en-attente": [...FILTER_KEYS],
+};
 
 type Props = {
   type: AccountType;

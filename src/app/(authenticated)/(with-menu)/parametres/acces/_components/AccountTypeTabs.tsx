@@ -37,7 +37,7 @@ export const AccountTypeTabs = ({
 const TABS = [
   {
     value: "agents",
-    label: "Services de l’État",
+    label: "Agents",
     href: ACCESS_MANAGEMENT_PAGE,
   },
   { value: "operateurs", label: "Opérateurs", href: OPERATEUR_ACCESS_PAGE },

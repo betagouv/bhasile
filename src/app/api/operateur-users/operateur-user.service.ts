@@ -43,17 +43,21 @@ export const getOperateurUsersList = async ({
   search,
   status,
   departements,
+  operateurs,
   column,
   direction,
 }: OperateurUsersQuery): Promise<OperateurUsersList> => {
-  const { departementList } = parseFilters({ departements });
+  const filters = parseFilters({ departements, operateurs });
   const matchingUsers = (await findOperateurUsers())
     .map(toOperateurUserApiRead)
     .filter(
       (user) =>
         matchesFilters(
-          { departements: user.departementNumeros ?? undefined },
-          { departementList, operateurList: [], typeList: [] }
+          {
+            departements: user.departementNumeros ?? undefined,
+            operateurIds: [user.operateur.id],
+          },
+          filters
         ) && matchesAccountSearch(user, search)
     );
   const sorted = sortRows(
