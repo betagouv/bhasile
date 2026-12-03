@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { OperateurGrantApiWrite } from "@/schemas/api/operateur-user.schema";
-import { findGrantConflict, formatGrantTargets } from "@/utils/grant.util";
+import {
+  findGrantConflict,
+  formatGrantTargets,
+  formatStrongestRole,
+} from "@/utils/grant.util";
 
 const zones = {
   getRegionDepartements: (regionId: number) =>
@@ -71,5 +75,22 @@ describe("formatGrantTargets", () => {
     ],
   ])("affiche %j en « %s »", (grants, expected) => {
     expect(formatGrantTargets(grants)).toBe(expected);
+  });
+});
+
+describe("formatStrongestRole", () => {
+  it.each([
+    [[], "—"],
+    [[{ role: "LECTEUR" as const }], "Lecteur"],
+    [
+      [
+        { role: "LECTEUR" as const },
+        { role: "ADMIN" as const },
+        { role: "EDITEUR" as const },
+      ],
+      "Admin",
+    ],
+  ])("affiche %j en « %s »", (grants, expected) => {
+    expect(formatStrongestRole(grants)).toBe(expected);
   });
 });

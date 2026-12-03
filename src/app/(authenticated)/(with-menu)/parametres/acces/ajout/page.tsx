@@ -23,7 +23,7 @@ export default async function AccesAjout(): Promise<ReactElement> {
 
   return (
     <div className="h-full w-full flex flex-col">
-      <AccountHeader title="Créer un compte ‘Services de l’État’" />
+      <AccountHeader title="Créer un compte « Services de l’État »" />
       <div className="p-6 flex flex-col gap-4">
         <AccessRightsNotice />
         <AccountCreateForm perimeters={perimeters} zones={zones} />

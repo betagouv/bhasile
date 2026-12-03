@@ -16,37 +16,6 @@ export const AccessRow = ({
   </li>
 );
 
-export const LockedRole = ({
-  role,
-  icon,
-}: {
-  role: string;
-  icon: string;
-}): ReactElement => (
-  <span
-    className="flex items-center gap-3 bg-contrast-grey text-mention-grey px-4 py-1.5 min-w-46"
-    title="Non modifiable"
-  >
-    <span className={`${icon} fr-icon--sm`} aria-hidden="true" />
-    <span className="grow">{role}</span>
-    <span className="fr-icon-lock-line fr-icon--sm" aria-hidden="true" />
-  </span>
-);
-
-export const ZoneDescription = ({
-  zone,
-  suffix = "leur éventuel CPOM et leur opérateur",
-}: {
-  zone: { prefix: string; name: string };
-  suffix?: string;
-}): ReactElement => (
-  <>
-    Toutes les structures {zone.prefix} <strong>{zone.name}</strong>,
-    <br />
-    {suffix}
-  </>
-);
-
 type Props = PropsWithChildren<{
   icon?: string;
   description: ReactNode;

@@ -1,9 +1,9 @@
 "use client";
 
-import Button from "@codegouvfr/react-dsfr/Button";
 import { Select } from "@codegouvfr/react-dsfr/Select";
 import { ReactElement, useEffect, useRef, useState } from "react";
 
+import { DeleteButton } from "@/app/components/common/DeleteButton";
 import { cn } from "@/app/utils/classname.util";
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { StructureMinimalApiType } from "@/schemas/api/structure.schema";
@@ -19,7 +19,7 @@ import {
 } from "@/utils/grant.util";
 import { formatZoneLabel } from "@/utils/perimeter.util";
 
-import { ZoneDescription } from "./AccessRow";
+import { ZoneDescription } from "./ZoneDescription";
 
 export const GrantsEditor = ({
   grants,
@@ -36,12 +36,21 @@ export const GrantsEditor = ({
     onPendingChange(drafts.length > 0);
   }, [drafts.length, onPendingChange]);
 
-  const updateDraft = (key: number, patch: Partial<GrantDraft>): void =>
-    setDrafts((current) =>
-      current.map((draft) =>
-        draft.key === key ? { ...draft, ...patch } : draft
-      )
+  const updateDraft = (draft: GrantDraft, patch: Partial<GrantDraft>): void => {
+    const nextDraft = { ...draft, ...patch };
+    const grant = toGrant(
+      nextDraft,
+      getTargets(nextDraft.scope, zones, structures)
     );
+    if (grant && !isDuplicateGrant(grant, grants)) {
+      onChange([...grants, grant]);
+      removeDraft(draft.key);
+      return;
+    }
+    setDrafts((current) =>
+      current.map((other) => (other.key === draft.key ? nextDraft : other))
+    );
+  };
   const removeDraft = (key: number): void =>
     setDrafts((current) => current.filter((draft) => draft.key !== key));
 
@@ -74,8 +83,9 @@ export const GrantsEditor = ({
                     )
                   }
                 />
-                <span />
-                <RemoveButton
+                <DeleteButton
+                  size="small"
+                  backgroundColor="blue"
                   title="Retirer cet accès"
                   onClick={() =>
                     onChange(
@@ -99,11 +109,7 @@ export const GrantsEditor = ({
           grants={grants}
           zones={zones}
           structures={structures}
-          onChange={(patch) => updateDraft(draft.key, patch)}
-          onConfirm={(grant) => {
-            onChange([...grants, grant]);
-            removeDraft(draft.key);
-          }}
+          onChange={(patch) => updateDraft(draft, patch)}
           onRemove={() => removeDraft(draft.key)}
         />
       ))}
@@ -161,7 +167,6 @@ const GrantDraftRow = ({
   zones,
   structures,
   onChange,
-  onConfirm,
   onRemove,
 }: {
   draft: GrantDraft;
@@ -169,16 +174,11 @@ const GrantDraftRow = ({
   zones: ZoneOption[];
   structures: StructureMinimalApiType[];
   onChange: (patch: Partial<GrantDraft>) => void;
-  onConfirm: (grant: OperateurGrantApiRead) => void;
   onRemove: () => void;
 }): ReactElement => {
   const targets = getTargets(draft.scope, zones, structures);
   const grant = toGrant(draft, targets);
-  const isDuplicate =
-    grant !== null &&
-    grants.some(
-      (other) => getGrantTargetKey(other) === getGrantTargetKey(grant)
-    );
+  const isDuplicate = grant !== null && isDuplicateGrant(grant, grants);
 
   return (
     <div>
@@ -233,16 +233,9 @@ const GrantDraftRow = ({
           value={draft.role}
           onChange={(role) => onChange({ role })}
         />
-        <Button
+        <DeleteButton
           size="small"
-          iconId="fr-icon-check-line"
-          type="button"
-          title="Confirmer l’accès"
-          className="rounded-full! mb-1"
-          disabled={!grant || isDuplicate}
-          onClick={() => grant && onConfirm(grant)}
-        />
-        <RemoveButton
+          backgroundColor="blue"
           title="Annuler cet accès"
           className="mb-1"
           onClick={onRemove}
@@ -293,25 +286,11 @@ const RoleSelect = ({
   </div>
 );
 
-const RemoveButton = ({
-  title,
-  className,
-  onClick,
-}: {
-  title: string;
-  className?: string;
-  onClick: () => void;
-}): ReactElement => (
-  <Button
-    priority="tertiary no outline"
-    size="small"
-    iconId="fr-icon-delete-line"
-    type="button"
-    title={title}
-    className={cn("bg-action-low-blue-france", className)}
-    onClick={onClick}
-  />
-);
+const isDuplicateGrant = (
+  grant: OperateurGrantApiRead,
+  grants: OperateurGrantApiRead[]
+): boolean =>
+  grants.some((other) => getGrantTargetKey(other) === getGrantTargetKey(grant));
 
 const getTargets = (
   scope: GrantScope | "",
@@ -375,7 +354,7 @@ const toGrant = (
   }
 };
 
-const ROW_GRID = "grid grid-cols-[minmax(0,1fr)_11rem_2rem_2rem] gap-x-4";
+const ROW_GRID = "grid grid-cols-[minmax(0,1fr)_11rem_2rem] gap-x-4";
 
 const SCOPES = Object.keys(GRANT_SCOPE_LABELS) as GrantScope[];
 

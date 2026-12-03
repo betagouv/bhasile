@@ -10,6 +10,12 @@ export const ACCESS_ROLE_LABELS: Record<AccessRole, string> = {
   [AccessRole.ADMIN]: "Administrer",
 };
 
+export const ACCESS_ROLE_NAMES: Record<AccessRole, string> = {
+  [AccessRole.LECTEUR]: "Lecteur",
+  [AccessRole.EDITEUR]: "Éditeur",
+  [AccessRole.ADMIN]: "Admin",
+};
+
 export const ACCESS_ROLE_ICONS: Record<AccessRole, string> = {
   [AccessRole.LECTEUR]: "fr-icon-eye-line",
   [AccessRole.EDITEUR]: "fr-icon-edit-line",
@@ -38,6 +44,24 @@ export const formatGrantTargets = (
 };
 
 const MAX_TARGETS_SHOWN = 4;
+
+export const getStrongestRole = (
+  grants: Pick<OperateurGrantApiWrite, "role">[]
+): AccessRole | null =>
+  grants.reduce<AccessRole | null>(
+    (strongest, { role }) =>
+      strongest === null || ROLE_RANKS[role] > ROLE_RANKS[strongest]
+        ? role
+        : strongest,
+    null
+  );
+
+export const formatStrongestRole = (
+  grants: Pick<OperateurGrantApiWrite, "role">[]
+): string => {
+  const role = getStrongestRole(grants);
+  return role ? ACCESS_ROLE_NAMES[role] : "—";
+};
 
 export const getGrantTargetKey = (grant: OperateurGrantApiWrite): string => {
   switch (grant.scope) {
@@ -144,7 +168,7 @@ const getGrantDepartement = (
   return null;
 };
 
-const ROLE_RANKS: Record<AccessRole, number> = {
+export const ROLE_RANKS: Record<AccessRole, number> = {
   [AccessRole.LECTEUR]: 0,
   [AccessRole.EDITEUR]: 1,
   [AccessRole.ADMIN]: 2,

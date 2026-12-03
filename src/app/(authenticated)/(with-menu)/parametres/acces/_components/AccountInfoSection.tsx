@@ -32,7 +32,7 @@ export const AccountInfoSection = ({
         />
         {children}
       </div>
-      <p className="text-mention-grey text-sm mb-0">
+      <p className="text-mention-grey text-sm mt-4 mb-0">
         {account.lastConnection
           ? `Dernière connexion : ${formatDate(account.lastConnection)}`
           : "Jamais connecté"}

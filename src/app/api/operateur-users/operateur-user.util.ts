@@ -8,7 +8,12 @@ import {
   OperateurUserApiRead,
 } from "@/types/operateur-user.type";
 import { AGENT_STATUS_LABELS } from "@/utils/agent.util";
-import { ACCESS_ROLE_LABELS, formatGrantTargets } from "@/utils/grant.util";
+import {
+  ACCESS_ROLE_LABELS,
+  formatGrantTargets,
+  getStrongestRole,
+  ROLE_RANKS,
+} from "@/utils/grant.util";
 
 import {
   OperateurGrantDbRead,
@@ -56,6 +61,8 @@ export const sortValueForOperateurUserColumn = (
       return { value: user.email, kind: "text" };
     case "operateur":
       return { value: user.operateur.name, kind: "text" };
+    case "role":
+      return { value: getRoleSortKey(user), kind: "number" };
     case "acces":
       return { value: formatGrantTargets(user.grants), kind: "text" };
     default:
@@ -64,6 +71,11 @@ export const sortValueForOperateurUserColumn = (
         kind: "text",
       };
   }
+};
+
+const getRoleSortKey = ({ grants }: OperateurUserApiRead): number | null => {
+  const role = getStrongestRole(grants);
+  return role ? ROLE_RANKS[role] : null;
 };
 
 const toOperateurGrantApiRead = (

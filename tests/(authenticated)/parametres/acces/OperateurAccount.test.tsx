@@ -57,12 +57,11 @@ const addGrant = async (
   role: string
 ): Promise<void> => {
   await user.click(screen.getByRole("button", { name: "Ajouter un accès" }));
+  await user.selectOptions(screen.getByLabelText("Permission"), role);
   await user.selectOptions(screen.getByLabelText("Échelle"), scope);
   if (target) {
     await user.selectOptions(screen.getByLabelText("Zone"), target);
   }
-  await user.selectOptions(screen.getByLabelText("Permission"), role);
-  await user.click(screen.getByRole("button", { name: "Confirmer l’accès" }));
 };
 
 describe("comptes opérateur", () => {
@@ -124,7 +123,7 @@ describe("comptes opérateur", () => {
       ).toBeDisabled();
     });
 
-    it("refuse de confirmer un accès identique à un accès existant", async () => {
+    it("garde en cours un accès identique à un accès existant", async () => {
       const user = userEvent.setup();
       renderDetail();
 
@@ -133,9 +132,7 @@ describe("comptes opérateur", () => {
       expect(
         screen.getByText("Un accès porte déjà sur cette cible")
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Confirmer l’accès" })
-      ).toBeDisabled();
+      expect(screen.getAllByLabelText(/^Permission sur/)).toHaveLength(1);
     });
 
     it("garde la notice des accès structure retirés après un retour au premier opérateur", async () => {
@@ -183,7 +180,7 @@ describe("comptes opérateur", () => {
       ).toBeInTheDocument();
     });
 
-    it("bloque l'enregistrement tant qu'un accès n'est pas confirmé", async () => {
+    it("bloque l'enregistrement tant qu'un accès est incomplet", async () => {
       const user = userEvent.setup();
       renderDetail();
 
@@ -195,7 +192,7 @@ describe("comptes opérateur", () => {
       );
 
       expect(
-        screen.getByText(/Confirmez ou annulez les accès en cours/)
+        screen.getByText(/Complétez ou retirez l’accès en cours/)
       ).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Enregistrer les accès" })

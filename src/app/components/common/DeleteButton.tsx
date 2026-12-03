@@ -15,7 +15,7 @@ export const DeleteButton = ({
       priority="tertiary no outline"
       className={cn(
         "rounded-full",
-        backgroundColor === "grey" ? "bg-gray-100!" : "bg-white!",
+        BACKGROUND_CLASSES[backgroundColor],
         className
       )}
       title={title}
@@ -26,10 +26,16 @@ export const DeleteButton = ({
   );
 };
 
+const BACKGROUND_CLASSES = {
+  white: "bg-white!",
+  grey: "bg-gray-100!",
+  blue: "bg-action-low-blue-france!",
+};
+
 type Props = {
   className?: string;
   onClick: (e: React.MouseEvent) => void;
   size?: "small" | "medium";
-  backgroundColor?: "white" | "grey";
+  backgroundColor?: keyof typeof BACKGROUND_CLASSES;
   title?: string;
 };

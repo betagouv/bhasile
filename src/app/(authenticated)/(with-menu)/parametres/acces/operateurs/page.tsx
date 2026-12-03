@@ -13,7 +13,7 @@ import { OPERATEUR_ACCESS_PAGE } from "@/lib/casl/pages";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { ListColumn } from "@/types/ListColumn";
 import { OperateurUsersQuery } from "@/types/operateur-user.type";
-import { formatGrantTargets } from "@/utils/grant.util";
+import { formatGrantTargets, formatStrongestRole } from "@/utils/grant.util";
 
 import { AccountRow } from "../_components/AccountRow";
 import { AccountsList } from "../_components/AccountsList";
@@ -53,6 +53,7 @@ export default async function AccesOperateurs({
           canExamine
           cells={[
             operateurUser.operateur.name,
+            formatStrongestRole(operateurUser.grants),
             formatGrantTargets(operateurUser.grants),
           ]}
         />
@@ -65,5 +66,6 @@ const COLUMNS: ListColumn[] = [
   { label: "Nom", column: "name", orderBy: true },
   { label: "Email", column: "email", orderBy: true },
   { label: "Opérateur", column: "operateur", orderBy: true },
+  { label: "Rôle", column: "role", orderBy: true },
   { label: "Accès", column: "acces", orderBy: true },
 ];

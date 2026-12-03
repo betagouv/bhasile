@@ -143,6 +143,22 @@ describe("operateur-user.service", () => {
       ]);
     });
 
+    it("trie par rôle le plus fort", async () => {
+      const { operateurUsers } = await getOperateurUsersList({
+        page: 0,
+        search: null,
+        status: null,
+        departements: null,
+        column: "role",
+        direction: "desc",
+      });
+
+      expect(operateurUsers.map(({ email }) => email)).toEqual([
+        "theo@adoma.fr",
+        "nina@adoma.fr",
+      ]);
+    });
+
     it("garde pour une zone les comptes qui la couvrent et les comptes nationaux", async () => {
       const { operateurUsers } = await getOperateurUsersList({
         page: 0,

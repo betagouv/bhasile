@@ -19,7 +19,7 @@ export default async function AccesOperateurAjout(): Promise<ReactElement> {
   return (
     <div className="h-full w-full flex flex-col">
       <AccountHeader
-        title="Créer un compte ‘Opérateur’"
+        title="Créer un compte « Opérateur »"
         backHref={OPERATEUR_ACCESS_PAGE}
       />
       <div className="p-6 flex flex-col gap-4">

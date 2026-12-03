@@ -33,6 +33,7 @@ export const OPERATEUR_USER_COLUMNS = [
   "name",
   "email",
   "operateur",
+  "role",
   "acces",
 ] as const;
 

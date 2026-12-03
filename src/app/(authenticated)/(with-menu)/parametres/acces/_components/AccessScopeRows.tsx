@@ -4,7 +4,9 @@ import { GrantScope } from "@/generated/prisma/enums";
 import { PerimeterApiRead } from "@/types/agent.type";
 import { describePerimeterZone, NATIONAL_ZONE } from "@/utils/perimeter.util";
 
-import { AccessRow, LockedRole, ZoneDescription } from "./AccessRow";
+import { AccessRow } from "./AccessRow";
+import { LockedRole } from "./LockedRole";
+import { ZoneDescription } from "./ZoneDescription";
 
 export const AccessScopeRows = ({ perimeter }: Props): ReactElement => (
   <ul className="list-none p-0 m-0 flex flex-col gap-4">
