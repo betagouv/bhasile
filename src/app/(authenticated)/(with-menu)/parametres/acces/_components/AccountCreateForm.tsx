@@ -10,7 +10,6 @@ import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useAgentPerimeter } from "@/hooks/useAgentPerimeter";
 import { useAgents } from "@/hooks/useAgents";
-import { ACCESS_MANAGEMENT_PAGE } from "@/lib/casl/pages";
 import {
   agentFormSchema,
   AgentFormValues,
@@ -30,7 +29,7 @@ export const AccountCreateForm = ({
   perimeters,
   zones,
   initialEmail,
-  cancelHref,
+  backHref,
 }: Props): ReactElement => {
   const router = useRouter();
   const { addAgent } = useAgents();
@@ -61,7 +60,7 @@ export const AccountCreateForm = ({
 
   const submit = handleSubmit(async (values) => {
     if ((await saveAgent(values)) !== null) {
-      router.push(ACCESS_MANAGEMENT_PAGE);
+      router.push(backHref);
       router.refresh();
     }
   });
@@ -91,7 +90,7 @@ export const AccountCreateForm = ({
             errorMessage={errors.perimeterId?.message}
           />
           <AccountFormActions
-            cancelHref={cancelHref}
+            cancelHref={backHref}
             disabled={getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING}
           />
         </form>
@@ -109,5 +108,5 @@ type Props = {
   perimeters: PerimeterApiRead[];
   zones: ZoneOption[];
   initialEmail: string | null;
-  cancelHref: string;
+  backHref: string;
 };

@@ -9,7 +9,6 @@ import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useOperateurAccess } from "@/hooks/useOperateurAccess";
 import { useOperateurUsers } from "@/hooks/useOperateurUsers";
-import { OPERATEUR_ACCESS_PAGE } from "@/lib/casl/pages";
 import { operateurUserApiCreateSchema } from "@/schemas/api/operateur-user.schema";
 import { ZoneOption } from "@/types/agent.type";
 import { FetchState } from "@/types/fetch-state.type";
@@ -21,7 +20,7 @@ import { OperateurGrantsFields } from "./OperateurGrantsFields";
 export const OperateurAccountCreateForm = ({
   zones,
   initialEmail,
-  cancelHref,
+  backHref,
 }: Props): ReactElement => {
   const router = useRouter();
   const { addOperateurUser } = useOperateurUsers();
@@ -48,7 +47,7 @@ export const OperateurAccountCreateForm = ({
     }
     setErrors({});
     if (access.canSave && (await save(parsed.data)) !== null) {
-      router.push(OPERATEUR_ACCESS_PAGE);
+      router.push(backHref);
       router.refresh();
     }
   };
@@ -85,7 +84,7 @@ export const OperateurAccountCreateForm = ({
           error={errors.grants}
         />
         <AccountFormActions
-          cancelHref={cancelHref}
+          cancelHref={backHref}
           disabled={
             getFetchState(SAVE_KEY) === FetchState.LOADING ||
             Boolean(access.conflict) ||
@@ -109,5 +108,5 @@ type Errors = Partial<Record<"email" | "operateurId" | "grants", string>>;
 type Props = {
   zones: ZoneOption[];
   initialEmail: string | null;
-  cancelHref: string;
+  backHref: string;
 };

@@ -36,7 +36,7 @@ const form = (perimeters = [finistere, bretagne]) => (
         { scope: "DEPARTEMENT", id: "56", name: "Morbihan" },
       ]}
       initialEmail={null}
-      cancelHref="/parametres/acces"
+      backHref="/parametres/acces/en-attente"
     />
   </FetchStateProvider>
 );
@@ -48,7 +48,7 @@ describe("AccountCreateForm", () => {
     mockFetch.mockResolvedValue(toJsonResponse(201, { id: morbihan.id }));
   });
 
-  it("crée un compte rattaché à l'entité choisie puis revient à la liste", async () => {
+  it("crée un compte rattaché à l'entité choisie puis revient à la liste d'origine", async () => {
     const user = userEvent.setup();
     render(form());
 
@@ -68,7 +68,7 @@ describe("AccountCreateForm", () => {
       perimeterId: 3,
     });
     await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith("/parametres/acces")
+      expect(mockPush).toHaveBeenCalledWith("/parametres/acces/en-attente")
     );
   });
 

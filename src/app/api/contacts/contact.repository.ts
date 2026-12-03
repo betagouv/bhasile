@@ -50,27 +50,16 @@ export const createOrUpdateContacts = async (
   });
 };
 
-export const findContactStructuresByEmails = (emails: string[]) =>
-  prisma.contact.findMany({
-    where: { email: { in: emails }, structureVersionId: { not: null } },
-    select: {
-      email: true,
-      structureVersion: {
-        select: {
-          nom: true,
-          structure: { select: { id: true, codeBhasile: true } },
-        },
-      },
-    },
-  });
-
-export const findStructuresWithContactEmail = (email: string) =>
+export const findStructuresWithContactEmails = (emails: string[]) =>
   prisma.structure.findMany({
     where: {
-      structureVersions: { some: { contacts: { some: { email } } } },
+      structureVersions: {
+        some: { contacts: { some: { email: { in: emails } } } },
+      },
     },
     select: {
       id: true,
+      codeBhasile: true,
       forms: {
         where: { formDefinition: { slug: FINALISATION_FORM_SLUG } },
         select: { status: true, formDefinition: { select: { slug: true } } },
@@ -78,10 +67,14 @@ export const findStructuresWithContactEmail = (email: string) =>
       structureVersions: {
         select: {
           ...resolvableVersionSelect,
+          nom: true,
           structureVersionTransformation: {
             select: { type: true, ...transformationStatusSelect },
           },
-          contacts: { where: { email }, select: { id: true } },
+          contacts: {
+            where: { email: { in: emails } },
+            select: { email: true },
+          },
         },
       },
     },

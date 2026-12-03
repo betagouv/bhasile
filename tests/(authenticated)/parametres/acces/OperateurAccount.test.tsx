@@ -250,7 +250,7 @@ describe("comptes opérateur", () => {
         <OperateurAccountCreateForm
           zones={zones}
           initialEmail={null}
-          cancelHref="/parametres/acces/operateurs"
+          backHref="/parametres/acces/operateurs"
         />
       </FetchStateProvider>
     );
