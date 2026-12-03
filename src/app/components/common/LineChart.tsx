@@ -40,6 +40,8 @@ export default function LineChart({
       <div ref={chartRef} style={{ height }} />
       <style>
         {`
+          .${chartClass} .ct-label.ct-horizontal.ct-end { justify-content: center; text-align: center; white-space: pre-line; transform: translateX(-50%); position: relative; }
+          .${chartClass} .ct-label.ct-horizontal.ct-end::before { content: ""; position: absolute; top: -5px; left: 50%; height: 5px; border-left: 1px solid currentColor; }
           .${chartClass} .ct-series-a .ct-point { stroke: var(--blue-france-sun-113-625) !important; }
           .${chartClass} .ct-series-a .ct-line { stroke: var(--blue-france-sun-113-625) !important; }
           .${chartClass} .ct-series-a .ct-line { stroke-width: 2px !important; }
