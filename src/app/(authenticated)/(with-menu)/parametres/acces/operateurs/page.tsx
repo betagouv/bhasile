@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ReactElement } from "react";
 
 import { getOperateurUsersList } from "@/app/api/operateur-users/operateur-user.service";
-import { countUnassigned } from "@/app/api/users/user.service";
+import { countPending } from "@/app/api/users/user.service";
 import {
   getAccountsQueryParams,
   getFirstParam,
@@ -33,15 +33,13 @@ export default async function AccesOperateurs({
     ...getAccountsQueryParams(params),
     column: parseOperateurUserColumn(getFirstParam(params.column)),
   };
-  const [
-    { operateurUsers, totalOperateurUsers, statusCounts },
-    unassignedCount,
-  ] = await Promise.all([getOperateurUsersList(query), countUnassigned()]);
+  const [{ operateurUsers, totalOperateurUsers, statusCounts }, pendingCount] =
+    await Promise.all([getOperateurUsersList(query), countPending()]);
 
   return (
     <AccountsList
       type="operateurs"
-      unassignedCount={unassignedCount}
+      pendingCount={pendingCount}
       status={query.status}
       statusCounts={statusCounts}
       totalAccounts={totalOperateurUsers}

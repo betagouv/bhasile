@@ -2,32 +2,34 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   getAttachableAccount,
-  getUnassignedAccountsList,
-  refuseUnassignedAccount,
+  getPendingAccountsList,
+  refusePendingAccount,
 } from "@/app/api/users/user.service";
 
 const mockFindUserAccountByEmail = vi.fn();
-const mockFindUnassignedAccounts = vi.fn();
-const mockFindPendingUnassignedAccountById = vi.fn();
+const mockFindPendingAccounts = vi.fn();
+const mockFindPendingAccountById = vi.fn();
 const mockDeactivateUser = vi.fn();
 const mockGetContactStructuresByEmail = vi.fn();
 const mockCreateAgentAccessEvent = vi.fn();
+const mockCreateOperateurAccessEvent = vi.fn();
 
 vi.mock("@/app/api/users/user.repository", () => ({
   findUserAccountByEmail: (...args: unknown[]) =>
     mockFindUserAccountByEmail(...args),
-  findUnassignedAccounts: (...args: unknown[]) =>
-    mockFindUnassignedAccounts(...args),
-  findPendingUnassignedAccountById: (...args: unknown[]) =>
-    mockFindPendingUnassignedAccountById(...args),
+  findPendingAccounts: (...args: unknown[]) => mockFindPendingAccounts(...args),
+  findPendingAccountById: (...args: unknown[]) =>
+    mockFindPendingAccountById(...args),
   deactivateUser: (...args: unknown[]) => mockDeactivateUser(...args),
-  countUnassignedAccounts: vi.fn(),
+  countPendingAccounts: vi.fn(),
   upsertUser: vi.fn(),
 }));
 
 vi.mock("@/app/api/user-actions/user-action.service", () => ({
   createAgentAccessEvent: (...args: unknown[]) =>
     mockCreateAgentAccessEvent(...args),
+  createOperateurAccessEvent: (...args: unknown[]) =>
+    mockCreateOperateurAccessEvent(...args),
 }));
 
 vi.mock("@/app/api/contacts/contact.service", () => ({
@@ -103,9 +105,9 @@ describe("user.service", () => {
     });
   });
 
-  describe("getUnassignedAccountsList", () => {
+  describe("getPendingAccountsList", () => {
     beforeEach(() => {
-      mockFindUnassignedAccounts.mockResolvedValue([
+      mockFindPendingAccounts.mockResolvedValue([
         {
           id: 1,
           email: "ancien@gouv.fr",
@@ -113,6 +115,8 @@ describe("user.service", () => {
           isActivated: false,
           deactivatedAt: new Date("2026-10-01"),
           lastConnection: new Date("2026-09-01"),
+          perimeter: null,
+          operateur: null,
         },
         {
           id: 2,
@@ -121,6 +125,28 @@ describe("user.service", () => {
           isActivated: false,
           deactivatedAt: null,
           lastConnection: new Date("2026-11-20"),
+          perimeter: null,
+          operateur: null,
+        },
+        {
+          id: 3,
+          email: "theo@adoma.fr",
+          name: "Théo Demande",
+          isActivated: false,
+          deactivatedAt: null,
+          lastConnection: new Date("2026-08-01"),
+          perimeter: null,
+          operateur: { name: "Adoma" },
+        },
+        {
+          id: 4,
+          email: "agent@finistere.gouv.fr",
+          name: "Jeanne Demande",
+          isActivated: false,
+          deactivatedAt: null,
+          lastConnection: new Date("2026-07-01"),
+          perimeter: { name: "DDETS Finistère" },
+          operateur: null,
         },
       ]);
       mockGetContactStructuresByEmail.mockResolvedValue(
@@ -130,33 +156,52 @@ describe("user.service", () => {
 
     it("donne les structures des contacts et place les connexions récentes en premier", async () => {
       const { accounts, totalAccounts } =
-        await getUnassignedAccountsList(defaultQuery);
+        await getPendingAccountsList(defaultQuery);
 
       expect(mockGetContactStructuresByEmail).toHaveBeenCalledWith([
         "ancien@gouv.fr",
         "jules@adoma.fr",
+        "theo@adoma.fr",
+        "agent@finistere.gouv.fr",
       ]);
-      expect(totalAccounts).toBe(2);
+      expect(totalAccounts).toBe(4);
       expect(
         accounts.map(({ id, contactStructures }) => [id, contactStructures])
       ).toEqual([
         [2, ["PAR-0123 – CADA Paris"]],
         [1, []],
+        [3, []],
+        [4, []],
+      ]);
+    });
+
+    it("donne la demande d'un compte rattaché et trie les profils demandes d'abord", async () => {
+      const { accounts } = await getPendingAccountsList({
+        ...defaultQuery,
+        column: "profile",
+        direction: "asc",
+      });
+
+      expect(accounts.map(({ id, request }) => [id, request])).toEqual([
+        [4, { kind: "agent", targetName: "DDETS Finistère" }],
+        [3, { kind: "operateur", targetName: "Adoma" }],
+        [2, null],
+        [1, null],
       ]);
     });
 
     it("compte les utilisateurs en attente et refusés, et filtre par statut", async () => {
-      const { accounts, statusCounts } = await getUnassignedAccountsList({
+      const { accounts, statusCounts } = await getPendingAccountsList({
         ...defaultQuery,
         status: "DEACTIVATED",
       });
 
-      expect(statusCounts).toMatchObject({ PENDING: 1, DEACTIVATED: 1 });
+      expect(statusCounts).toMatchObject({ PENDING: 3, DEACTIVATED: 1 });
       expect(accounts.map(({ id }) => id)).toEqual([1]);
     });
 
     it("cherche dans l'email et le nom", async () => {
-      const { accounts } = await getUnassignedAccountsList({
+      const { accounts } = await getPendingAccountsList({
         ...defaultQuery,
         search: "ancien",
       });
@@ -165,11 +210,14 @@ describe("user.service", () => {
     });
   });
 
-  describe("refuseUnassignedAccount", () => {
+  describe("refusePendingAccount", () => {
     it("désactive un utilisateur en attente et trace le refus", async () => {
-      mockFindPendingUnassignedAccountById.mockResolvedValue({ id: 30 });
+      mockFindPendingAccountById.mockResolvedValue({
+        id: 30,
+        operateurId: null,
+      });
 
-      await refuseUnassignedAccount(30, "PUT");
+      await refusePendingAccount(30, "PUT");
 
       expect(mockDeactivateUser).toHaveBeenCalledWith(30, expect.any(Date));
       expect(mockCreateAgentAccessEvent).toHaveBeenCalledWith("PUT", {
@@ -179,10 +227,22 @@ describe("user.service", () => {
       });
     });
 
-    it("renvoie une 404 pour un compte qui n'est pas en attente sans accès", async () => {
-      mockFindPendingUnassignedAccountById.mockResolvedValue(null);
+    it("trace le refus d'une demande opérateur comme un accès opérateur", async () => {
+      mockFindPendingAccountById.mockResolvedValue({ id: 30, operateurId: 4 });
 
-      await expect(refuseUnassignedAccount(30, "PUT")).rejects.toMatchObject({
+      await refusePendingAccount(30, "PUT");
+
+      expect(mockCreateOperateurAccessEvent).toHaveBeenCalledWith(
+        "PUT",
+        expect.objectContaining({ to: "Refusé" })
+      );
+      expect(mockCreateAgentAccessEvent).not.toHaveBeenCalled();
+    });
+
+    it("renvoie une 404 pour un compte qui n'est pas en attente", async () => {
+      mockFindPendingAccountById.mockResolvedValue(null);
+
+      await expect(refusePendingAccount(30, "PUT")).rejects.toMatchObject({
         status: 404,
       });
       expect(mockDeactivateUser).not.toHaveBeenCalled();

@@ -2,13 +2,13 @@ import { notFound } from "next/navigation";
 import { ReactElement } from "react";
 
 import {
-  countUnassigned,
-  getUnassignedAccountsList,
+  countPending,
+  getPendingAccountsList,
 } from "@/app/api/users/user.service";
 import {
   getAccountsQueryParams,
   getFirstParam,
-  parseUnassignedAccountColumn,
+  parsePendingAccountColumn,
   SearchParams,
 } from "@/app/utils/search-params.util";
 import { canManageAgents } from "@/lib/casl";
@@ -17,7 +17,7 @@ import { ListColumn } from "@/types/ListColumn";
 import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
 
 import { AccountsList } from "../_components/AccountsList";
-import { UnassignedAccountRow } from "../_components/UnassignedAccountRow";
+import { PendingAccountRow } from "../_components/PendingAccountRow";
 
 export default async function AccesEnAttente({
   searchParams,
@@ -29,36 +29,30 @@ export default async function AccesEnAttente({
   }
   const params = await searchParams;
   const { page, search, status, direction } = getAccountsQueryParams(params);
-  const [{ accounts, totalAccounts, statusCounts }, unassignedCount] =
+  const [{ accounts, totalAccounts, statusCounts }, pendingCount] =
     await Promise.all([
-      getUnassignedAccountsList({
+      getPendingAccountsList({
         page,
         search,
         status,
         direction,
-        column: parseUnassignedAccountColumn(getFirstParam(params.column)),
+        column: parsePendingAccountColumn(getFirstParam(params.column)),
       }),
-      countUnassigned(),
+      countPending(),
     ]);
 
   return (
     <AccountsList
       type="en-attente"
-      unassignedCount={unassignedCount}
+      pendingCount={pendingCount}
       status={status}
       statusCounts={statusCounts}
       statusLabels={UNASSIGNED_STATUS_LABELS}
       totalAccounts={totalAccounts}
       columns={COLUMNS}
-      intro={
-        <p className="mb-0 text-mention-grey">
-          Utilisateurs connectés à Bhasile sans accès : affectez-les à un
-          service de l’État ou à un opérateur.
-        </p>
-      }
     >
       {accounts.map((account) => (
-        <UnassignedAccountRow key={account.id} account={account} />
+        <PendingAccountRow key={account.id} account={account} />
       ))}
     </AccountsList>
   );
@@ -67,12 +61,7 @@ export default async function AccesEnAttente({
 const COLUMNS: ListColumn[] = [
   { label: "Nom", column: "name", orderBy: true },
   { label: "Email", column: "email", orderBy: true },
-  {
-    label: "Contact de structure",
-    column: "contact",
-    orderBy: true,
-    centered: true,
-  },
+  { label: "Profil", column: "profile", orderBy: true },
   { label: "Dernière connexion", column: "lastConnection", orderBy: true },
   { label: "Affecter", column: "assignment", orderBy: false },
 ];

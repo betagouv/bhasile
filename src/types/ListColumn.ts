@@ -39,17 +39,16 @@ export const OPERATEUR_USER_COLUMNS = [
 
 export type OperateurUserColumn = (typeof OPERATEUR_USER_COLUMNS)[number];
 
-export const UNASSIGNED_ACCOUNT_COLUMNS = [
+export const PENDING_ACCOUNT_COLUMNS = [
   "name",
   "email",
-  "contact",
+  "profile",
   "lastConnection",
 ] as const;
 
-export type UnassignedAccountColumn =
-  (typeof UNASSIGNED_ACCOUNT_COLUMNS)[number];
+export type PendingAccountColumn = (typeof PENDING_ACCOUNT_COLUMNS)[number];
 
-type UnassignedAccountListColumn = UnassignedAccountColumn | "assignment";
+type PendingAccountListColumn = PendingAccountColumn | "assignment";
 
 export type ListColumn = {
   label: string;
@@ -58,7 +57,6 @@ export type ListColumn = {
     | CpomColumn
     | AgentColumn
     | OperateurUserColumn
-    | UnassignedAccountListColumn;
+    | PendingAccountListColumn;
   orderBy: boolean;
-  centered?: boolean;
 };

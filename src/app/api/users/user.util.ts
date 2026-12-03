@@ -4,13 +4,16 @@ import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { isManageableAccount } from "@/lib/casl/admin.ability";
 import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import { SessionGrant } from "@/types/global";
-import { UnassignedAccountColumn } from "@/types/ListColumn";
-import { UnassignedAccountApiRead } from "@/types/unassigned-account.type";
+import { PendingAccountColumn } from "@/types/ListColumn";
+import {
+  AccessRequest,
+  PendingAccountApiRead,
+} from "@/types/pending-account.type";
 
 import {
   GrantDb,
+  PendingAccountDbRead,
   PerimeterDb,
-  UnassignedAccountDbRead,
   UserWithGrants,
 } from "./user.db.type";
 
@@ -57,32 +60,30 @@ export const isUnassignedAccount = (account: {
   account.perimeterId === null &&
   getAccountStatus(account) !== "ACTIVATED";
 
-export const toUnassignedAccountApiRead = (
-  account: UnassignedAccountDbRead,
+export const toPendingAccountApiRead = (
+  account: PendingAccountDbRead,
   contactStructures: string[]
-): UnassignedAccountApiRead => ({
+): PendingAccountApiRead => ({
   id: account.id,
   email: account.email,
   name: account.name,
   status: getAccountStatus(account),
+  request: getAccessRequest(account),
   contactStructures,
   lastConnection: account.lastConnection?.toISOString() ?? null,
 });
 
-export const sortValueForUnassignedAccountColumn = (
-  account: UnassignedAccountApiRead,
-  column: UnassignedAccountColumn
+export const sortValueForPendingAccountColumn = (
+  account: PendingAccountApiRead,
+  column: PendingAccountColumn
 ): { value: SortValue; kind: SortKind } => {
   switch (column) {
     case "name":
       return { value: account.name, kind: "text" };
     case "email":
       return { value: account.email, kind: "text" };
-    case "contact":
-      return {
-        value: account.contactStructures.length > 0 ? 0 : 1,
-        kind: "number",
-      };
+    case "profile":
+      return { value: getProfileRank(account), kind: "number" };
     case "lastConnection":
       return {
         value: account.lastConnection
@@ -92,6 +93,33 @@ export const sortValueForUnassignedAccountColumn = (
       };
   }
 };
+
+const getAccessRequest = ({
+  operateur,
+  perimeter,
+}: PendingAccountDbRead): AccessRequest | null => {
+  if (operateur) {
+    return { kind: "operateur", targetName: operateur.name };
+  }
+  if (perimeter) {
+    return { kind: "agent", targetName: perimeter.name };
+  }
+  return null;
+};
+
+const getProfileRank = ({
+  request,
+  contactStructures,
+}: PendingAccountApiRead): number => {
+  if (request) {
+    return PROFILE_RANKS[request.kind];
+  }
+  return contactStructures.length > 0
+    ? PROFILE_RANKS.contact
+    : PROFILE_RANKS.none;
+};
+
+const PROFILE_RANKS = { agent: 0, operateur: 1, contact: 2, none: 3 };
 
 export const isAgentUser = (
   user: Pick<UserWithGrants, "isSuperAdmin" | "operateurId" | "perimeter">

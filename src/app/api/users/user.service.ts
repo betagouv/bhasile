@@ -1,23 +1,26 @@
 import { cache } from "react";
 
 import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
-import { createAgentAccessEvent } from "@/app/api/user-actions/user-action.service";
+import {
+  createAgentAccessEvent,
+  createOperateurAccessEvent,
+} from "@/app/api/user-actions/user-action.service";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { paginateWithTotal, sortRows } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import {
-  UnassignedAccountsList,
-  UnassignedAccountsQuery,
+  PendingAccountsList,
+  PendingAccountsQuery,
   UnassignedAccountStatus,
-} from "@/types/unassigned-account.type";
+} from "@/types/pending-account.type";
 import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
 
 import {
-  countUnassignedAccounts,
+  countPendingAccounts,
   deactivateUser,
-  findPendingUnassignedAccountById,
-  findUnassignedAccounts,
+  findPendingAccountById,
+  findPendingAccounts,
   findUserAccountByEmail,
   upsertUser,
 } from "./user.repository";
@@ -27,8 +30,8 @@ import {
   isUnassignedAccount,
   matchesAccountSearch,
   normalizeEmail,
-  sortValueForUnassignedAccountColumn,
-  toUnassignedAccountApiRead,
+  sortValueForPendingAccountColumn,
+  toPendingAccountApiRead,
 } from "./user.util";
 
 export const createOrUpdateUser = async ({
@@ -55,37 +58,42 @@ export const getAttachableAccount = async (
   return { id: account.id, status };
 };
 
-export const refuseUnassignedAccount = async (
+export const refusePendingAccount = async (
   id: number,
   method: string
 ): Promise<void> => {
-  if (!(await findPendingUnassignedAccountById(id))) {
+  const account = await findPendingAccountById(id);
+  if (!account) {
     throw new DomainError("Utilisateur en attente introuvable", 404);
   }
   await deactivateUser(id, getNow());
 
-  await createAgentAccessEvent(method, {
+  const createAccessEvent =
+    account.operateurId === null
+      ? createAgentAccessEvent
+      : createOperateurAccessEvent;
+  await createAccessEvent(method, {
     targetUserId: String(id),
     from: UNASSIGNED_STATUS_LABELS.PENDING,
     to: UNASSIGNED_STATUS_LABELS.DEACTIVATED,
   });
 };
 
-export const getUnassignedAccountsList = cache(
+export const getPendingAccountsList = cache(
   async ({
     page,
     search,
     status,
     column,
     direction,
-  }: UnassignedAccountsQuery): Promise<UnassignedAccountsList> => {
-    const accounts = await findUnassignedAccounts();
+  }: PendingAccountsQuery): Promise<PendingAccountsList> => {
+    const accounts = await findPendingAccounts();
     const contactStructures = await getContactStructuresByEmail(
       accounts.map(({ email }) => email)
     );
     const matchingAccounts = accounts
       .map((account) =>
-        toUnassignedAccountApiRead(
+        toPendingAccountApiRead(
           account,
           contactStructures.get(account.email) ?? []
         )
@@ -96,10 +104,7 @@ export const getUnassignedAccountsList = cache(
         (account) => !status || account.status === status
       ),
       (account) =>
-        sortValueForUnassignedAccountColumn(
-          account,
-          column ?? "lastConnection"
-        ),
+        sortValueForPendingAccountColumn(account, column ?? "lastConnection"),
       (account) => ({ value: account.email, kind: "text" }),
       direction ?? (column ? "asc" : "desc")
     );
@@ -113,7 +118,7 @@ export const getUnassignedAccountsList = cache(
   }
 );
 
-export const countUnassigned = cache(countUnassignedAccounts);
+export const countPending = cache(countPendingAccounts);
 
 type CreateOrUpdateUserArgs = {
   name: string;

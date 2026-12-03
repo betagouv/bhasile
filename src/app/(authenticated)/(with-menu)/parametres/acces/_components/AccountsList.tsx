@@ -19,21 +19,20 @@ import { AccountType, AccountTypeTabs } from "./AccountTypeTabs";
 
 export const AccountsList = ({
   type,
-  unassignedCount,
+  pendingCount,
   status,
   statusCounts,
   statusLabels,
   totalAccounts,
   columns,
   subTabs,
-  intro,
   children,
 }: Props): ReactElement => (
   <div className="h-full w-full flex flex-col">
     <PageHeader
       title="Paramètres"
       titleId="acces-titre"
-      tabs={<AccountTypeTabs active={type} unassignedCount={unassignedCount} />}
+      tabs={<AccountTypeTabs active={type} pendingCount={pendingCount} />}
       menuActions={CREATE_ACTIONS}
       disabledFilters={
         type === "en-attente" ? [...FILTER_KEYS] : ACCOUNT_DISABLED_FILTERS
@@ -49,7 +48,6 @@ export const AccountsList = ({
             labels={statusLabels}
           />
         )}
-        {intro}
       </div>
       <div className="flex items-center gap-2">
         <SearchBar placeholder="Nom ou email" inputId="acces-search" />
@@ -89,13 +87,12 @@ const ACCOUNT_DISABLED_FILTERS: FilterKey[] = ["operateurs", "types"];
 
 type Props = {
   type: AccountType;
-  unassignedCount: number;
+  pendingCount: number;
   status?: AccountStatus | null;
   statusCounts?: Record<AccountStatus, number>;
   statusLabels?: Partial<Record<AccountStatus, string>>;
   totalAccounts: number;
   columns: ListColumn[];
   subTabs?: ReactNode;
-  intro?: ReactNode;
   children: ReactElement[];
 };

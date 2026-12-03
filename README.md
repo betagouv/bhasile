@@ -34,12 +34,12 @@ Le seed crée douze utilisateurs de test (un super admin, trois agents, trois op
 | National                | `national@test.proconnect.gouv.fr`                 | Tout, en lecture                                  |
 | Régional                | `regional@test.proconnect.gouv.fr`                 | Île-de-France                                     |
 | Départemental           | `departemental@test.proconnect.gouv.fr`            | Paris (75)                                        |
-| En attente              | `regional-en-attente@test.proconnect.gouv.fr`      | Aucun : à affecter depuis Utilisateurs en attente |
-| En attente              | `departemental-en-attente@test.proconnect.gouv.fr` | Aucun : à affecter depuis Utilisateurs en attente |
+| En attente              | `regional-en-attente@test.proconnect.gouv.fr`      | Aucun : à affecter depuis l'onglet « En attente » |
+| En attente              | `departemental-en-attente@test.proconnect.gouv.fr` | Demande agent DDETS Finistère, à examiner         |
 | Opérateur national      | `operateur-national@test.proconnect.gouv.fr`       | Structures du 1er opérateur, en lecture           |
 | Opérateur régional      | `operateur-regional@test.proconnect.gouv.fr`       | Structures du 1er opérateur en IDF, en lecture    |
 | Opérateur départemental | `operateur-departemental@test.proconnect.gouv.fr`  | Structures du 1er opérateur à Paris, en lecture   |
-| En attente              | `operateur-en-attente@test.proconnect.gouv.fr`     | Aucun : à affecter depuis Utilisateurs en attente |
+| En attente              | `operateur-en-attente@test.proconnect.gouv.fr`     | Demande opérateur à Paris, à examiner             |
 | Contact 1               | `contact-operateur-1@test.proconnect.gouv.fr`      | 1 structure dont il est contact                   |
 | Contact 2               | `contact-operateur-2@test.proconnect.gouv.fr`      | 2 structures dont il est contact                  |
 

@@ -1,5 +1,5 @@
 import { AccountStatus } from "@/types/agent.type";
-import { UnassignedAccountStatus } from "@/types/unassigned-account.type";
+import { UnassignedAccountStatus } from "@/types/pending-account.type";
 
 export const AGENT_STATUS_LABELS: Record<AccountStatus, string> = {
   PENDING: "En attente",

@@ -4,17 +4,17 @@ import { ReactElement } from "react";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { useFetchState } from "@/contexts/FetchStateContext";
-import { useUnassignedAccounts } from "@/hooks/useUnassignedAccounts";
+import { usePendingAccounts } from "@/hooks/usePendingAccounts";
 import { FetchState } from "@/types/fetch-state.type";
 
 export const AccountRefuseButton = ({
   accountId,
   accountLabel,
 }: Props): ReactElement => {
-  const { updateUnassignedAccount } = useUnassignedAccounts();
+  const { updatePendingAccount } = usePendingAccounts();
   const { getFetchState } = useFetchState();
   const { mutate: refuse } = useSaveMutation(SAVE_KEY, (id: number) =>
-    updateUnassignedAccount(id, { status: "DEACTIVATED" })
+    updatePendingAccount(id, { status: "DEACTIVATED" })
   );
 
   return (

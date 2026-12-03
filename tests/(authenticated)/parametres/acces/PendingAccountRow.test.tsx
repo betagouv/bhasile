@@ -8,9 +8,9 @@ import {
 } from "tests/test-utils/http.mock";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { UnassignedAccountRow } from "@/app/(authenticated)/(with-menu)/parametres/acces/_components/UnassignedAccountRow";
+import { PendingAccountRow } from "@/app/(authenticated)/(with-menu)/parametres/acces/_components/PendingAccountRow";
 import { FetchStateProvider } from "@/contexts/FetchStateContext";
-import { UnassignedAccountApiRead } from "@/types/unassigned-account.type";
+import { PendingAccountApiRead } from "@/types/pending-account.type";
 
 const mockRefresh = vi.fn();
 
@@ -19,27 +19,28 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/parametres/acces/en-attente",
 }));
 
-const account: UnassignedAccountApiRead = {
+const account: PendingAccountApiRead = {
   id: 30,
   email: "jules+test@adoma.fr",
   name: "Jules Contact",
   status: "PENDING",
+  request: null,
   contactStructures: ["PAR-0123 – CADA Paris", "PAR-0456"],
   lastConnection: "2026-11-20T10:00:00.000Z",
 };
 
-const renderRow = (overrides: Partial<UnassignedAccountApiRead> = {}) =>
+const renderRow = (overrides: Partial<PendingAccountApiRead> = {}) =>
   render(
     <FetchStateProvider>
       <table>
         <tbody>
-          <UnassignedAccountRow account={{ ...account, ...overrides }} />
+          <PendingAccountRow account={{ ...account, ...overrides }} />
         </tbody>
       </table>
     </FetchStateProvider>
   );
 
-describe("UnassignedAccountRow", () => {
+describe("PendingAccountRow", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     installMockFetch();
@@ -85,7 +86,7 @@ describe("UnassignedAccountRow", () => {
     );
   });
 
-  it("coche un contact de structure et donne ses structures au survol", () => {
+  it("profile un contact de structure et donne ses structures au survol", () => {
     renderRow();
 
     expect(screen.getByText("Contact de structure")).toBeInTheDocument();
@@ -94,9 +95,29 @@ describe("UnassignedAccountRow", () => {
     ).toBeInTheDocument();
   });
 
-  it("ne coche rien pour un utilisateur qui n'est pas contact", () => {
+  it("n'affiche aucun profil pour un utilisateur sans demande ni structure", () => {
     renderRow({ contactStructures: [] });
 
     expect(screen.queryByText("Contact de structure")).not.toBeInTheDocument();
   });
+
+  it.each([
+    ["agent", "Demande agent", "/parametres/acces/30"],
+    ["operateur", "Demande opérateur", "/parametres/acces/operateurs/30"],
+  ] as const)(
+    "profile une demande %s, avec son entité au survol, à examiner sur sa fiche",
+    (kind, label, href) => {
+      renderRow({ request: { kind, targetName: "Cible demandée" } });
+
+      const row = screen.getByRole("row");
+      expect(within(row).getByText(label)).toBeInTheDocument();
+      expect(within(row).getByText("Cible demandée")).toBeInTheDocument();
+      expect(
+        within(row).getByRole("link", { name: "Examiner" })
+      ).toHaveAttribute("href", href);
+      expect(
+        within(row).queryByRole("link", { name: "Agent" })
+      ).not.toBeInTheDocument();
+    }
+  );
 });
