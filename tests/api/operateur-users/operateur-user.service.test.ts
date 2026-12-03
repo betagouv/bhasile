@@ -250,36 +250,12 @@ describe("operateur-user.service", () => {
     expect(mockCreateOperateurUser).not.toHaveBeenCalled();
   });
 
-  it("refuse une structure fermée", async () => {
+  it.each([
+    ["fermée", { operateurId: 4, fermetureDate: new Date("2025-01-01") }],
+    ["d'un autre opérateur", { operateurId: 9, fermetureDate: null }],
+  ])("refuse une structure %s", async (_, structure) => {
     mockFindGrantableStructures.mockResolvedValue([
-      {
-        id: 7,
-        operateurId: 4,
-        departementAdministratif: "29",
-        fermetureDate: new Date("2025-01-01"),
-      },
-    ]);
-
-    await expect(
-      addOperateurUser(
-        {
-          email: "theo@adoma.fr",
-          operateurId: 4,
-          grants: [{ scope: "STRUCTURE", role: "LECTEUR", structureId: 7 }],
-        },
-        "POST"
-      )
-    ).rejects.toMatchObject({ status: 400 });
-  });
-
-  it("refuse une structure d'un autre opérateur", async () => {
-    mockFindGrantableStructures.mockResolvedValue([
-      {
-        id: 7,
-        operateurId: 9,
-        departementAdministratif: "29",
-        fermetureDate: null,
-      },
+      { id: 7, departementAdministratif: "29", ...structure },
     ]);
 
     await expect(

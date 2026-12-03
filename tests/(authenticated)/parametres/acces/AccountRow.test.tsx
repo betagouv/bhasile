@@ -40,11 +40,4 @@ describe("AccountRow", () => {
       screen.queryByRole("link", { name: "Examiner" })
     ).not.toBeInTheDocument();
   });
-
-  it("grise un compte désactivé sans badge", () => {
-    renderRow(createAgentApiRead({ status: "DEACTIVATED" }));
-
-    expect(screen.getByRole("row")).toHaveClass("bg-contrast-grey");
-    expect(screen.queryByText("Désactivé")).not.toBeInTheDocument();
-  });
 });

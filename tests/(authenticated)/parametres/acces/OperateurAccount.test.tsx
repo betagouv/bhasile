@@ -123,23 +123,16 @@ describe("comptes opérateur", () => {
       ).toBeDisabled();
     });
 
-    it("garde en cours un accès identique à un accès existant", async () => {
+    it("garde en cours un accès identique à un accès existant, puis le valide quand l'existant est retiré", async () => {
       const user = userEvent.setup();
       renderDetail();
 
       await addGrant(user, "DEPARTEMENT", "75", "EDITEUR");
-
       expect(
         screen.getByText("Un accès porte déjà sur cette cible")
       ).toBeInTheDocument();
       expect(screen.getAllByLabelText(/^Permission sur/)).toHaveLength(1);
-    });
 
-    it("valide l'accès en cours dès que l'accès identique est retiré", async () => {
-      const user = userEvent.setup();
-      renderDetail();
-
-      await addGrant(user, "DEPARTEMENT", "75", "EDITEUR");
       await user.click(
         screen.getByRole("button", { name: "Retirer cet accès" })
       );

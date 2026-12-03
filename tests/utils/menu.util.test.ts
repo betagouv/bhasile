@@ -80,18 +80,6 @@ describe("menu.util", () => {
       expect(urls).toEqual(["/structures"]);
     });
 
-    it("ajoute le cockpit admin dans Paramètres pour un super admin", () => {
-      const superAdmin: Partial<SessionUser> = {
-        isAgent: true,
-        isSuperAdmin: true,
-        grants: [],
-      };
-
-      expect(listUrls(resolveMenuItems(superAdmin as SessionUser))).toContain(
-        "/parametres/cockpit-admin"
-      );
-    });
-
     it("ajoute la gestion des comptes avant le cockpit pour un super admin", () => {
       const superAdmin: Partial<SessionUser> = {
         isAgent: true,

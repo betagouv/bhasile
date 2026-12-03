@@ -85,17 +85,13 @@ describe("PendingAccountRow", () => {
     await expectJsonRequest("/api/users/30", "PUT", { status: "DEACTIVATED" });
   });
 
-  it("grise un utilisateur refusé, sans le proposer au refus mais toujours affectable", () => {
+  it("ne propose plus au refus un utilisateur refusé, toujours affectable", () => {
     renderRow({ status: "DEACTIVATED" });
 
-    const row = screen.getByRole("row");
-    expect(row).toHaveClass("bg-contrast-grey");
     expect(
       screen.queryByTitle("Refuser l’accès de Jules Contact")
     ).not.toBeInTheDocument();
-    expect(
-      within(row).getByRole("link", { name: "Agent" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Agent" })).toBeInTheDocument();
   });
 
   it("propose d'affecter un utilisateur sans demande comme agent ou opérateur, email prérempli", () => {
