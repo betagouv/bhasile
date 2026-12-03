@@ -10,62 +10,76 @@ import { ListColumn } from "@/types/ListColumn";
 
 import { AccountActions } from "./AccountActions";
 import { AccountsTable } from "./AccountsTable";
-import { AccountTypeTabs } from "./AccountTypeTabs";
+import { AccountType, AccountTypeTabs } from "./AccountTypeTabs";
 
 export const AccountsList = ({
   type,
+  unassignedCount,
   createHref,
   status,
   statusCounts,
   totalAccounts,
   columns,
   subTabs,
+  intro,
   children,
-}: Props): ReactElement => (
-  <div className="h-full w-full flex flex-col">
-    <PageHeader
-      title="Paramètres"
-      titleId="acces-titre"
-      tabs={<AccountTypeTabs active={type} />}
-      disabledFilters={["operateurs", "types"]}
-    />
-    <div className="flex flex-wrap gap-4 justify-between items-center py-3.5 px-6">
-      {subTabs ?? <AccountActions {...{ createHref, status, statusCounts }} />}
-      <div className="flex items-center gap-2">
-        <SearchBar placeholder="Nom ou email" inputId="acces-search" />
-        <p className="pl-3 text-mention-grey mb-0 min-w-24 text-right">
-          {formatPlural(totalAccounts, "entrée")}
-        </p>
+}: Props): ReactElement => {
+  const actions =
+    createHref && statusCounts ? (
+      <AccountActions
+        createHref={createHref}
+        status={status ?? null}
+        statusCounts={statusCounts}
+      />
+    ) : null;
+
+  return (
+    <div className="h-full w-full flex flex-col">
+      <PageHeader
+        title="Paramètres"
+        titleId="acces-titre"
+        tabs={
+          <AccountTypeTabs active={type} unassignedCount={unassignedCount} />
+        }
+        withFilters={type !== "en-attente"}
+        disabledFilters={["operateurs", "types"]}
+      />
+      <div className="flex flex-wrap gap-4 justify-between items-center py-3.5 px-6">
+        {subTabs ?? actions ?? intro}
+        <div className="flex items-center gap-2">
+          <SearchBar placeholder="Nom ou email" inputId="acces-search" />
+          <p className="pl-3 text-mention-grey mb-0 min-w-24 text-right">
+            {formatPlural(totalAccounts, "entrée")}
+          </p>
+        </div>
       </div>
-    </div>
-    {subTabs && (
-      <div className="pb-3.5 px-6">
-        <AccountActions {...{ createHref, status, statusCounts }} />
-      </div>
-    )}
-    <ListLoader
-      fetchStateName={LIST_NAVIGATION_KEY}
-      itemCount={children.length}
-      entityName="compte"
-    >
-      <AccountsTable
-        columns={columns}
-        totalAccounts={totalAccounts}
-        ariaLabelledBy="acces-titre"
+      {subTabs && actions && <div className="pb-3.5 px-6">{actions}</div>}
+      <ListLoader
+        fetchStateName={LIST_NAVIGATION_KEY}
+        itemCount={children.length}
+        entityName="compte"
       >
-        {children}
-      </AccountsTable>
-    </ListLoader>
-  </div>
-);
+        <AccountsTable
+          columns={columns}
+          totalAccounts={totalAccounts}
+          ariaLabelledBy="acces-titre"
+        >
+          {children}
+        </AccountsTable>
+      </ListLoader>
+    </div>
+  );
+};
 
 type Props = {
-  type: "agents" | "operateurs";
-  createHref: string;
-  status: AccountStatus | null;
-  statusCounts: Record<AccountStatus, number>;
+  type: AccountType;
+  unassignedCount: number;
+  createHref?: string;
+  status?: AccountStatus | null;
+  statusCounts?: Record<AccountStatus, number>;
   totalAccounts: number;
   columns: ListColumn[];
   subTabs?: ReactNode;
+  intro?: ReactNode;
   children: ReactElement[];
 };

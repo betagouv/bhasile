@@ -10,7 +10,6 @@ import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useAgentPerimeter } from "@/hooks/useAgentPerimeter";
 import { useAgents } from "@/hooks/useAgents";
-import { ACCESS_MANAGEMENT_PAGE } from "@/lib/casl/pages";
 import {
   agentFormSchema,
   AgentFormValues,
@@ -29,6 +28,8 @@ import {
 export const AccountCreateForm = ({
   perimeters,
   zones,
+  initialEmail,
+  backHref,
 }: Props): ReactElement => {
   const router = useRouter();
   const { addAgent } = useAgents();
@@ -43,7 +44,7 @@ export const AccountCreateForm = ({
     formState: { errors },
   } = useForm<AgentFormValues>({
     resolver: zodResolver(agentFormSchema),
-    defaultValues: { email: "" },
+    defaultValues: { email: initialEmail ?? "" },
   });
   const { field: perimeterField } = useController({
     control,
@@ -59,7 +60,7 @@ export const AccountCreateForm = ({
 
   const submit = handleSubmit(async (values) => {
     if ((await saveAgent(values)) !== null) {
-      router.push(ACCESS_MANAGEMENT_PAGE);
+      router.push(backHref);
       router.refresh();
     }
   });
@@ -72,7 +73,11 @@ export const AccountCreateForm = ({
           <Input
             label="Email"
             className="max-w-md"
-            nativeInputProps={{ ...register("email"), type: "email" }}
+            nativeInputProps={{
+              ...register("email"),
+              type: "email",
+              readOnly: Boolean(initialEmail),
+            }}
             state={errors.email ? "error" : "default"}
             stateRelatedMessage={errors.email?.message}
           />
@@ -85,7 +90,7 @@ export const AccountCreateForm = ({
             errorMessage={errors.perimeterId?.message}
           />
           <AccountFormActions
-            cancelHref={ACCESS_MANAGEMENT_PAGE}
+            cancelHref={backHref}
             disabled={getFetchState(ACCOUNT_SAVE_KEY) === FetchState.LOADING}
           />
         </form>
@@ -102,4 +107,6 @@ const ACCOUNT_SAVE_KEY = "account-create-save";
 type Props = {
   perimeters: PerimeterApiRead[];
   zones: ZoneOption[];
+  initialEmail: string | null;
+  backHref: string;
 };

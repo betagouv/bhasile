@@ -8,6 +8,8 @@ import {
   OperateurUserColumn,
   STRUCTURE_COLUMNS,
   StructureColumn,
+  UNASSIGNED_ACCOUNT_COLUMNS,
+  UnassignedAccountColumn,
 } from "@/types/ListColumn";
 import { MapMode } from "@/types/structure-list.type";
 
@@ -61,6 +63,11 @@ export const parseOperateurUserColumn = (
   value: string | null
 ): OperateurUserColumn | null =>
   OPERATEUR_USER_COLUMNS.find((column) => column === value) ?? null;
+
+export const parseUnassignedAccountColumn = (
+  value: string | null
+): UnassignedAccountColumn | null =>
+  UNASSIGNED_ACCOUNT_COLUMNS.find((column) => column === value) ?? null;
 
 export const parseAccountStatus = (
   value: string | null

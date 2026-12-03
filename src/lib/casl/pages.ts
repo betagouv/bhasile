@@ -19,6 +19,8 @@ export const ACCESS_MANAGEMENT_PAGE = "/parametres/acces";
 
 export const OPERATEUR_ACCESS_PAGE = `${ACCESS_MANAGEMENT_PAGE}/operateurs`;
 
+export const UNASSIGNED_ACCOUNTS_PAGE = `${ACCESS_MANAGEMENT_PAGE}/en-attente`;
+
 export const canAccessPage = (
   user: SessionUser | undefined,
   pathname: string

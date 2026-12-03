@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ReactElement } from "react";
 
 import { getAgentsList } from "@/app/api/agents/agent.service";
+import { countUnassigned } from "@/app/api/users/user.service";
 import {
   getAccountsQueryParams,
   getFirstParam,
@@ -31,11 +32,13 @@ export default async function Acces({
     ...getAccountsQueryParams(params),
     column: parseAgentColumn(getFirstParam(params.column)),
   };
-  const { agents, totalAgents, statusCounts } = await getAgentsList(query);
+  const [{ agents, totalAgents, statusCounts }, unassignedCount] =
+    await Promise.all([getAgentsList(query), countUnassigned()]);
 
   return (
     <AccountsList
       type="agents"
+      unassignedCount={unassignedCount}
       createHref={`${ACCESS_MANAGEMENT_PAGE}/ajout`}
       status={query.status}
       statusCounts={statusCounts}

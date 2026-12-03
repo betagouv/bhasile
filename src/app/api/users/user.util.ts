@@ -1,10 +1,18 @@
+import { SortKind, SortValue } from "@/app/utils/list.util";
 import { normalizeWords } from "@/app/utils/string.util";
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { isManageableAccount } from "@/lib/casl/admin.ability";
 import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import { SessionGrant } from "@/types/global";
+import { UnassignedAccountColumn } from "@/types/ListColumn";
+import { UnassignedAccountApiRead } from "@/types/unassigned-account.type";
 
-import { GrantDb, PerimeterDb, UserWithGrants } from "./user.db.type";
+import {
+  GrantDb,
+  PerimeterDb,
+  UnassignedAccountDbRead,
+  UserWithGrants,
+} from "./user.db.type";
 
 export const normalizeEmail = (email: string): string =>
   email.trim().toLowerCase();
@@ -48,6 +56,41 @@ export const isUnassignedAccount = (account: {
   account.operateurId === null &&
   account.perimeterId === null &&
   getAccountStatus(account) === "PENDING";
+
+export const toUnassignedAccountApiRead = (
+  account: UnassignedAccountDbRead,
+  contactStructures: string[]
+): UnassignedAccountApiRead => ({
+  id: account.id,
+  email: account.email,
+  name: account.name,
+  contactStructures,
+  lastConnection: account.lastConnection?.toISOString() ?? null,
+});
+
+export const sortValueForUnassignedAccountColumn = (
+  account: UnassignedAccountApiRead,
+  column: UnassignedAccountColumn
+): { value: SortValue; kind: SortKind } => {
+  switch (column) {
+    case "name":
+      return { value: account.name, kind: "text" };
+    case "email":
+      return { value: account.email, kind: "text" };
+    case "contact":
+      return {
+        value: account.contactStructures.length > 0 ? 0 : 1,
+        kind: "number",
+      };
+    case "lastConnection":
+      return {
+        value: account.lastConnection
+          ? Date.parse(account.lastConnection)
+          : null,
+        kind: "number",
+      };
+  }
+};
 
 export const isAgentUser = (
   user: Pick<UserWithGrants, "isSuperAdmin" | "operateurId" | "perimeter">
