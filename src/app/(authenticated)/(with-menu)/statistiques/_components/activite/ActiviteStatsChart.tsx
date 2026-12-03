@@ -4,11 +4,7 @@ import dayjs from "dayjs";
 import { ReactElement, useState } from "react";
 
 import LineChart from "@/app/components/common/LineChart";
-import {
-  formatForCharts,
-  getLastMonths,
-  getYearFromDate,
-} from "@/app/utils/date.util";
+import { getLastMonths, toMonthKey } from "@/app/utils/date.util";
 import { formatCompactNumber } from "@/app/utils/number.util";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { ActiviteByMonthStat } from "@/schemas/api/statistique.schema";
@@ -27,20 +23,18 @@ export const ActiviteStatsChart = (): ReactElement => {
   );
 
   // TODO : rendre dynamique quand les dates charts seront modifiables dynamiquement
-  const selectedMonths = getLastMonths(12);
+  const selectedMonths = getLastMonths(12).map((month) =>
+    month.subtract(1, "month")
+  );
 
   const getCurrentActivite = (
     activites: ActiviteByMonthStat[],
     date: dayjs.Dayjs
-  ): ActiviteByMonthStat | undefined => {
-    return activites.find((activite) => {
-      const isSameMonth =
-        new Date(activite.date)?.getMonth() === date.get("month");
-      const isSameYear = getYearFromDate(activite.date) === date.get("year");
-
-      return isSameMonth && isSameYear;
-    });
-  };
+  ): ActiviteByMonthStat | undefined =>
+    activites.find(
+      (activite) =>
+        toMonthKey(new Date(activite.date)) === date.format("YYYY-MM")
+    );
 
   const getActivitesData = (): (number | null)[] => {
     return selectedMonths.map((selectedMonth) => {
@@ -81,17 +75,16 @@ export const ActiviteStatsChart = (): ReactElement => {
           <LineChart
             axisYLabel="% des places DNA"
             data={{
-              labels: selectedMonths.map(formatForCharts),
+              labels: selectedMonths.map((month) =>
+                month.format("MMM[\n]YYYY").toUpperCase()
+              ),
               series: [getActivitesData(), getSeuilCahierDesCharges()],
             }}
             options={{
               fullWidth: true,
               axisX: {
                 showGrid: false,
-                labelInterpolationFnc: (value, index) => {
-                  const skip = Math.ceil(selectedMonths.length / 8);
-                  return index % skip === 0 ? value : null;
-                },
+                offset: 45,
               },
               axisY: {
                 offset: 50,
