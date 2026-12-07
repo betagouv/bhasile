@@ -25,10 +25,6 @@ export const validateRmuBlocks = (
   const seenNumeros = new Set<string>();
 
   for (const block of blocks) {
-    if (block.isRegionTotal) {
-      continue;
-    }
-
     const issues: string[] = [];
     const departementNumero = findDepartementNumero(numeroByName, block.name);
     if (!departementNumero) {
@@ -37,6 +33,9 @@ export const validateRmuBlocks = (
       );
     } else if (seenNumeros.has(departementNumero)) {
       issues.push("département présent plusieurs fois dans le fichier");
+    }
+    for (const label of block.unknownLabels) {
+      issues.push(`ligne inconnue : « ${label} »`);
     }
 
     const valuesByMonth = new Map<

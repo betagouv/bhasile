@@ -14,8 +14,8 @@ export const createRmuBlock = (
   overrides: Partial<RmuBlock> = {}
 ): RmuBlock => ({
   name: "Aisne",
-  isRegionTotal: false,
   cells: [createRmuCell()],
+  unknownLabels: [],
   ...overrides,
 });
 

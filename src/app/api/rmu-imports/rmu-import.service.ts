@@ -19,8 +19,9 @@ import { loadRmuFile } from "./rmu-xlsx.util";
 export const previewRmuImport = async (
   file: ImportFile
 ): Promise<ImportPreview> => {
-  const { errors, ...validation } = await analyzeRmuFile(file);
-  const { rmus, departements } = validation;
+  const { errors, departementCount, ...validation } =
+    await analyzeRmuFile(file);
+  const { rmus } = validation;
   const changes =
     errors.length === 0
       ? describeRmuChanges({
@@ -32,7 +33,7 @@ export const previewRmuImport = async (
         })
       : [];
   return {
-    summary: `${formatPlural(departements.length, "département")} dans le fichier`,
+    summary: `${formatPlural(departementCount, "département")} dans le fichier`,
     changes,
     errors,
   };
@@ -64,5 +65,5 @@ const analyzeRmuFile = async ({ buffer }: ImportFile) => {
       "Le fichier ne contient aucune donnée de département"
     );
   }
-  return validation;
+  return { ...validation, departementCount: blocks.length };
 };

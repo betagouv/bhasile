@@ -1,11 +1,16 @@
 import type { Range, WorkSheet } from "xlsx";
 import * as XLSX from "xlsx";
 
-import { endOfMonthUtcFromDate } from "@/app/utils/date.util";
+import {
+  endOfMonthUtcFromDate,
+  formatMonthLabel,
+  toMonthKey,
+} from "@/app/utils/date.util";
 import { DomainError } from "@/app/utils/domain-error.util";
 import {
   buildLabelLookup,
   decodeSheetRange,
+  getCellNumberOrText,
   getCellValue,
   normalizeCellValue,
 } from "@/utils-server/xlsx.server.util";
@@ -69,23 +74,29 @@ function parseSheet(sheet: WorkSheet): RmuBlock[] {
       getCellValue(sheet, row, departementCol)
     );
     if (blockName) {
-      block = {
-        name: blockName,
-        isRegionTotal: header.isRegionTotal,
-        cells: [],
-      };
-      blocks.push(block);
+      block = { name: blockName, cells: [], unknownLabels: [] };
+      if (!header.isRegionTotal) {
+        blocks.push(block);
+      }
     }
 
-    const categorie = categorieKeyByLabel.get(
-      normalizeCellValue(getCellValue(sheet, row, categorieCol)).toLowerCase()
-    );
-    if (!categorie || !block) {
+    const label = normalizeCellValue(getCellValue(sheet, row, categorieCol));
+    if (!label) {
+      continue;
+    }
+    if (!block) {
+      throw new DomainError(
+        `Ligne ${row + 1} : « ${label} » n’est rattachée à aucun département. Le nom du département doit être sur la première ligne de son bloc`
+      );
+    }
+    const categorie = categorieKeyByLabel.get(label.toLowerCase());
+    if (!categorie) {
+      block.unknownLabels.push(label);
       continue;
     }
 
     for (const { col, date } of header.monthColumns) {
-      const value = getCellValue(sheet, row, col);
+      const value = getCellNumberOrText(sheet, row, col);
       if (normalizeCellValue(value)) {
         block.cells.push({ categorie, date, value });
       }
@@ -120,14 +131,23 @@ function readHeaderInfo(
   }
 
   const monthColumns: HeaderInfo["monthColumns"] = [];
+  const monthKeys = new Set<string>();
   for (let col = firstMonthCol; col < cumulCol; col++) {
     const raw = getCellValue(sheet, row, col);
+    const cellAddress = XLSX.utils.encode_cell({ r: row, c: col });
     if (typeof raw !== "number") {
       throw new DomainError(
-        `En-tête de mois invalide (ligne ${row + 1}, colonne ${col + 1}) : « ${normalizeCellValue(raw)} » n’est pas une date`
+        `En-tête de mois invalide (cellule ${cellAddress}) : « ${normalizeCellValue(raw)} » n’est pas une date`
       );
     }
-    monthColumns.push({ col, date: excelSerialToMonthEnd(raw) });
+    const date = excelSerialToMonthEnd(raw);
+    if (monthKeys.has(toMonthKey(date))) {
+      throw new DomainError(
+        `En-tête de mois invalide (cellule ${cellAddress}) : ${formatMonthLabel(date)} figure déjà dans une autre colonne`
+      );
+    }
+    monthKeys.add(toMonthKey(date));
+    monthColumns.push({ col, date });
   }
 
   let isRegionTotal = false;
@@ -138,8 +158,11 @@ function readHeaderInfo(
   return { monthColumns, isRegionTotal };
 }
 
+// Arrondi au jour : SheetJS décale les dates des .ods du fuseau du serveur
 const excelSerialToMonthEnd = (serial: number): Date =>
-  endOfMonthUtcFromDate(new Date(EXCEL_EPOCH_UTC_MS + serial * DAY_MS));
+  endOfMonthUtcFromDate(
+    new Date(EXCEL_EPOCH_UTC_MS + Math.round(serial) * DAY_MS)
+  );
 
 type HeaderInfo = {
   monthColumns: { col: number; date: Date }[];
@@ -155,11 +178,11 @@ export type RmuCategorieKey =
 export type RmuCell = {
   categorie: RmuCategorieKey;
   date: Date;
-  value: unknown;
+  value: number | string;
 };
 
 export type RmuBlock = {
   name: string;
-  isRegionTotal: boolean;
   cells: RmuCell[];
+  unknownLabels: string[];
 };

@@ -52,24 +52,6 @@ describe("validateRmuBlocks", () => {
     ]);
   });
 
-  it("ignore les blocs « Total Région »", () => {
-    // GIVEN
-    const total = createRmuBlock({
-      name: "Hauts-de-France",
-      isRegionTotal: true,
-    });
-
-    // WHEN
-    const validation = validateRmuBlocks([total], numeroByName);
-
-    // THEN
-    expect(validation).toEqual({
-      rmus: [],
-      departements: [],
-      errors: [],
-    });
-  });
-
   it("corrige les fautes connues dans le nom du département", () => {
     // GIVEN
     const block = createRmuBlock({ name: "Seine-St-Denis" });
@@ -90,7 +72,9 @@ describe("validateRmuBlocks", () => {
         createRmuCell({ value: "NC" }),
         createRmuCell({ date: FEVRIER_2025, value: 2.5 }),
         createRmuCell({ categorie: "misesEnDemeure", value: -3 }),
+        createRmuCell({ categorie: "referesExecutes", value: "#DIV/0!" }),
       ],
+      unknownLabels: ["Nombre de référés mesures utiles exécuté"],
     });
 
     // WHEN
@@ -103,9 +87,11 @@ describe("validateRmuBlocks", () => {
         key: "Atlantide",
         issues: [
           "département « Atlantide » inconnu",
+          "ligne inconnue : « Nombre de référés mesures utiles exécuté »",
           "Nombre de référés mesures utiles engagés en janvier 2025 : « NC » n’est pas un entier positif ou nul",
           "Nombre de référés mesures utiles engagés en février 2025 : « 2.5 » n’est pas un entier positif ou nul",
           "Nombre de mises en demeure du préfet de quitter les lieux en janvier 2025 : « -3 » n’est pas un entier positif ou nul",
+          "Nombre de référés mesures utiles exécutés en janvier 2025 : « #DIV/0! » n’est pas un entier positif ou nul",
         ],
       },
     ]);

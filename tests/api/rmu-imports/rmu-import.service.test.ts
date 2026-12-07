@@ -43,7 +43,6 @@ const validBlocks = [
   createRmuBlock({
     cells: [createRmuCell(), createRmuCell({ date: FEVRIER_2025 })],
   }),
-  createRmuBlock({ name: "Hauts-de-France", isRegionTotal: true }),
 ];
 
 describe("rmu-import.service", () => {
@@ -66,11 +65,12 @@ describe("rmu-import.service", () => {
     expect(mockSaveRmuImport).not.toHaveBeenCalled();
   });
 
-  it("liste les erreurs sans simuler de changement", async () => {
+  it("liste les erreurs sans simuler de changement, en comptant les départements en erreur", async () => {
     mockLoadRmuFile.mockReturnValue([createRmuBlock({ name: "Atlantide" })]);
 
     const preview = await previewRmuImport(file);
 
+    expect(preview.summary).toBe("1 département dans le fichier");
     expect(preview.changes).toEqual([]);
     expect(preview.errors).toEqual([
       { key: "Atlantide", issues: ["département « Atlantide » inconnu"] },
@@ -88,9 +88,7 @@ describe("rmu-import.service", () => {
   });
 
   it("refuse un fichier sans aucune donnée de département", async () => {
-    mockLoadRmuFile.mockReturnValue([
-      createRmuBlock({ name: "Hauts-de-France", isRegionTotal: true }),
-    ]);
+    mockLoadRmuFile.mockReturnValue([createRmuBlock({ cells: [] })]);
 
     await expect(applyRmuImport(file)).rejects.toMatchObject({ status: 400 });
     expect(mockSaveRmuImport).not.toHaveBeenCalled();
