@@ -16,7 +16,8 @@ export const readLinkedFaqDocuments = async (): Promise<LinkedFaqDocument[]> =>
       href: faqDocument.fileUpload
         ? await getDownloadLink(
             process.env.S3_BUCKET_NAME!,
-            faqDocument.fileUpload.key
+            faqDocument.fileUpload.key,
+            faqDocument.fileUpload.originalName
           )
         : faqDocument.url!,
     }))

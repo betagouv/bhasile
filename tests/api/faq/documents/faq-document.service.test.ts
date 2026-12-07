@@ -1,4 +1,7 @@
-import { createFaqDocumentValues } from "tests/test-utils/factories/faq-document.factory";
+import {
+  createFaqDocumentApiRead,
+  createFaqDocumentValues,
+} from "tests/test-utils/factories/faq-document.factory";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -7,20 +10,22 @@ import {
 } from "@/app/api/faq/documents/faq-document.service";
 
 const mockFindFaqDocument = vi.fn();
+const mockFindFaqDocuments = vi.fn();
 const mockFindUnattachedFile = vi.fn();
 const mockCreateFaqDocument = vi.fn();
 const mockDeleteFaqDocument = vi.fn();
-const mockRemoveStoredFile = vi.fn();
+const mockDeleteFile = vi.fn();
 
 vi.mock("@/app/api/faq/documents/faq-document.repository", () => ({
   findFaqDocument: (...args: unknown[]) => mockFindFaqDocument(...args),
+  findFaqDocuments: () => mockFindFaqDocuments(),
   findUnattachedFile: (...args: unknown[]) => mockFindUnattachedFile(...args),
   createFaqDocument: (...args: unknown[]) => mockCreateFaqDocument(...args),
   deleteFaqDocument: (...args: unknown[]) => mockDeleteFaqDocument(...args),
 }));
 
 vi.mock("@/app/api/files/file.service", () => ({
-  removeStoredFile: (...args: unknown[]) => mockRemoveStoredFile(...args),
+  deleteFile: (...args: unknown[]) => mockDeleteFile(...args),
 }));
 
 const linkValues = createFaqDocumentValues({
@@ -32,6 +37,7 @@ describe("faq-document.service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFindUnattachedFile.mockResolvedValue({ id: 1 });
+    mockFindFaqDocuments.mockResolvedValue([]);
     mockFindFaqDocument.mockResolvedValue({
       fileUpload: { key: "arrete.odt" },
     });
@@ -63,10 +69,29 @@ describe("faq-document.service", () => {
     expect(mockCreateFaqDocument).toHaveBeenCalledWith(linkValues);
   });
 
-  it("supprime le fichier avec le document", async () => {
+  it("range le document sous les bloc, onglet et section existants saisis autrement", async () => {
+    mockFindFaqDocuments.mockResolvedValue([createFaqDocumentApiRead()]);
+
+    await addFaqDocument(
+      createFaqDocumentValues({
+        block: "modeles",
+        tab: "Actes Administratifs",
+        section: "Structures autorisées.",
+      })
+    );
+
+    expect(mockCreateFaqDocument).toHaveBeenCalledWith(
+      createFaqDocumentValues()
+    );
+  });
+
+  it("supprime le fichier S3 après le document", async () => {
     await removeFaqDocument(3);
 
-    expect(mockRemoveStoredFile).toHaveBeenCalledWith("arrete.odt");
     expect(mockDeleteFaqDocument).toHaveBeenCalledWith(3);
+    expect(mockDeleteFile.mock.calls[0][1]).toBe("arrete.odt");
+    expect(mockDeleteFaqDocument.mock.invocationCallOrder[0]).toBeLessThan(
+      mockDeleteFile.mock.invocationCallOrder[0]
+    );
   });
 });

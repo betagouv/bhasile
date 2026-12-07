@@ -11,7 +11,9 @@ export const faqDocumentApiWriteSchema = z
     section: requiredText("La section est requise").nullable(),
     label: requiredText("Le libellé est requis"),
     url: z
-      .httpUrl({ error: "Saisissez un lien commençant par https://" })
+      .httpUrl({
+        error: "Saisissez un lien commençant par http:// ou https://",
+      })
       .nullable(),
     fileUpload: fileApiSchema
       .pick({ key: true, originalName: true, fileSize: true })

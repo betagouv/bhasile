@@ -174,13 +174,19 @@ export const deleteFile = async (
 
 export const getDownloadLink = async (
   bucketName: string,
-  fileName: string
+  fileName: string,
+  downloadName?: string
 ): Promise<string> => {
   try {
     return getMinioClient().presignedGetObject(
       bucketName,
       fileName,
-      FILE_UPLOAD_EXPIRATION_DELAY
+      FILE_UPLOAD_EXPIRATION_DELAY,
+      downloadName
+        ? {
+            "response-content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(downloadName)}`,
+          }
+        : {}
     );
   } catch (error) {
     console.error(error);
@@ -246,9 +252,8 @@ export const getFileWithParents = async (
   return findOneByKeyWithParents(key);
 };
 
-export const removeStoredFile = async (
+export const deleteFileByStorageKey = async (
   key: string
 ): Promise<FileUpload | null> => {
-  await deleteFile(process.env.S3_BUCKET_NAME!, key);
   return deleteOneByKey(key);
 };

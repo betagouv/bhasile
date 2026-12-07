@@ -130,7 +130,7 @@ export const FaqDocumentModal = ({
       {isExternalLink ? (
         <Input
           label="Adresse du lien"
-          hintText="Adresse complète, commençant par https://"
+          hintText="Adresse complète, commençant par http:// ou https://"
           nativeInputProps={register("url")}
           state={errors.url ? "error" : "default"}
           stateRelatedMessage={errors.url?.message}
@@ -141,6 +141,7 @@ export const FaqDocumentModal = ({
             Fichier
           </p>
           <FileUploadBox
+            key={openCount}
             value={fileField.value ?? undefined}
             onUpload={({ key, originalName, fileSize }) =>
               fileField.onChange({ key, originalName, fileSize })

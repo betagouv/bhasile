@@ -1,5 +1,6 @@
-import { removeStoredFile } from "@/app/api/files/file.service";
+import { deleteFile } from "@/app/api/files/file.service";
 import { DomainError } from "@/app/utils/domain-error.util";
+import { normalizeWords } from "@/app/utils/string.util";
 import {
   FaqDocumentApiRead,
   FaqDocumentApiWrite,
@@ -24,7 +25,9 @@ export const addFaqDocument = async (
   if (fileKey && !(await findUnattachedFile(fileKey))) {
     throw new DomainError("Ce fichier ne peut pas être rattaché", 422);
   }
-  await createFaqDocument(input);
+  await createFaqDocument(
+    alignOnExistingNames(input, await findFaqDocuments())
+  );
 };
 
 export const removeFaqDocument = async (id: number): Promise<void> => {
@@ -32,8 +35,42 @@ export const removeFaqDocument = async (id: number): Promise<void> => {
   if (!faqDocument) {
     throw faqDocumentNotFound();
   }
-  if (faqDocument.fileUpload) {
-    await removeStoredFile(faqDocument.fileUpload.key);
-  }
   await deleteFaqDocument(id);
+  if (faqDocument.fileUpload) {
+    await deleteFile(process.env.S3_BUCKET_NAME!, faqDocument.fileUpload.key);
+  }
 };
+
+const alignOnExistingNames = (
+  input: FaqDocumentApiWrite,
+  faqDocuments: FaqDocumentApiRead[]
+): FaqDocumentApiWrite => {
+  const block = findSameName(
+    faqDocuments.map((faqDocument) => faqDocument.block),
+    input.block
+  );
+  const blockDocuments = faqDocuments.filter(
+    (faqDocument) => faqDocument.block === block
+  );
+  const tab = findSameName(
+    blockDocuments.map((faqDocument) => faqDocument.tab),
+    input.tab
+  );
+  const section =
+    input.section &&
+    findSameName(
+      blockDocuments.flatMap((faqDocument) =>
+        faqDocument.tab === tab && faqDocument.section
+          ? [faqDocument.section]
+          : []
+      ),
+      input.section
+    );
+
+  return { ...input, block, tab, section };
+};
+
+const findSameName = (existingNames: string[], name: string): string =>
+  existingNames.find(
+    (existingName) => normalizeWords(existingName) === normalizeWords(name)
+  ) ?? name;
