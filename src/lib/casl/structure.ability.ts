@@ -4,7 +4,16 @@ import { accessibleBy } from "@casl/prisma";
 import type { Prisma, Structure } from "@/generated/prisma/client";
 import { SessionPermissions, SessionUser } from "@/types/global";
 
-import { AppAbility, defineAbilityFor, NO_RECORD_WHERE } from "./rules";
+import {
+  AppAbility,
+  defineAbilityFor,
+  isAgent,
+  NO_RECORD_WHERE,
+} from "./rules";
+
+export const canSeeOperateurNotice = (
+  user: SessionPermissions | undefined
+): boolean => user !== undefined && !user.isSuperAdmin && !isAgent(user);
 
 export const getReadableStructureWhere = (
   user: SessionUser | undefined

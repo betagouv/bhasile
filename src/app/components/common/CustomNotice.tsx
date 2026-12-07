@@ -7,7 +7,10 @@ export const CustomNotice = ({
   severity,
   className,
   description,
+  onClose,
 }: Props): ReactElement => {
+  const closableProps = onClose ? { isClosable: true as const, onClose } : {};
+
   return (
     <Notice
       severity={severity}
@@ -18,6 +21,7 @@ export const CustomNotice = ({
         className
       )}
       description={description}
+      {...closableProps}
     />
   );
 };
@@ -26,4 +30,5 @@ type Props = {
   severity: "info" | "warning" | "alert";
   className?: string;
   description: ReactNode;
+  onClose?: () => void;
 };
