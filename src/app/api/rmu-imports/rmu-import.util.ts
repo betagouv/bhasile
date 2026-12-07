@@ -20,14 +20,12 @@ export const validateRmuBlocks = (
   const validation: RmuValidation = {
     rmus: [],
     departements: [],
-    ignoredTotals: [],
     errors: [],
   };
   const seenNumeros = new Set<string>();
 
   for (const block of blocks) {
     if (block.isRegionTotal) {
-      validation.ignoredTotals.push(block.name);
       continue;
     }
 
@@ -80,7 +78,6 @@ export const validateRmuBlocks = (
 export const describeRmuChanges = ({
   rmus,
   departements,
-  ignoredTotals,
   existingRmus,
 }: RmuChanges): string[] => {
   const existingKeys = new Set(existingRmus.map(toRmuKey));
@@ -92,11 +89,6 @@ export const describeRmuChanges = ({
     `Départements : ${departements.join(", ")}`,
     `${formatPlural(created, "relevé")} ${pluralize(created, "mensuel")} ${pluralize(created, "créé")}`,
     `${formatPlural(updated, "relevé")} ${pluralize(updated, "mensuel")} mis à jour`,
-    ...(ignoredTotals.length > 0
-      ? [
-          `${formatPlural(ignoredTotals.length, "bloc")} « Total Région » ${pluralize(ignoredTotals.length, "ignoré")} : ${ignoredTotals.join(", ")}`,
-        ]
-      : []),
   ];
 };
 
@@ -140,7 +132,6 @@ type RmuPeriod = { first: Date; last: Date };
 type RmuValidation = {
   rmus: RmuRecord[];
   departements: string[];
-  ignoredTotals: string[];
   errors: ImportError[];
 };
 

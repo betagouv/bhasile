@@ -60,7 +60,6 @@ describe("rmu-import.service", () => {
         "Départements : Aisne",
         "2 relevés mensuels créés",
         "0 relevé mensuel mis à jour",
-        "1 bloc « Total Région » ignoré : Hauts-de-France",
       ],
       errors: [],
     });

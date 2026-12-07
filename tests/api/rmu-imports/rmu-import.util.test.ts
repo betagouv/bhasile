@@ -52,7 +52,7 @@ describe("validateRmuBlocks", () => {
     ]);
   });
 
-  it("ignore les blocs « Total Région » sans les signaler en erreur", () => {
+  it("ignore les blocs « Total Région »", () => {
     // GIVEN
     const total = createRmuBlock({
       name: "Hauts-de-France",
@@ -66,7 +66,6 @@ describe("validateRmuBlocks", () => {
     expect(validation).toEqual({
       rmus: [],
       departements: [],
-      ignoredTotals: ["Hauts-de-France"],
       errors: [],
     });
   });
@@ -131,7 +130,7 @@ describe("validateRmuBlocks", () => {
 });
 
 describe("describeRmuChanges", () => {
-  it("décrit la période, les départements, les créations, mises à jour et totaux ignorés", () => {
+  it("décrit la période, les départements, les créations et les mises à jour", () => {
     // GIVEN
     const rmus = [
       { departementNumero: "02", date: JANVIER_2025 },
@@ -149,7 +148,6 @@ describe("describeRmuChanges", () => {
     const changes = describeRmuChanges({
       rmus,
       departements: ["Aisne", "Nord"],
-      ignoredTotals: ["Hauts-de-France"],
       existingRmus: [{ departementNumero: "02", date: JANVIER_2025 }],
     });
 
@@ -159,7 +157,6 @@ describe("describeRmuChanges", () => {
       "Départements : Aisne, Nord",
       "2 relevés mensuels créés",
       "1 relevé mensuel mis à jour",
-      "1 bloc « Total Région » ignoré : Hauts-de-France",
     ]);
   });
 });
