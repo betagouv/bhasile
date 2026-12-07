@@ -11,6 +11,8 @@ import {
   FaqCategoryFormValues,
 } from "@/schemas/forms/base/faq.schema";
 
+import { CockpitModal } from "../../_components/CockpitModal";
+
 export const FaqCategoryRenameModal = ({
   category,
   openCount,
@@ -38,18 +40,12 @@ export const FaqCategoryRenameModal = ({
   });
 
   return (
-    <faqCategoryRenameModal.Component
+    <CockpitModal
+      modal={faqCategoryRenameModal}
       title="Renommer la catégorie"
-      buttons={[
-        { doClosesModal: true, children: "Annuler", type: "button" },
-        {
-          doClosesModal: false,
-          children: "Renommer",
-          type: "button",
-          disabled: isSaving,
-          onClick: submit,
-        },
-      ]}
+      confirmLabel="Renommer"
+      isSaving={isSaving}
+      onConfirm={submit}
     >
       <Input
         label="Nom de la catégorie"
@@ -58,7 +54,7 @@ export const FaqCategoryRenameModal = ({
         state={errors.newCategory ? "error" : "default"}
         stateRelatedMessage={errors.newCategory?.message}
       />
-    </faqCategoryRenameModal.Component>
+    </CockpitModal>
   );
 };
 

@@ -11,7 +11,7 @@ export const groupByAlphabetical = <T, K extends string | null>(
       items: items.filter((item) => getKey(item) === key),
     }));
 
-export type Group<T, K extends string | null = string> = {
+type Group<T, K extends string | null = string> = {
   key: K;
   items: T[];
 };

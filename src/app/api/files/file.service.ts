@@ -246,15 +246,9 @@ export const getFileWithParents = async (
   return findOneByKeyWithParents(key);
 };
 
-export const deleteFileByStorageKey = async (
-  key: string
-): Promise<FileUpload | null> => {
-  return deleteOneByKey(key);
-};
-
 export const removeStoredFile = async (
   key: string
 ): Promise<FileUpload | null> => {
   await deleteFile(process.env.S3_BUCKET_NAME!, key);
-  return deleteFileByStorageKey(key);
+  return deleteOneByKey(key);
 };

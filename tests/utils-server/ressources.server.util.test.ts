@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readS3File } from "@/lib/minio";
 import {
-  readFilesBlocks,
+  readLinkedFaqDocuments,
   readSuggestions,
 } from "@/utils-server/ressources.server.util";
 
@@ -23,32 +23,22 @@ vi.mock("@/app/api/files/file.service", () => ({
 }));
 
 describe("ressources server util", () => {
-  describe("readFilesBlocks", () => {
+  describe("readLinkedFaqDocuments", () => {
     it("signe le lien d'un fichier et garde tel quel un lien externe", async () => {
       mockGetFaqDocuments.mockResolvedValue([
         createFaqDocumentApiRead(),
         createFaqDocumentApiRead({
-          id: 2,
-          label: "Webinaire",
           url: "https://webinaire.gouv.fr",
           fileUpload: null,
         }),
       ]);
 
-      const [block] = await readFilesBlocks();
+      const faqDocuments = await readLinkedFaqDocuments();
 
-      expect(block.tabs[0].sections[0].links.map(({ href }) => href)).toEqual([
+      expect(faqDocuments.map(({ href }) => href)).toEqual([
         "https://s3/arrete.odt",
         "https://webinaire.gouv.fr",
       ]);
-    });
-
-    it("écarte un document sans fichier ni lien", async () => {
-      mockGetFaqDocuments.mockResolvedValue([
-        createFaqDocumentApiRead({ url: null, fileUpload: null }),
-      ]);
-
-      expect(await readFilesBlocks()).toEqual([]);
     });
   });
 

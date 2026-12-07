@@ -3,6 +3,12 @@ import {
   FaqDocumentApiWrite,
 } from "@/schemas/api/faq-document.schema";
 
+const FILE_UPLOAD = {
+  key: "arrete.odt",
+  originalName: "arrete.odt",
+  fileSize: 1024,
+};
+
 export const createFaqDocumentValues = (
   overrides: Partial<FaqDocumentApiWrite> = {}
 ): FaqDocumentApiWrite => ({
@@ -11,7 +17,7 @@ export const createFaqDocumentValues = (
   section: "Structures autorisées",
   label: "Arrêté d’autorisation",
   url: null,
-  fileUpload: { key: "arrete.odt", originalName: "arrete.odt", fileSize: 1024 },
+  fileUpload: FILE_UPLOAD,
   ...overrides,
 });
 
@@ -20,6 +26,6 @@ export const createFaqDocumentApiRead = (
 ): FaqDocumentApiRead => ({
   id: 1,
   ...createFaqDocumentValues(),
-  fileUpload: { key: "arrete.odt", originalName: "arrete.odt", fileSize: 1024 },
+  fileUpload: FILE_UPLOAD,
   ...overrides,
 });

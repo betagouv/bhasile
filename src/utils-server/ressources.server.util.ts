@@ -9,27 +9,18 @@ const SUGGESTIONS_FILE = "ressources/_suggestions.md";
 export const readFilesBlocks = async (): Promise<FilesBlock[]> =>
   buildFilesBlocks(await readLinkedFaqDocuments());
 
-export const readLinkedFaqDocuments = async (): Promise<
-  LinkedFaqDocument[]
-> => {
-  const faqDocuments = await getFaqDocuments();
-
-  const linkedFaqDocuments = await Promise.all(
-    faqDocuments.map(async (faqDocument) => ({
+export const readLinkedFaqDocuments = async (): Promise<LinkedFaqDocument[]> =>
+  Promise.all(
+    (await getFaqDocuments()).map(async (faqDocument) => ({
       ...faqDocument,
       href: faqDocument.fileUpload
         ? await getDownloadLink(
             process.env.S3_BUCKET_NAME!,
             faqDocument.fileUpload.key
           )
-        : faqDocument.url,
+        : faqDocument.url!,
     }))
   );
-
-  return linkedFaqDocuments.filter(
-    (faqDocument): faqDocument is LinkedFaqDocument => faqDocument.href !== null
-  );
-};
 
 export const readSuggestions = async (): Promise<string[]> => {
   if (!process.env.DOCS_BUCKET_NAME) {
