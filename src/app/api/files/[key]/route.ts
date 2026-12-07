@@ -14,12 +14,11 @@ import { SessionUser } from "@/types/global";
 import type { FileWithParents } from "../file.db.type";
 import {
   authorizeFileAccess,
-  deleteFile,
-  deleteFileByStorageKey,
   getDownloadLink,
   getFileWithParents,
   getInlineLink,
   getPrincipal,
+  removeStoredFile,
 } from "../file.service";
 
 const getFileAccess = async (
@@ -125,9 +124,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    await deleteFile(process.env.S3_BUCKET_NAME!, key);
-
-    const deletedFile = await deleteFileByStorageKey(key);
+    const deletedFile = await removeStoredFile(key);
 
     return NextResponse.json(deletedFile);
   } catch (error) {

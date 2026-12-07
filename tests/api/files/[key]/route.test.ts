@@ -12,8 +12,7 @@ const mockAuthorizeTarificationDocument = vi.fn();
 const mockRecordTarificationDocumentOpening = vi.fn();
 const mockGetDownloadLink = vi.fn();
 const mockGetInlineLink = vi.fn();
-const mockDeleteFile = vi.fn();
-const mockDeleteFileByStorageKey = vi.fn();
+const mockRemoveStoredFile = vi.fn();
 
 vi.mock("next-auth", () => ({
   getServerSession: (...args: unknown[]) => mockGetServerSession(...args),
@@ -33,13 +32,10 @@ vi.mock("@/app/api/tarifications/tarification.service", () => ({
 vi.mock("@/app/api/files/file.service", () => ({
   getPrincipal: (...args: unknown[]) => mockGetPrincipal(...args),
   getFileWithParents: (...args: unknown[]) => mockGetFileWithParents(...args),
-  authorizeFileAccess: (...args: unknown[]) =>
-    mockAuthorizeFileAccess(...args),
+  authorizeFileAccess: (...args: unknown[]) => mockAuthorizeFileAccess(...args),
   getDownloadLink: (...args: unknown[]) => mockGetDownloadLink(...args),
   getInlineLink: (...args: unknown[]) => mockGetInlineLink(...args),
-  deleteFile: (...args: unknown[]) => mockDeleteFile(...args),
-  deleteFileByStorageKey: (...args: unknown[]) =>
-    mockDeleteFileByStorageKey(...args),
+  removeStoredFile: (...args: unknown[]) => mockRemoveStoredFile(...args),
 }));
 
 const linkedFile = {
@@ -62,7 +58,9 @@ describe("GET /api/files/[key]", () => {
     // GIVEN
     mockGetFileWithParents.mockResolvedValueOnce(linkedFile);
     mockAuthorizeFileAccess.mockReturnValueOnce(true);
-    mockGetDownloadLink.mockResolvedValueOnce("https://s3.example.com/test.pdf");
+    mockGetDownloadLink.mockResolvedValueOnce(
+      "https://s3.example.com/test.pdf"
+    );
 
     const request = new NextRequest(
       "http://localhost/api/files/test.pdf?getLink=1"
@@ -212,7 +210,9 @@ describe("GET /api/files/[key]", () => {
     mockGetInlineLink.mockResolvedValueOnce("https://s3.example.com/inline");
 
     const response = await GET(
-      new NextRequest("http://localhost/api/files/test.pdf?getLink=1&inline=true")
+      new NextRequest(
+        "http://localhost/api/files/test.pdf?getLink=1&inline=true"
+      )
     );
 
     expect(await response.json()).toEqual({
@@ -236,7 +236,9 @@ describe("GET /api/files/[key]", () => {
     mockGetDownloadLink.mockResolvedValueOnce("https://s3.example.com/x");
 
     await GET(
-      new NextRequest("http://localhost/api/files/test.pdf?getLink=1&inline=true")
+      new NextRequest(
+        "http://localhost/api/files/test.pdf?getLink=1&inline=true"
+      )
     );
 
     expect(mockGetInlineLink).not.toHaveBeenCalled();
@@ -313,7 +315,7 @@ describe("DELETE /api/files/[key]", () => {
     // THEN
     expect(response.status).toBe(404);
     expect(mockAuthorizeFileAccess).not.toHaveBeenCalled();
-    expect(mockDeleteFile).not.toHaveBeenCalled();
+    expect(mockRemoveStoredFile).not.toHaveBeenCalled();
   });
 
   it("retourne 404 sur la suppression à un utilisateur non autorisé pour ne pas révéler l'existence du fichier", async () => {
@@ -330,16 +332,14 @@ describe("DELETE /api/files/[key]", () => {
 
     // THEN
     expect(response.status).toBe(404);
-    expect(mockDeleteFile).not.toHaveBeenCalled();
-    expect(mockDeleteFileByStorageKey).not.toHaveBeenCalled();
+    expect(mockRemoveStoredFile).not.toHaveBeenCalled();
   });
 
   it("supprime le fichier quand l'utilisateur est autorisé", async () => {
     // GIVEN
     mockGetFileWithParents.mockResolvedValueOnce(linkedFile);
     mockAuthorizeFileAccess.mockReturnValueOnce(true);
-    mockDeleteFile.mockResolvedValueOnce(undefined);
-    mockDeleteFileByStorageKey.mockResolvedValueOnce(linkedFile);
+    mockRemoveStoredFile.mockResolvedValueOnce(linkedFile);
 
     const request = new NextRequest("http://localhost/api/files/test.pdf", {
       method: "DELETE",
@@ -350,15 +350,14 @@ describe("DELETE /api/files/[key]", () => {
 
     // THEN
     expect(response.status).toBe(200);
-    expect(mockDeleteFile).toHaveBeenCalled();
-    expect(mockDeleteFileByStorageKey).toHaveBeenCalledWith("test.pdf");
+    expect(mockRemoveStoredFile).toHaveBeenCalledWith("test.pdf");
   });
 
   it("retourne 500 quand la suppression échoue", async () => {
     // GIVEN
     mockGetFileWithParents.mockResolvedValueOnce(linkedFile);
     mockAuthorizeFileAccess.mockReturnValueOnce(true);
-    mockDeleteFile.mockRejectedValueOnce(new Error("S3 error"));
+    mockRemoveStoredFile.mockRejectedValueOnce(new Error("S3 error"));
 
     const request = new NextRequest("http://localhost/api/files/test.pdf", {
       method: "DELETE",
@@ -372,6 +371,5 @@ describe("DELETE /api/files/[key]", () => {
     expect(await response.json()).toEqual({
       error: "Erreur lors de la suppression du fichier",
     });
-    expect(mockDeleteFileByStorageKey).not.toHaveBeenCalled();
   });
 });

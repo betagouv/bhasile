@@ -1,6 +1,8 @@
+import { createFaqDocumentApiRead } from "tests/test-utils/factories/faq-document.factory";
 import { describe, expect, it } from "vitest";
 
 import {
+  buildFilesBlocks,
   countLinks,
   filterBlocks,
   filterFaqBlock,
@@ -272,6 +274,52 @@ describe("ressources.util", () => {
       const totalLinksCount = countLinks(sampleFilesTab);
 
       expect(totalLinksCount).toBe(2);
+    });
+  });
+
+  describe("buildFilesBlocks", () => {
+    const linkDocument = (
+      overrides: Parameters<typeof createFaqDocumentApiRead>[0] = {}
+    ) => ({ ...createFaqDocumentApiRead(overrides), href: "/lien" });
+
+    it("range les documents par bloc, onglet et section, dans l'ordre alphabétique", () => {
+      const blocks = buildFilesBlocks([
+        linkDocument({ id: 1, tab: "Documents financiers", section: null }),
+        linkDocument({ id: 2, tab: "Campagne de tarification" }),
+        linkDocument({ id: 3, tab: "Documents financiers" }),
+      ]);
+
+      expect(blocks.map(({ title }) => title)).toEqual(["Modèles"]);
+      expect(blocks[0].tabs.map(({ title }) => title)).toEqual([
+        "Campagne de tarification",
+        "Documents financiers",
+      ]);
+      expect(blocks[0].tabs[1].sections.map(({ title }) => title)).toEqual([
+        null,
+        "Structures autorisées",
+      ]);
+    });
+
+    it("donne le format et le poids d'un fichier, mais pas d'un lien externe", () => {
+      const [block] = buildFilesBlocks([
+        linkDocument({ id: 1 }),
+        linkDocument({
+          id: 2,
+          url: "https://webinaire.gouv.fr",
+          fileUpload: null,
+        }),
+      ]);
+
+      expect(block.tabs[0].sections[0].links.map(({ file }) => file)).toEqual([
+        { extension: "ODT", bytes: 1024 },
+        null,
+      ]);
+    });
+
+    it("rend un document trouvable par les titres de son bloc, de son onglet et de sa section", () => {
+      const blocks = buildFilesBlocks([linkDocument()]);
+
+      expect(filterBlocks(blocks, "modeles autorisees arrete")).toHaveLength(1);
     });
   });
 });

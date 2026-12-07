@@ -9,3 +9,18 @@ model Faq {
 
   @@schema("public")
 }
+
+model FaqDocument {
+  id         Int         @id @default(autoincrement())
+  block      String
+  tab        String
+  section    String?
+  label      String
+  url        String?
+  fileUpload FileUpload?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@schema("public")
+}

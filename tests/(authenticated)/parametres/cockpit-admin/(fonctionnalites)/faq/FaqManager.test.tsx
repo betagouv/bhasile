@@ -1,10 +1,16 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent, { UserEvent } from "@testing-library/user-event";
+import {
+  clickIn as click,
+  expectRequest,
+  getHeadingSection,
+  openDialog,
+  renderWithFetchState,
+} from "tests/test-utils/cockpit-admin-manager.helpers";
 import { createFaqApiItem } from "tests/test-utils/factories/faq.factory";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FaqManager } from "@/app/(authenticated)/(with-menu)/parametres/cockpit-admin/(fonctionnalites)/faq/_components/FaqManager";
-import { FetchStateProvider } from "@/contexts/FetchStateContext";
 import { FaqApiType } from "@/schemas/api/faq.schema";
 
 const mockRefresh = vi.fn();
@@ -20,30 +26,17 @@ const faqItems: FaqApiType[] = [
 ];
 
 const renderManager = (items: FaqApiType[] = faqItems) =>
-  render(
-    <FetchStateProvider>
-      <FaqManager faqItems={items} />
-    </FetchStateProvider>
-  );
+  renderWithFetchState(<FaqManager faqItems={items} />);
 
-const openAddDialog = async (user: UserEvent): Promise<HTMLElement> => {
-  await user.click(
-    screen.getByRole("button", { name: "Ajouter une question" })
-  );
-  return screen.getByRole("dialog", { name: "Ajouter une question" });
-};
+const openAddDialog = (user: UserEvent): Promise<HTMLElement> =>
+  openDialog(user, "Ajouter une question", "Ajouter une question");
 
-const openFromCategory = async (
+const openFromCategory = (
   user: UserEvent,
   action: string,
   dialogName: string
-): Promise<HTMLElement> => {
-  const section = screen
-    .getByRole("heading", { name: "Structures" })
-    .closest("section") as HTMLElement;
-  await user.click(within(section).getByRole("button", { name: action }));
-  return screen.getByRole("dialog", { name: dialogName });
-};
+): Promise<HTMLElement> =>
+  openDialog(user, action, dialogName, getHeadingSection("Structures"));
 
 const fillQuestion = async (
   user: UserEvent,
@@ -52,17 +45,6 @@ const fillQuestion = async (
   await user.type(within(dialog).getByLabelText("Question"), "Une question");
   await user.type(within(dialog).getByLabelText(/Réponse/), "Une réponse");
 };
-
-const click = (user: UserEvent, dialog: HTMLElement, name: string) =>
-  user.click(within(dialog).getByRole("button", { name }));
-
-const expectRequest = (url: string, method: string, body?: object) =>
-  waitFor(() =>
-    expect(global.fetch).toHaveBeenCalledWith(url, {
-      method,
-      body: body && JSON.stringify(body),
-    })
-  );
 
 describe("FaqManager", () => {
   beforeEach(() => {

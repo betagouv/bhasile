@@ -2,10 +2,10 @@ import { ApiError, extractApiError } from "@/app/utils/api-error.util";
 import { FaqCategoryApiUpdate } from "@/schemas/api/faq.schema";
 import { FaqFormValues } from "@/schemas/forms/base/faq.schema";
 
-const sendFaqRequest = async (
+export const sendFaqRequest = async (
   url: string,
   method: "POST" | "PUT" | "DELETE",
-  data?: FaqFormValues | FaqCategoryApiUpdate
+  data?: object
 ): Promise<void> => {
   const response = await fetch(url, {
     method,

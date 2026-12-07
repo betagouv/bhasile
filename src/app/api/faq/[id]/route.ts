@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { editFaqItem, removeFaqItem } from "@/app/api/faq/faq.service";
-import { parseFaqItemId } from "@/app/api/faq/faq.util";
+import { faqItemNotFound, parseFaqId } from "@/app/api/faq/faq.util";
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
 import { assertCockpitAdminAccess } from "@/lib/casl";
 import { getSessionUser } from "@/lib/next-auth/session";
@@ -13,7 +13,7 @@ export async function PUT(
 ) {
   try {
     assertCockpitAdminAccess(await getSessionUser());
-    const id = await parseFaqItemId(params);
+    const id = await parseFaqId(params, faqItemNotFound);
     const input = faqApiWriteSchema.parse(await request.json());
 
     await editFaqItem(id, input);
@@ -32,7 +32,7 @@ export async function DELETE(
 ) {
   try {
     assertCockpitAdminAccess(await getSessionUser());
-    const id = await parseFaqItemId(params);
+    const id = await parseFaqId(params, faqItemNotFound);
 
     await removeFaqItem(id);
 

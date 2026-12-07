@@ -8,6 +8,7 @@ export const unattachedFileWhere = {
   operateurId: null,
   messageId: null,
   tarificationDocument: null,
+  faqDocumentId: null,
 } satisfies Prisma.FileUploadWhereInput;
 
 export const fileWithParentsInclude = {

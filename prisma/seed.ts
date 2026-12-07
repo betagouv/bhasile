@@ -24,7 +24,7 @@ import {
 } from "./seeders/departements.seed";
 import { createDnaList, createDnaStructures } from "./seeders/dna.seed";
 import { createEvenementsIndesirablesGraves } from "./seeders/evenement-indesirable-grave.seed";
-import { getFakeFaqItems } from "./seeders/faq.seed";
+import { getFakeFaqDocuments, getFakeFaqItems } from "./seeders/faq.seed";
 import { createFinessList } from "./seeders/finess.seed";
 import {
   createFakeActualisationFormStepDefinition,
@@ -399,6 +399,11 @@ async function seed(): Promise<void> {
   const faqItems = getFakeFaqItems();
   await prisma.faq.createMany({ data: faqItems });
   console.log(`✅ ${faqItems.length} questions de FAQ créées`);
+  const faqDocuments = getFakeFaqDocuments();
+  for (const faqDocument of faqDocuments) {
+    await prisma.faqDocument.create({ data: faqDocument });
+  }
+  console.log(`✅ ${faqDocuments.length} documents de FAQ créés`);
 
   const tarifsJournaliersCibles = getFakeTarifsJournaliersCibles();
   await prisma.tarifJournalierCible.createMany({

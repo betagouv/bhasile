@@ -49,6 +49,7 @@ const buildFile = (overrides: Partial<FileWithParents>): FileWithParents =>
     operateur: null,
     message: null,
     tarificationDocument: null,
+    faqDocumentId: null,
     ...overrides,
   }) as unknown as FileWithParents;
 
@@ -157,6 +158,14 @@ describe("authorizeFileAccess", () => {
     mockCanDeleteFile.mockReturnValue(true);
 
     expect(authorizeFileAccess(agent, messageFile, "delete")).toBe(false);
+  });
+
+  it("ne traite pas un document de la FAQ comme orphelin", () => {
+    const faqDocumentFile = buildFile({ faqDocumentId: 1 });
+
+    expect(authorizeFileAccess(operateur, faqDocumentFile, "delete")).toBe(
+      false
+    );
   });
 
   it("ne traite pas un fichier de tarification comme orphelin et n'en laisse jamais supprimer", () => {

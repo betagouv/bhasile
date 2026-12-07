@@ -1,8 +1,7 @@
 import { ReactElement } from "react";
 
+import { DownloadLink } from "@/components/DownloadLink";
 import { FilesTab } from "@/types/ressources.type";
-
-import { DownloadLink } from "./DownloadLink";
 
 export const FilesTabPanel = ({ tab }: Props): ReactElement[] => {
   return tab.sections.map((section, index) => (

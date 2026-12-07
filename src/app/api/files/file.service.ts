@@ -39,6 +39,7 @@ const getFileParents = (file: FileWithParents): FileParent[] => {
     [file.operateurId, { operateurId: file.operateurId }],
     [file.messageId, {}],
     [file.tarificationDocument?.id ?? null, {}],
+    [file.faqDocumentId, {}],
   ];
   return parents.flatMap(([parentId, parent]) =>
     parentId == null ? [] : [parent ?? {}]
@@ -249,4 +250,11 @@ export const deleteFileByStorageKey = async (
   key: string
 ): Promise<FileUpload | null> => {
   return deleteOneByKey(key);
+};
+
+export const removeStoredFile = async (
+  key: string
+): Promise<FileUpload | null> => {
+  await deleteFile(process.env.S3_BUCKET_NAME!, key);
+  return deleteFileByStorageKey(key);
 };
