@@ -6,9 +6,7 @@ import { ReactElement } from "react";
 
 import { buildLink } from "@/app/utils/ressources.util";
 import { DownloadLink } from "@/components/DownloadLink";
-import { useCockpitSave } from "@/hooks/useCockpitSave";
-import { useFaqDocuments } from "@/hooks/useFaqDocuments";
-import { useModalTarget } from "@/hooks/useModalTarget";
+import { useCockpitCrud } from "@/hooks/useCockpitCrud";
 import { FaqDocumentFormValues } from "@/schemas/forms/base/faq.schema";
 import { LinkedFaqDocument } from "@/types/ressources.type";
 import { groupByAlphabetical } from "@/utils/group.util";
@@ -19,24 +17,16 @@ import { DeleteModal } from "../../_components/DeleteModal";
 import { FaqDocumentModal } from "./FaqDocumentModal";
 
 export const FaqDocumentManager = ({ faqDocuments }: Props): ReactElement => {
-  const { addFaqDocument, deleteFaqDocument } = useFaqDocuments();
-  const { save, isSaving } = useCockpitSave("faq-documents-save");
-  const addModal = useModalTarget(faqDocumentModal);
-  const deleteModal = useModalTarget<LinkedFaqDocument>(faqDocumentDeleteModal);
-
-  const submitDocument = (values: FaqDocumentFormValues): Promise<boolean> =>
-    save(() => addFaqDocument(values), faqDocumentModal);
-
-  const confirmDelete = (): Promise<boolean> =>
-    save(
-      () => deleteFaqDocument(deleteModal.target!.id),
-      faqDocumentDeleteModal
+  const { itemModal, deleteModal, submitItem, confirmDelete, isSaving } =
+    useCockpitCrud<LinkedFaqDocument, FaqDocumentFormValues>(
+      "/api/faq/documents",
+      { item: faqDocumentModal, delete: faqDocumentDeleteModal }
     );
 
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <Button iconId="fr-icon-add-line" onClick={() => addModal.open(null)}>
+        <Button iconId="fr-icon-add-line" onClick={() => itemModal.open(null)}>
           Ajouter un document
         </Button>
       </div>
@@ -81,10 +71,10 @@ export const FaqDocumentManager = ({ faqDocuments }: Props): ReactElement => {
 
       <FaqDocumentModal
         modal={faqDocumentModal}
-        openCount={addModal.openCount}
+        openCount={itemModal.openCount}
         faqDocuments={faqDocuments}
         isSaving={isSaving}
-        onSubmit={submitDocument}
+        onSubmit={submitItem}
       />
       <DeleteModal
         modal={faqDocumentDeleteModal}

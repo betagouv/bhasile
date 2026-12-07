@@ -1,45 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { editFaqItem, removeFaqItem } from "@/app/api/faq/faq.service";
-import { faqItemNotFound, parseFaqId } from "@/app/api/faq/faq.util";
-import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { assertCockpitAdminAccess } from "@/lib/casl";
-import { getSessionUser } from "@/lib/next-auth/session";
+import { faqItemNotFound } from "@/app/api/faq/faq.util";
 import { faqApiWriteSchema } from "@/schemas/api/faq.schema";
+import {
+  cockpitAdminRoute,
+  IdRouteContext,
+  parseIdParam,
+} from "@/utils-server/cockpit-route.server.util";
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    assertCockpitAdminAccess(await getSessionUser());
-    const id = await parseFaqId(params, faqItemNotFound);
-    const input = faqApiWriteSchema.parse(await request.json());
-
-    await editFaqItem(id, input);
-
-    return NextResponse.json("Question mise à jour avec succès", {
-      status: 200,
-    });
-  } catch (error) {
-    return apiErrorResponse(error);
+export const PUT = cockpitAdminRoute(
+  async (request: NextRequest, { params }: IdRouteContext) => {
+    const id = await parseIdParam(params, faqItemNotFound);
+    await editFaqItem(id, faqApiWriteSchema.parse(await request.json()));
+    return NextResponse.json("Question mise à jour avec succès");
   }
-}
+);
 
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    assertCockpitAdminAccess(await getSessionUser());
-    const id = await parseFaqId(params, faqItemNotFound);
-
-    await removeFaqItem(id);
-
-    return NextResponse.json("Question supprimée avec succès", {
-      status: 200,
-    });
-  } catch (error) {
-    return apiErrorResponse(error);
+export const DELETE = cockpitAdminRoute(
+  async (_request: NextRequest, { params }: IdRouteContext) => {
+    await removeFaqItem(await parseIdParam(params, faqItemNotFound));
+    return NextResponse.json("Question supprimée avec succès");
   }
-}
+);

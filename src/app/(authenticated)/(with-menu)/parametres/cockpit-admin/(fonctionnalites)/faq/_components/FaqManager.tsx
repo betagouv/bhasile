@@ -4,8 +4,7 @@ import Button from "@codegouvfr/react-dsfr/Button";
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { ReactElement } from "react";
 
-import { useCockpitSave } from "@/hooks/useCockpitSave";
-import { useFaq } from "@/hooks/useFaq";
+import { sendCockpitRequest, useCockpitCrud } from "@/hooks/useCockpitCrud";
 import { useModalTarget } from "@/hooks/useModalTarget";
 import { FaqApiType } from "@/schemas/api/faq.schema";
 import { FaqFormValues } from "@/schemas/forms/base/faq.schema";
@@ -21,11 +20,11 @@ import {
 import { FaqItemModal } from "./FaqItemModal";
 
 export const FaqManager = ({ faqItems }: Props): ReactElement => {
-  const { addFaqItem, updateFaqItem, deleteFaqItem, renameFaqCategory } =
-    useFaq();
-  const { save, isSaving } = useCockpitSave("faq-save");
-  const itemModal = useModalTarget<FaqApiType>(faqItemModal);
-  const deleteModal = useModalTarget<FaqApiType>(faqDeleteModal);
+  const { itemModal, deleteModal, submitItem, confirmDelete, save, isSaving } =
+    useCockpitCrud<FaqApiType, FaqFormValues>("/api/faq", {
+      item: faqItemModal,
+      delete: faqDeleteModal,
+    });
   const renameModal = useModalTarget<string>(faqCategoryRenameModal);
 
   const categoryGroups = groupByAlphabetical(
@@ -33,23 +32,16 @@ export const FaqManager = ({ faqItems }: Props): ReactElement => {
     (faqItem) => faqItem.category
   );
 
-  const submitFaqItem = (values: FaqFormValues): Promise<boolean> =>
-    save(
-      () =>
-        itemModal.target
-          ? updateFaqItem(itemModal.target.id, values)
-          : addFaqItem(values),
-      faqItemModal
-    );
-
-  const confirmDelete = (): Promise<boolean> =>
-    save(() => deleteFaqItem(deleteModal.target!.id), faqDeleteModal);
-
   const submitCategoryRename = (
     category: string,
     newCategory: string
   ): Promise<boolean> =>
-    save(() => renameFaqCategory({ category, newCategory }));
+    save(() =>
+      sendCockpitRequest("/api/faq/categories", "PUT", {
+        category,
+        newCategory,
+      })
+    );
 
   return (
     <div className="flex flex-col gap-8">
@@ -85,7 +77,7 @@ export const FaqManager = ({ faqItems }: Props): ReactElement => {
         openCount={itemModal.openCount}
         categories={categoryGroups.map(({ key }) => key)}
         isSaving={isSaving}
-        onSubmit={submitFaqItem}
+        onSubmit={submitItem}
       />
       <DeleteModal
         modal={faqDeleteModal}
