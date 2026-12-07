@@ -1,18 +1,17 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { createAnnouncementApiRead } from "tests/test-utils/factories/announcement.factory";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AnnouncementsCarousel } from "@/app/(authenticated)/(with-menu)/_components/AnnouncementsCarousel";
 import { SLIDE_ANIMATION_DURATION_MS } from "@/app/hooks/useCarousel";
-import { DashboardAnnouncement } from "@/types/dashboard.type";
+import { AnnouncementApiRead } from "@/schemas/api/announcement.schema";
 
-const announcements: DashboardAnnouncement[] = [
-  { id: 1, content: "Alpha" },
-  { id: 2, content: "Bravo" },
-  { id: 3, content: "Charlie" },
-];
+const announcements = ["Alpha", "Bravo", "Charlie"].map((content, index) =>
+  createAnnouncementApiRead({ id: index + 1, content })
+);
 
 const renderCarousel = (
-  items: DashboardAnnouncement[] = announcements
+  items: AnnouncementApiRead[] = announcements
 ): ReturnType<typeof render> =>
   render(<AnnouncementsCarousel announcements={items} />);
 
@@ -20,8 +19,10 @@ const getRegion = (): HTMLElement =>
   screen.getByRole("region", { name: "Annonces" });
 
 const activeSlideText = (): string =>
-  screen.getByRole("group").querySelector('[aria-hidden="false"]')
-    ?.textContent ?? "";
+  screen
+    .getByRole("group")
+    .querySelector('[aria-hidden="false"]')
+    ?.textContent?.trim() ?? "";
 
 describe("AnnouncementsCarousel", () => {
   afterEach(() => {
@@ -71,14 +72,16 @@ describe("AnnouncementsCarousel", () => {
     expect(activeSlideText()).toBe("Charlie");
   });
 
-  it("affiche le contenu en texte brut sans interpréter le HTML", () => {
-    renderCarousel([{ id: 1, content: "<strong>Alerte</strong>" }]);
+  it("n'interprète pas le HTML glissé dans le Markdown", () => {
+    renderCarousel([
+      createAnnouncementApiRead({ content: "<strong>Alerte</strong>" }),
+    ]);
 
     expect(activeSlideText()).toBe("<strong>Alerte</strong>");
   });
 
   it("masque les contrôles quand il n'y a qu'une seule annonce", () => {
-    renderCarousel([{ id: 1, content: "Seule" }]);
+    renderCarousel([createAnnouncementApiRead({ content: "Seule" })]);
 
     expect(
       screen.queryByRole("button", { name: "Annonce suivante" })

@@ -34,7 +34,7 @@ export const COCKPIT_SECTIONS: CockpitSection[] = [
           "Publier, modifier ou retirer les messages affichés aux utilisateurs.",
         icon: "fr-icon-megaphone-line",
         href: `${COCKPIT_ADMIN_URL}/annonces`,
-        isEnabled: false,
+        isEnabled: true,
       },
       {
         title: "Campagne d’actualisation",
