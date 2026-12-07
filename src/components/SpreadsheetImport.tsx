@@ -2,7 +2,7 @@
 
 import Alert from "@codegouvfr/react-dsfr/Alert";
 import Button from "@codegouvfr/react-dsfr/Button";
-import { ReactElement, useId, useRef, useState } from "react";
+import { ReactElement, ReactNode, useId, useRef, useState } from "react";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { cn } from "@/app/utils/classname.util";
@@ -214,7 +214,7 @@ const formatMonth = (month: string): string =>
 type Props = {
   endpoint: string;
   label: string;
-  intro: string;
+  intro: ReactNode;
   exampleHref?: string;
   withMonth?: boolean;
 };

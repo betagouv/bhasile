@@ -2,7 +2,7 @@
 
 Référés Mesures Utiles. **Donnée au département** (`Rmu.departementNumero`), pas à la structure : ni résolution DNA, ni pivot `StructureVersion`, ni structure active : on somme les lignes `Rmu` du périmètre.
 
-Source : table `Rmu`, une ligne par département × mois, alimentée par `scripts/recurring-scripts/rmu-fill.ts`.
+Source : table `Rmu`, une ligne par département × mois, alimentée par l’import RMU du cockpit admin ([doc](../../../../../docs/import_rmu.md)).
 
 ## Indicateurs
 

@@ -13,3 +13,16 @@ export function normalizeDepartementName(
     departementName
   );
 }
+
+export const buildDepartementNumeroByName = (
+  departements: { numero: string; name: string }[]
+): Map<string, string> =>
+  new Map(
+    departements.map(({ numero, name }) => [name.trim().toLowerCase(), numero])
+  );
+
+export const findDepartementNumero = (
+  numeroByName: Map<string, string>,
+  value: string | null | undefined
+): string | null =>
+  numeroByName.get(normalizeDepartementName(value).toLowerCase()) ?? null;
