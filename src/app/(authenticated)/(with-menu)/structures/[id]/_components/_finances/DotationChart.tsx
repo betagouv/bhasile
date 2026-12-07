@@ -4,6 +4,8 @@ import { ChartLegend } from "@/app/components/ChartLegend";
 import BarChart from "@/app/components/common/BarChart";
 import { getYearRange } from "@/app/utils/date.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
+import { ChartPeriodNavigation } from "@/components/ChartPeriodNavigation";
+import { usePeriodWindow } from "@/hooks/usePeriodWindow";
 import { BudgetApiType } from "@/schemas/api/budget.schema";
 import { CompletudeStat } from "@/schemas/api/statistique.schema";
 import { getCompletudeChartData } from "@/utils/statistiques.util";
@@ -22,20 +24,16 @@ export const DotationChart = ({
   showIncompleteYears = false,
   renderLabel,
 }: Props): ReactElement => {
-  const { years } =
-    startYear && endYear
-      ? getYearRange({
-          startYear,
-          endYear,
-        })
-      : getYearRange();
+  const { years } = getYearRange({ startYear, endYear });
 
-  const yearsWithBudget = years
-    .map((year) => ({
-      year,
-      budget: budgets?.find((budget) => budget.year === year),
-    }))
-    .reverse();
+  const { visiblePeriods: displayedYears, navigation } = usePeriodWindow(
+    [...years].reverse()
+  );
+
+  const yearsWithBudget = displayedYears.map((year) => ({
+    year,
+    budget: budgets?.find((budget) => budget.year === year),
+  }));
 
   const getPropertySerie = (propertyName: keyof BudgetApiType): number[] =>
     yearsWithBudget.map((budget) => Number(budget.budget?.[propertyName] ?? 0));
@@ -74,19 +72,21 @@ export const DotationChart = ({
   return (
     <ChartWithLegendLayout
       chart={
-        <BarChart
-          data={chartData}
-          options={CHART_OPTIONS}
-          axisYLabel="Montant (€)"
-          incompleteYears={
-            showIncompleteYears ? chartData.incompleteYears : undefined
-          }
-          renderLabel={
-            renderLabel
-              ? (label, index) => renderLabel(label, index, chartData)
-              : undefined
-          }
-        />
+        <ChartPeriodNavigation navigation={navigation}>
+          <BarChart
+            data={chartData}
+            options={CHART_OPTIONS}
+            axisYLabel="Montant (€)"
+            incompleteYears={
+              showIncompleteYears ? chartData.incompleteYears : undefined
+            }
+            renderLabel={
+              renderLabel
+                ? (label, index) => renderLabel(label, index, chartData)
+                : undefined
+            }
+          />
+        </ChartPeriodNavigation>
       }
       legend={
         <>

@@ -5,9 +5,9 @@ import { getCurrentYear } from "@/app/utils/now.util";
 import { START_YEAR, STATS_ACCOUNTED_CLOSED_MAX_YEAR } from "@/constants";
 import { CompletudeStat } from "@/schemas/api/statistique.schema";
 
-import { getYearFromDate } from "./date.util";
+import { formatDate, getYearFromDate } from "./date.util";
 
-const MAX_DISPLAYED_TIME_PERIODS = 10;
+export const MAX_DISPLAYED_TIME_PERIODS = 10;
 
 const isDisplayedYear = (year: number, fromYear: number): boolean =>
   year >= fromYear && year <= getCurrentYear();
@@ -61,7 +61,7 @@ const filterPeriodsByRange = <T extends { date: string | Date }>(
   });
 };
 
-export const getLastDisplayedPeriods = <T extends { date: string | Date }>(
+export const getDisplayedPeriods = <T extends { date: string | Date }>(
   periods: T[],
   fromYear: number = START_YEAR,
   startMonth?: string,
@@ -76,13 +76,40 @@ export const getLastDisplayedPeriods = <T extends { date: string | Date }>(
     timePeriod
   );
 
-  return filteredPeriods
-    .sort(
-      (firstPeriod, secondPeriod) =>
-        new Date(firstPeriod.date).getTime() -
-        new Date(secondPeriod.date).getTime()
-    )
-    .slice(-MAX_DISPLAYED_TIME_PERIODS);
+  return filteredPeriods.sort(
+    (firstPeriod, secondPeriod) =>
+      new Date(firstPeriod.date).getTime() -
+      new Date(secondPeriod.date).getTime()
+  );
+};
+
+export const getYearRangeMonths = (
+  startYear?: number,
+  endYear?: number
+): { startMonth?: string; endMonth?: string } =>
+  startYear && endYear
+    ? { startMonth: `${startYear}-01`, endMonth: `${endYear}-01` }
+    : {};
+
+export const formatPeriodLabel = (
+  date: string | Date,
+  timePeriod: TimePeriod
+): string => {
+  const periodDate = new Date(date);
+
+  if (timePeriod === "byMonth") {
+    return formatDate(periodDate, {
+      month: "short",
+      year: "numeric",
+    }).toLocaleUpperCase();
+  }
+
+  if (timePeriod === "byTrimester") {
+    const quarter = Math.floor(periodDate.getMonth() / 3) + 1;
+    return `T${quarter} ${periodDate.getFullYear()}`;
+  }
+
+  return periodDate.getFullYear().toString();
 };
 
 export const isYearIncomplete = (
