@@ -3,6 +3,7 @@ import { ReactElement, ReactNode } from "react";
 import { ChartLegend } from "@/app/components/ChartLegend";
 import BarChart from "@/app/components/common/BarChart";
 import { getYearRange } from "@/app/utils/date.util";
+import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { BudgetApiType } from "@/schemas/api/budget.schema";
 import { CompletudeStat } from "@/schemas/api/statistique.schema";
 import { getCompletudeChartData } from "@/utils/statistiques.util";
@@ -71,8 +72,8 @@ export const DotationChart = ({
   };
 
   return (
-    <div className="grid grid-cols-3 gap-10">
-      <div className="col-span-2">
+    <ChartWithLegendLayout
+      chart={
         <BarChart
           data={chartData}
           options={CHART_OPTIONS}
@@ -86,32 +87,34 @@ export const DotationChart = ({
               : undefined
           }
         />
-      </div>
-      <div className="break-inside-avoid">
-        <h5 className="text-title-blue-france text-sm font-medium mb-2">
-          {getDotationLabel()}
-        </h5>
-        <ChartLegend
-          label="Dotation demandée par l’opérateur"
-          color="var(--yellow-moutarde-850-200)"
-        />
-        <ChartLegend
-          label="Dotation totale accordée par l’État"
-          color="var(--yellow-moutarde-main-679)"
-        />
-        <h5 className="text-title-blue-france text-sm font-medium mb-2 mt-6">
-          {getEquilibreEconomiqueLabel()}
-        </h5>
-        <ChartLegend
-          label="Total des produits (dont dotation État)"
-          color="var(--purple-glycine-850-200)"
-        />
-        <ChartLegend
-          label="Total des charges retenues"
-          color="var(--blue-cumulus-850-200)"
-        />
-      </div>
-    </div>
+      }
+      legend={
+        <>
+          <h5 className="text-title-blue-france text-sm font-medium mb-2">
+            {getDotationLabel()}
+          </h5>
+          <ChartLegend
+            label="Dotation demandée par l’opérateur"
+            color="var(--yellow-moutarde-850-200)"
+          />
+          <ChartLegend
+            label="Dotation totale accordée par l’État"
+            color="var(--yellow-moutarde-main-679)"
+          />
+          <h5 className="text-title-blue-france text-sm font-medium mb-2 mt-6">
+            {getEquilibreEconomiqueLabel()}
+          </h5>
+          <ChartLegend
+            label="Total des produits (dont dotation État)"
+            color="var(--purple-glycine-850-200)"
+          />
+          <ChartLegend
+            label="Total des charges retenues"
+            color="var(--blue-cumulus-850-200)"
+          />
+        </>
+      }
+    />
   );
 };
 
@@ -124,7 +127,8 @@ export type DotationChartData = {
 };
 
 type Props = {
-  budgets: (BudgetApiType & { completude?: CompletudeStat | null })[] | undefined;
+  budgets:
+    (BudgetApiType & { completude?: CompletudeStat | null })[] | undefined;
   isAutorisee: boolean;
   hideStructureTypeLabels?: boolean;
   startYear?: number;

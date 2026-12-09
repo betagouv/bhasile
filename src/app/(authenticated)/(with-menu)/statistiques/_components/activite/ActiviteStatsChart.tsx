@@ -7,9 +7,11 @@ import LineChart from "@/app/components/common/LineChart";
 import {
   formatForCharts,
   getLastMonths,
+  getMonthsBetween,
   getYearFromDate,
 } from "@/app/utils/date.util";
 import { formatCompactNumber } from "@/app/utils/number.util";
+import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { ActiviteByMonthStat } from "@/schemas/api/statistique.schema";
@@ -20,7 +22,10 @@ import {
 } from "../../../structures/[id]/_components/_activite/activite.constants";
 import { ActiviteTypes } from "../../../structures/[id]/_components/_activite/ActiviteTypes";
 
-export const ActiviteStatsChart = (): ReactElement => {
+export const ActiviteStatsChart = ({
+  startMonth,
+  endMonth,
+}: Props): ReactElement => {
   const { statistiques } = useStatistiquesContext();
   const isExporting = useExportContext();
 
@@ -29,7 +34,10 @@ export const ActiviteStatsChart = (): ReactElement => {
   );
 
   // TODO : rendre dynamique quand les dates charts seront modifiables dynamiquement
-  const selectedMonths = getLastMonths(isExporting ? 6 : 12);
+  const selectedMonths =
+    startMonth && endMonth
+      ? getMonthsBetween(startMonth, endMonth)
+      : getLastMonths(12);
 
   const getCurrentActivite = (
     activites: ActiviteByMonthStat[],
@@ -80,8 +88,9 @@ export const ActiviteStatsChart = (): ReactElement => {
           />
         </div>
       )}
-      <div className="flex">
-        <div className="flex-4">
+      <ChartWithLegendLayout
+        chartWidth="fill"
+        chart={
           <LineChart
             axisYLabel="% des places DNA"
             data={{
@@ -104,18 +113,25 @@ export const ActiviteStatsChart = (): ReactElement => {
               },
             }}
           />
-        </div>
-        <div className="pl-5">
-          <div className="pb-2 flex items-center text-sm">
-            <div className="w-10 border-b-2 border-b-background-flat-blue-france mr-2 shrink-0 grow-0" />
-            {typesActivite[typeActivite]?.label}
-          </div>
-          <div className="pb-2 flex items-center text-sm">
-            <div className="w-10 border-b-2 border-default-blue-france border-dashed mr-2 shrink-0 grow-0" />
-            Seuil cahier des charges
-          </div>
-        </div>
-      </div>
+        }
+        legend={
+          <>
+            <div className="pb-2 flex items-center text-sm">
+              <div className="w-10 border-b-2 border-b-background-flat-blue-france mr-2 shrink-0 grow-0" />
+              {typesActivite[typeActivite]?.label}
+            </div>
+            <div className="pb-2 flex items-center text-sm">
+              <div className="w-10 border-b-2 border-default-blue-france border-dashed mr-2 shrink-0 grow-0" />
+              Seuil cahier des charges
+            </div>
+          </>
+        }
+      />
     </div>
   );
+};
+
+type Props = {
+  startMonth?: string;
+  endMonth?: string;
 };

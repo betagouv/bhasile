@@ -115,6 +115,13 @@ export const getValueBoundsWithMargin = (
   return { low: min - margin, high: max + margin };
 };
 
+export const getZeroBasedBoundsWithMargin = (
+  values: (number | null)[]
+): { low: number; high: number } => {
+  const definedValues = values.filter((value) => value !== null);
+  return { low: 0, high: getValueBoundsWithMargin(definedValues).high };
+};
+
 export const getHoveredLabelIndex = (
   cursorX: number,
   area: Pick<Area, "x1" | "width">,
@@ -130,8 +137,17 @@ export const getHoveredLabelIndex = (
   );
 };
 
-type ValueAxisOptions = Partial<
-  Pick<AxisDefinition, "offset" | "low" | "high" | "showGrid" | "showLabel">
+export type ValueAxisOptions = Partial<
+  Pick<
+    AxisDefinition,
+    | "offset"
+    | "low"
+    | "high"
+    | "showGrid"
+    | "showLabel"
+    | "onlyInteger"
+    | "labelInterpolationFnc"
+  >
 >;
 
 type BarLineChartOptions = {

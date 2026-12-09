@@ -10,6 +10,8 @@ import {
   BAR_LINE_CHART_HEIGHT,
   getBarLineChartConfig,
   getBarLineChartStyle,
+  getZeroBasedBoundsWithMargin,
+  type ValueAxisOptions,
 } from "@/utils/bar-line-chart.util";
 
 export const DoubleYAxisBarLineChart = ({
@@ -17,6 +19,8 @@ export const DoubleYAxisBarLineChart = ({
   colors,
   leftAxisLabel = "note",
   rightAxisLabel = "structures",
+  barsAxis,
+  lineAxis,
 }: Props) => {
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -26,11 +30,19 @@ export const DoubleYAxisBarLineChart = ({
         labels: data.labels,
         barsSeries: data.barsSeries,
         lineSeries: data.lineSeries,
-        barsAxis: { offset: Y_AXIS_OFFSET },
-        lineAxis: { offset: Y_AXIS_OFFSET },
+        barsAxis: {
+          offset: Y_AXIS_OFFSET,
+          ...getZeroBasedBoundsWithMargin(data.barsSeries.flat()),
+          ...barsAxis,
+        },
+        lineAxis: {
+          offset: Y_AXIS_OFFSET,
+          ...getZeroBasedBoundsWithMargin(data.lineSeries),
+          ...lineAxis,
+        },
         padding: { left: 0, right: 0, top: 15, bottom: 20 },
       }),
-    [data.labels, data.barsSeries, data.lineSeries]
+    [data.labels, data.barsSeries, data.lineSeries, barsAxis, lineAxis]
   );
 
   useChartistBarLineChart(chartRef, config);
@@ -64,4 +76,6 @@ type Props = {
   };
   leftAxisLabel?: string;
   rightAxisLabel?: string;
+  barsAxis?: ValueAxisOptions;
+  lineAxis?: ValueAxisOptions;
 };

@@ -6,6 +6,7 @@ import {
   getBarLineChartStyle,
   getHoveredLabelIndex,
   getValueBoundsWithMargin,
+  getZeroBasedBoundsWithMargin,
 } from "@/utils/bar-line-chart.util";
 
 const SIZE = { width: 600, height: 340 };
@@ -123,6 +124,19 @@ describe("bar-line-chart.util", () => {
         high: 30,
       });
       expect(getValueBoundsWithMargin([50])).toEqual({ low: -5, high: 55 });
+    });
+  });
+
+  describe("getZeroBasedBoundsWithMargin", () => {
+    it("part de zéro et ajoute 10 % du maximum en haut, en ignorant les valeurs nulles", () => {
+      expect(getZeroBasedBoundsWithMargin([3, null, 4])).toEqual({
+        low: 0,
+        high: 4.4,
+      });
+    });
+
+    it("renvoie un axe nul quand il n'y a aucune valeur", () => {
+      expect(getZeroBasedBoundsWithMargin([null])).toEqual({ low: 0, high: 0 });
     });
   });
 

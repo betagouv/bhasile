@@ -8,9 +8,12 @@ import {
   TimePeriod,
   TimePeriodSelector,
 } from "@/app/components/common/TimePeriodSelector";
+import { formatNumber } from "@/app/utils/number.util";
 import { getLastDisplayedPeriods } from "@/app/utils/statistiques-period.util";
+import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { EVALUATION_START_YEAR } from "@/constants";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
+import type { ValueAxisOptions } from "@/utils/bar-line-chart.util";
 
 export const EvaluationChart = ({
   startYear,
@@ -114,31 +117,35 @@ export const EvaluationChart = ({
       <h4 className="text-title-blue-france text-lg" id="structure-stats-table">
         Évaluations
       </h4>
-      <div className="grid grid-cols-3 gap-10">
-        <div className="col-span-2">
+      <ChartWithLegendLayout
+        chart={
           <DoubleYAxisBarLineChart
             data={chartData}
             colors={colors}
             leftAxisLabel="Note"
             rightAxisLabel="Nb structures"
+            barsAxis={NOTE_AXIS}
+            lineAxis={NB_STRUCTURES_AXIS}
           />
-        </div>
-        <div>
-          <TimePeriodSelector
-            timePeriod={timePeriod}
-            setTimePeriod={setTimePeriod}
-          />
-          <ChartLegend
-            label="Moyenne générale de la note totale"
-            color="#FA7659"
-          />
-          <ChartLegend
-            label="Nombre de structures évaluées"
-            color="var(--border-action-high-blue-france)"
-            type="line"
-          />
-        </div>
-      </div>
+        }
+        legend={
+          <>
+            <TimePeriodSelector
+              timePeriod={timePeriod}
+              setTimePeriod={setTimePeriod}
+            />
+            <ChartLegend
+              label="Moyenne générale de la note totale"
+              color="#FA7659"
+            />
+            <ChartLegend
+              label="Nombre de structures évaluées"
+              color="var(--border-action-high-blue-france)"
+              type="line"
+            />
+          </>
+        }
+      />
       <span className="italic">
         Seules les structures autorisées (CADA et CPH) sont concernées par les
         évaluations. Seuls les EIG déclarés via démarches numériques sont
@@ -147,6 +154,13 @@ export const EvaluationChart = ({
     </div>
   );
 };
+
+const NOTE_AXIS: ValueAxisOptions = {
+  labelInterpolationFnc: (value: number | string) =>
+    formatNumber(value, { maximumFractionDigits: 2 }),
+};
+
+const NB_STRUCTURES_AXIS: ValueAxisOptions = { onlyInteger: true };
 
 type Props = {
   startYear?: number;

@@ -4,6 +4,7 @@ import { ChartLegend } from "@/app/components/ChartLegend";
 import { StackedBarLineChart } from "@/app/components/common/StackedBarLineChart";
 import { getYearRange } from "@/app/utils/date.util";
 import { getCurrentYear } from "@/app/utils/now.util";
+import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { FinanceByYearScopeStat } from "@/schemas/api/statistique.schema";
 import { getCompletudeChartData } from "@/utils/statistiques.util";
@@ -60,32 +61,36 @@ export const BalanceChart = ({ startYear, endYear }: Props): ReactElement => {
       <h4 className="text-title-blue-france text-lg" id="structure-stats-table">
         Excédents et déficits cumulés
       </h4>
-      <div className="grid grid-cols-3 gap-10">
-        <div className="col-span-2">
-          <StackedBarLineChart
-            data={chartData}
-            colors={CHART_COLORS}
-            axisYLabel="Montant (€)"
-            renderLabel={(label, index) => (
-              <FinanceChartLabel
-                chartData={chartData}
-                label={label}
-                index={index}
-              />
-            )}
-          />
-          <ClosedStructuresDisclaimer />
-        </div>
-        <div>
-          <ChartLegend label="Excédents" color="#18753CB2" />
-          <ChartLegend label="Déficits" color="#CE0500B2" />
-          <ChartLegend
-            label="Cumul des montants des déficits et excédents"
-            color="var(--border-action-high-blue-france)"
-            type="line"
-          />
-        </div>
-      </div>
+      <ChartWithLegendLayout
+        chart={
+          <>
+            <StackedBarLineChart
+              data={chartData}
+              colors={CHART_COLORS}
+              axisYLabel="Montant (€)"
+              renderLabel={(label, index) => (
+                <FinanceChartLabel
+                  chartData={chartData}
+                  label={label}
+                  index={index}
+                />
+              )}
+            />
+            <ClosedStructuresDisclaimer />
+          </>
+        }
+        legend={
+          <>
+            <ChartLegend label="Excédents" color="#18753CB2" />
+            <ChartLegend label="Déficits" color="#CE0500B2" />
+            <ChartLegend
+              label="Cumul des montants des déficits et excédents"
+              color="var(--border-action-high-blue-france)"
+              type="line"
+            />
+          </>
+        }
+      />
     </>
   );
 };

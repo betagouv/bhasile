@@ -10,6 +10,7 @@ import {
 } from "@/app/components/common/TimePeriodSelector";
 import { formatDate } from "@/app/utils/date.util";
 import { getLastDisplayedPeriods } from "@/app/utils/statistiques-period.util";
+import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { EIG_START_YEAR } from "@/constants";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 
@@ -77,29 +78,31 @@ export const EIGChart = ({ startYear, endYear }: Props): ReactElement => {
       <h4 className="text-title-blue-france text-lg">
         Événements indésirables graves
       </h4>
-      <div className="grid grid-cols-3 gap-10">
-        <div className="col-span-2">
+      <ChartWithLegendLayout
+        chart={
           <StackedBarChart
             data={chartData}
             colors={colors}
             axisYLabel="Nb EIG"
           />
-        </div>
-        <div>
-          <TimePeriodSelector
-            timePeriod={timePeriod}
-            setTimePeriod={setTimePeriod}
-          />
-          <ChartLegend
-            label="Nombre d’EIG au motif de “comportement violent”"
-            color="#4F9D91"
-          />
-          <ChartLegend
-            label="Nombre d’EIG au motif autre que “comportement violent”"
-            color="var(--green-menthe-850-200)"
-          />
-        </div>
-      </div>
+        }
+        legend={
+          <>
+            <TimePeriodSelector
+              timePeriod={timePeriod}
+              setTimePeriod={setTimePeriod}
+            />
+            <ChartLegend
+              label="Nombre d’EIG au motif de “comportement violent”"
+              color="#4F9D91"
+            />
+            <ChartLegend
+              label="Nombre d’EIG au motif autre que “comportement violent”"
+              color="var(--green-menthe-850-200)"
+            />
+          </>
+        }
+      />
     </>
   );
 };
