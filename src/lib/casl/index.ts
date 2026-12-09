@@ -30,6 +30,7 @@ export {
   canAbilityUpdateDepartement,
   canAbilityUpdateSomeStructure,
   canAbilityUpdateStructure,
+  canSeeOperateurNotice,
   canUpdateStructure,
   getReadableDepartementNumeros,
   getReadableStructureWhere,

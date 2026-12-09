@@ -23,6 +23,7 @@ import {
   canAccessApp,
   canDeleteFile,
   canSaveCpom,
+  canSeeOperateurNotice,
   canUpdateOperateur,
   canUpdateStructure,
   defineAbilityFor,
@@ -914,5 +915,43 @@ describe("Permissions : canDeleteFile", () => {
     });
 
     expect(canDeleteFile(nationalUser, file)).toBe(false);
+  });
+});
+
+describe("Permissions : canSeeOperateurNotice", () => {
+  it("affiche le message à un utilisateur opérateur", () => {
+    const operateur = createSessionUser({
+      operateurId: 10,
+      grants: [createSessionGrant({ isNational: true })],
+    });
+
+    expect(canSeeOperateurNotice(operateur)).toBe(true);
+  });
+
+  it("affiche le message à un contact non agent", () => {
+    const contact = createSessionUser({
+      isAgent: false,
+      grants: [
+        createSessionGrant({ role: AccessRole.LECTEUR, structureIds: [12] }),
+      ],
+    });
+
+    expect(canSeeOperateurNotice(contact)).toBe(true);
+  });
+
+  it("masque le message à un agent", () => {
+    expect(canSeeOperateurNotice(createNationalAgent())).toBe(false);
+  });
+
+  it("masque le message à un super-admin", () => {
+    expect(
+      canSeeOperateurNotice(
+        createSessionUser({ isAgent: false, isSuperAdmin: true })
+      )
+    ).toBe(false);
+  });
+
+  it("masque le message sans session", () => {
+    expect(canSeeOperateurNotice(undefined)).toBe(false);
   });
 });

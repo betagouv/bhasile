@@ -21,6 +21,8 @@ export const SHORT_PAGE_SIZE = 6;
 
 export const SEARCH_PARAM_DEBOUNCE_MS = 300;
 
+export const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
+
 export const BAN_SEARCH_URL = "https://data.geopf.fr/geocodage/search/";
 
 export const LIST_NAVIGATION_KEY = "list-navigation";
@@ -29,6 +31,8 @@ export const OPERATEURS_STORAGE_KEY = "operateurs-query";
 export const STRUCTURES_STORAGE_KEY = "structures-query";
 
 export const FILTERS_COOKIE = "filtres";
+export const OPERATEUR_NOTICE_CLOSED_COOKIE = "operateur-notice-closed";
+export const OPERATEUR_NOTICE_HIDDEN_COOKIE = "operateur-notice-hidden";
 
 export const FILE_UPLOAD_EXPIRATION_DELAY = 60 * 60; // 1 hour
 

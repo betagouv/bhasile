@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { ReactElement, Suspense } from "react";
 
 import { ContentErrorBoundary } from "@/app/components/ContentErrorBoundary";
@@ -13,8 +14,12 @@ import {
 } from "@/app/utils/search-params.util";
 import { CallToActionBanner } from "@/components/CallToActionBanner";
 import { PageHeader } from "@/components/PageHeader";
-import { STRUCTURES_STORAGE_KEY } from "@/constants";
-import { isAgent } from "@/lib/casl";
+import {
+  OPERATEUR_NOTICE_CLOSED_COOKIE,
+  OPERATEUR_NOTICE_HIDDEN_COOKIE,
+  STRUCTURES_STORAGE_KEY,
+} from "@/constants";
+import { canSeeOperateurNotice, isAgent } from "@/lib/casl";
 import { canAccessPage } from "@/lib/casl/pages";
 import { auth } from "@/lib/next-auth/auth";
 import { SessionUser } from "@/types/global";
@@ -23,6 +28,7 @@ import { getFiltersFromSearchParams } from "@/utils/filters.util";
 
 import { Toolbar } from "./_components/Toolbar";
 import { VisualizationTabs } from "./_components/VisualizationTabs";
+import { OperateurNotice } from "./OperateurNotice";
 import { PlacesMapNotice } from "./PlacesMapNotice";
 import { StructuresContent } from "./StructuresContent";
 import { StructuresCount } from "./StructuresCount";
@@ -39,6 +45,11 @@ export default async function Structures({
   const user = session?.user as SessionUser | undefined;
   const query = buildStructuresQuery(params, user);
   const canTransform = canAccessPage(user, "/structures/transformation");
+  const cookieStore = await cookies();
+  const showOperateurNotice =
+    canSeeOperateurNotice(user) &&
+    !cookieStore.has(OPERATEUR_NOTICE_HIDDEN_COOKIE) &&
+    !cookieStore.has(OPERATEUR_NOTICE_CLOSED_COOKIE);
 
   const count = (
     <ContentErrorBoundary fallback={<div className="pl-3 min-w-24" />}>
@@ -76,6 +87,7 @@ export default async function Structures({
             href="/structures/transformation/type?type=huda"
           />
         )}
+        {showOperateurNotice && <OperateurNotice />}
       </PageHeader>
 
       {query.vue === "tableau" ? (
