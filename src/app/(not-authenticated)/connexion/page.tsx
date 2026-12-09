@@ -32,12 +32,16 @@ export default function Login(): ReactElement {
         {accesRefuse && <AccesRefuse reason={reason} error={error} />}
         <div className="max-w-150 px-25.5 py-14 bg-alt-grey">
           <h2 className="text-2xl">Connexion à Bhasile</h2>
-          <p className="text-lg">
+          <p className="text-lg mb-0">
             <strong>
-              Agent·es de département, de région ou de la Direction de l’Asile ?
-              Connectez-vous à Bhasile pour piloter les structures et opérateurs
-              de votre parc d’hébergement.
+              Vous travaillez pour un service de l’État ou un opérateur
+              responsable de la gestion d’hébergements à destination des
+              demandeurs d’asile ?
             </strong>
+          </p>
+          <p>
+            Connectez-vous à Bhasile pour piloter les structures et opérateurs
+            de votre parc d’hébergement.
           </p>
           <p className="text-sm">
             ProConnect est la solution proposée par l’État pour sécuriser et
