@@ -1,6 +1,12 @@
 "use client";
 
-import { ReactElement, useEffect, useRef, useState } from "react";
+import {
+  PropsWithChildren,
+  ReactElement,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { DeleteButton } from "@/app/components/common/DeleteButton";
 import { cn } from "@/app/utils/classname.util";
@@ -8,7 +14,12 @@ import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { StructureMinimalApiType } from "@/schemas/api/structure.schema";
 import { ZoneOption } from "@/types/agent.type";
 import { OperateurGrantApiRead } from "@/types/operateur-user.type";
-import { getGrantTargetKey, GrantConflict } from "@/utils/grant.util";
+import {
+  ACCESS_ROLE_ICONS,
+  ACCESS_ROLE_LABELS,
+  getGrantTargetKey,
+  GrantConflict,
+} from "@/utils/grant.util";
 import { formatZoneLabel } from "@/utils/perimeter.util";
 
 import { GrantDescription } from "./GrantDescription";
@@ -18,10 +29,12 @@ import {
   GrantDraftRow,
   GrantTarget,
 } from "./GrantDraftRow";
+import { LockedRole } from "./LockedRole";
 import { RoleSelect } from "./RoleSelect";
 
 export const GrantsEditor = ({
   grants,
+  contactGrants = [],
   onChange,
   zones,
   structures,
@@ -60,20 +73,27 @@ export const GrantsEditor = ({
 
   return (
     <div className="flex flex-col gap-6">
-      {grants.length > 0 && (
+      {contactGrants.length + grants.length > 0 && (
         <ul className="list-none p-0 m-0 flex flex-col gap-6">
+          {contactGrants.map((grant) => (
+            <li key={`contact-${getGrantTargetKey(grant)}`} className="pb-0">
+              <div className={cn(GRANT_ROW_GRID, "items-center")}>
+                <GrantLabel grant={grant} structures={structures}>
+                  <span className="block text-mention-grey text-sm">
+                    En tant que contact de la structure
+                  </span>
+                </GrantLabel>
+                <LockedRole
+                  role={ACCESS_ROLE_LABELS[grant.role]}
+                  icon={ACCESS_ROLE_ICONS[grant.role]}
+                />
+              </div>
+            </li>
+          ))}
           {grants.map((grant, index) => (
             <li key={getGrantTargetKey(grant)} className="pb-0">
               <div className={cn(GRANT_ROW_GRID, "items-center")}>
-                <span className="flex items-center gap-4">
-                  <span
-                    className={`${grant.scope === GrantScope.STRUCTURE ? "fr-icon-building-line" : "fr-icon-focus-3-line"} text-title-blue-france`}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <GrantDescription grant={grant} structures={structures} />
-                  </span>
-                </span>
+                <GrantLabel grant={grant} structures={structures} />
                 <RoleSelect
                   id={`grant-role-${getGrantTargetKey(grant)}`}
                   label={`Permission sur ${grant.targetName || "tout le territoire"}`}
@@ -144,6 +164,26 @@ export const GrantsEditor = ({
     </div>
   );
 };
+
+const GrantLabel = ({
+  grant,
+  structures,
+  children,
+}: PropsWithChildren<{
+  grant: OperateurGrantApiRead;
+  structures: StructureMinimalApiType[];
+}>): ReactElement => (
+  <span className="flex items-center gap-4">
+    <span
+      className={`${grant.scope === GrantScope.STRUCTURE ? "fr-icon-building-line" : "fr-icon-focus-3-line"} text-title-blue-france`}
+      aria-hidden="true"
+    />
+    <span>
+      <GrantDescription grant={grant} structures={structures} />
+      {children}
+    </span>
+  </span>
+);
 
 const promoteCompleteDrafts = (
   grants: OperateurGrantApiRead[],
@@ -231,6 +271,7 @@ const toGrant = (
 
 type Props = {
   grants: OperateurGrantApiRead[];
+  contactGrants?: OperateurGrantApiRead[];
   onChange: (grants: OperateurGrantApiRead[]) => void;
   zones: ZoneOption[];
   structures: StructureMinimalApiType[];

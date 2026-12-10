@@ -4,8 +4,7 @@ import prisma from "@/lib/prisma";
 
 import {
   pendingAccountSelect,
-  pendingAccountWhere,
-  pendingOrRefusedAccountWhere,
+  unassignedAccountWhere,
   unassignedPendingAccountWhere,
   UserWithGrants,
   userWithGrantsSelect,
@@ -76,9 +75,9 @@ export const findUserAccountByEmail = (email: string) =>
     },
   });
 
-export const findPendingAccounts = () =>
+export const findUnassignedAccounts = () =>
   prisma.user.findMany({
-    where: pendingOrRefusedAccountWhere,
+    where: unassignedAccountWhere,
     select: pendingAccountSelect,
   });
 
@@ -87,9 +86,6 @@ export const findUnassignedPendingAccountById = (id: number) =>
     where: { id, ...unassignedPendingAccountWhere },
     select: { id: true },
   });
-
-export const countPendingAccounts = () =>
-  prisma.user.count({ where: pendingAccountWhere });
 
 export const deactivateUser = (id: number, deactivatedAt: Date) =>
   prisma.user.update({

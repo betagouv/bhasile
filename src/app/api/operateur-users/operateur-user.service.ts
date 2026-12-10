@@ -1,3 +1,4 @@
+import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
 import { findDepartements } from "@/app/api/departements/departement.repository";
 import { findOperateurId } from "@/app/api/operateurs/operateur.repository";
 import { findRegions } from "@/app/api/regions/region.repository";
@@ -13,6 +14,8 @@ import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { GrantScope } from "@/generated/prisma/enums";
 import {
+  NO_GRANT_ERROR,
+  NO_OPERATEUR_ERROR,
   OperateurGrantApiWrite,
   OperateurUserApiCreate,
   OperateurUserApiUpdate,
@@ -22,15 +25,17 @@ import {
   OperateurUsersList,
   OperateurUsersQuery,
 } from "@/types/operateur-user.type";
-import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
+import { ACCOUNT_STATUS_LABELS } from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
-import { findGrantConflict } from "@/utils/grant.util";
+import { canHaveNoGrant, findGrantConflict } from "@/utils/grant.util";
 
+import { OperateurUserDbRead } from "./operateur-user.db.type";
 import {
   activateOperateurUser,
   createOperateurUser,
   findOperateurUserById,
   findOperateurUsers,
+  resetOperateurUserToContact,
 } from "./operateur-user.repository";
 import {
   describeOperateurAccess,
@@ -48,18 +53,18 @@ export const getOperateurUsersList = async ({
   direction,
 }: OperateurUsersQuery): Promise<OperateurUsersList> => {
   const filters = parseFilters({ departements, operateurs });
-  const matchingUsers = (await findOperateurUsers())
-    .map(toOperateurUserApiRead)
-    .filter(
-      (user) =>
-        matchesFilters(
-          {
-            departements: user.departementNumeros ?? undefined,
-            operateurIds: [user.operateur.id],
-          },
-          filters
-        ) && matchesAccountSearch(user, search)
-    );
+  const matchingUsers = (
+    await toOperateurUsers(await findOperateurUsers())
+  ).filter(
+    (user) =>
+      matchesFilters(
+        {
+          departements: user.departementNumeros ?? undefined,
+          operateurIds: [user.operateur.id],
+        },
+        filters
+      ) && matchesAccountSearch(user, search)
+  );
   const sorted = sortRows(
     matchingUsers.filter((user) => !status || user.status === status),
     (user) => sortValueForOperateurUserColumn(user, column),
@@ -79,7 +84,7 @@ export const getOperateurUser = async (
   id: number
 ): Promise<OperateurUserApiRead | null> => {
   const user = await findOperateurUserById(id);
-  return user ? toOperateurUserApiRead(user) : null;
+  return user ? ((await toOperateurUsers([user]))[0] ?? null) : null;
 };
 
 export const addOperateurUser = async (
@@ -94,9 +99,7 @@ export const addOperateurUser = async (
 
   await createOperateurAccessEvent(method, {
     targetUserId: String(id),
-    from: account
-      ? UNASSIGNED_STATUS_LABELS[account.status]
-      : "Absent de Bhasile",
+    from: account ? ACCOUNT_STATUS_LABELS[account.status] : "Absent de Bhasile",
     to: await describeSavedAccess(id),
   });
 };
@@ -115,6 +118,13 @@ export const updateOperateurUserAccess = async (
       throw new DomainError("Ce compte est déjà désactivé", 409);
     }
     await deactivateUser(id, getNow());
+  } else if (input.grants.length === 0) {
+    if (!canHaveNoGrant(user)) {
+      throw new DomainError(NO_GRANT_ERROR, 400);
+    }
+    await resetOperateurUserToContact(id);
+  } else if (!input.operateurId) {
+    throw new DomainError(NO_OPERATEUR_ERROR, 400);
   } else {
     await assertValidGrants(input.operateurId, input.grants);
     await activateOperateurUser(id, input.operateurId, input.grants);
@@ -124,6 +134,20 @@ export const updateOperateurUserAccess = async (
     targetUserId: String(id),
     from: describeOperateurAccess(user.status, user),
     to: await describeSavedAccess(id),
+  });
+};
+
+const toOperateurUsers = async (
+  users: OperateurUserDbRead[]
+): Promise<OperateurUserApiRead[]> => {
+  const contactStructures = await getContactStructuresByEmail(
+    users.map(({ email }) => email)
+  );
+  return users.flatMap((user) => {
+    const structures = contactStructures.get(user.email) ?? [];
+    return user.operateur || structures.length > 0
+      ? [toOperateurUserApiRead(user, structures)]
+      : [];
   });
 };
 

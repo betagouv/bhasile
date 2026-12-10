@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  countPending,
   getAttachableAccount,
   getPendingAccountsList,
   refusePendingAccount,
 } from "@/app/api/users/user.service";
 
 const mockFindUserAccountByEmail = vi.fn();
-const mockFindPendingAccounts = vi.fn();
+const mockFindUnassignedAccounts = vi.fn();
 const mockFindUnassignedPendingAccountById = vi.fn();
 const mockDeactivateUser = vi.fn();
 const mockGetContactStructuresByEmail = vi.fn();
@@ -16,11 +17,11 @@ const mockCreateAgentAccessEvent = vi.fn();
 vi.mock("@/app/api/users/user.repository", () => ({
   findUserAccountByEmail: (...args: unknown[]) =>
     mockFindUserAccountByEmail(...args),
-  findPendingAccounts: (...args: unknown[]) => mockFindPendingAccounts(...args),
+  findUnassignedAccounts: (...args: unknown[]) =>
+    mockFindUnassignedAccounts(...args),
   findUnassignedPendingAccountById: (...args: unknown[]) =>
     mockFindUnassignedPendingAccountById(...args),
   deactivateUser: (...args: unknown[]) => mockDeactivateUser(...args),
-  countPendingAccounts: vi.fn(),
   upsertUser: vi.fn(),
 }));
 
@@ -66,7 +67,7 @@ describe("user.service", () => {
 
     it.each([
       ["en attente", null, "PENDING"],
-      ["refusé", new Date("2026-10-01"), "DEACTIVATED"],
+      ["désactivé", new Date("2026-10-01"), "DEACTIVATED"],
     ])("renvoie un utilisateur %s", async (_, deactivatedAt, status) => {
       mockFindUserAccountByEmail.mockResolvedValue({
         ...unassignedAccount,
@@ -76,6 +77,18 @@ describe("user.service", () => {
       expect(await getAttachableAccount("theo@adoma.fr")).toEqual({
         id: 30,
         status,
+      });
+    });
+
+    it("renvoie un contact de structure en attente avec le statut « Contact »", async () => {
+      mockFindUserAccountByEmail.mockResolvedValue(unassignedAccount);
+      mockGetContactStructuresByEmail.mockResolvedValue(
+        new Map([["theo@adoma.fr", [{ id: 1 }]]])
+      );
+
+      expect(await getAttachableAccount("theo@adoma.fr")).toEqual({
+        id: 30,
+        status: "CONTACT",
       });
     });
 
@@ -98,7 +111,7 @@ describe("user.service", () => {
 
   describe("getPendingAccountsList", () => {
     beforeEach(() => {
-      mockFindPendingAccounts.mockResolvedValue([
+      mockFindUnassignedAccounts.mockResolvedValue([
         {
           id: 1,
           email: "ancien@gouv.fr",
@@ -106,8 +119,6 @@ describe("user.service", () => {
           isActivated: false,
           deactivatedAt: new Date("2026-10-01"),
           lastConnection: new Date("2026-09-01"),
-          perimeter: null,
-          operateur: null,
         },
         {
           id: 2,
@@ -116,36 +127,30 @@ describe("user.service", () => {
           isActivated: false,
           deactivatedAt: null,
           lastConnection: new Date("2026-11-20"),
-          perimeter: null,
-          operateur: null,
         },
         {
           id: 3,
           email: "theo@adoma.fr",
-          name: "Théo Demande",
+          name: "Théo",
           isActivated: false,
           deactivatedAt: null,
           lastConnection: new Date("2026-08-01"),
-          perimeter: null,
-          operateur: { name: "Adoma" },
         },
         {
           id: 4,
-          email: "agent@finistere.gouv.fr",
-          name: "Jeanne Demande",
+          email: "jeanne@finistere.gouv.fr",
+          name: "Jeanne",
           isActivated: false,
           deactivatedAt: null,
-          lastConnection: new Date("2026-07-01"),
-          perimeter: { name: "DDETS Finistère" },
-          operateur: null,
+          lastConnection: new Date("2026-10-15"),
         },
       ]);
       mockGetContactStructuresByEmail.mockResolvedValue(
-        new Map([["jules@adoma.fr", ["PAR-0123 – CADA Paris"]]])
+        new Map([["jules@adoma.fr", [{ id: 1 }]]])
       );
     });
 
-    it("donne les structures des contacts, place les connexions récentes en premier et les refusés à la fin", async () => {
+    it("écarte les contacts de structure, place les connexions récentes en premier et les désactivés à la fin", async () => {
       const { accounts, totalAccounts } =
         await getPendingAccountsList(defaultQuery);
 
@@ -153,42 +158,21 @@ describe("user.service", () => {
         "ancien@gouv.fr",
         "jules@adoma.fr",
         "theo@adoma.fr",
-        "agent@finistere.gouv.fr",
+        "jeanne@finistere.gouv.fr",
       ]);
-      expect(totalAccounts).toBe(4);
-      expect(
-        accounts.map(({ id, contactStructures }) => [id, contactStructures])
-      ).toEqual([
-        [2, ["PAR-0123 – CADA Paris"]],
-        [3, []],
-        [4, []],
-        [1, []],
-      ]);
+      expect(totalAccounts).toBe(3);
+      expect(accounts.map(({ id }) => id)).toEqual([4, 3, 1]);
     });
 
-    it("donne la demande d'un compte rattaché et trie les profils demandes d'abord", async () => {
-      const { accounts } = await getPendingAccountsList({
-        ...defaultQuery,
-        column: "profile",
-        direction: "asc",
-      });
-
-      expect(accounts.map(({ id, request }) => [id, request])).toEqual([
-        [4, { kind: "agent", targetName: "DDETS Finistère" }],
-        [3, { kind: "operateur", targetName: "Adoma" }],
-        [2, null],
-        [1, null],
-      ]);
-    });
-
-    it("compte les utilisateurs en attente et refusés, et filtre par statut", async () => {
+    it("compte les utilisateurs en attente et désactivés, et filtre par statut", async () => {
       const { accounts, statusCounts } = await getPendingAccountsList({
         ...defaultQuery,
         status: "DEACTIVATED",
       });
 
-      expect(statusCounts).toMatchObject({ PENDING: 3, DEACTIVATED: 1 });
+      expect(statusCounts).toMatchObject({ PENDING: 2, DEACTIVATED: 1 });
       expect(accounts.map(({ id }) => id)).toEqual([1]);
+      expect(await countPending()).toBe(2);
     });
 
     it("cherche dans l'email et le nom", async () => {
@@ -211,7 +195,7 @@ describe("user.service", () => {
       expect(mockCreateAgentAccessEvent).toHaveBeenCalledWith("PUT", {
         targetUserId: "30",
         from: "En attente",
-        to: "Refusé",
+        to: "Désactivé",
       });
     });
 
