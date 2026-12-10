@@ -228,6 +228,7 @@ describe("agent.service", () => {
   it.each([
     ["en attente", "PENDING", "En attente"],
     ["désactivé", "DEACTIVATED", "Désactivé"],
+    ["contact de structure", "CONTACT", "Contact"],
   ] as const)(
     "rattache à son périmètre un utilisateur %s et trace son statut",
     async (_, status, from) => {

@@ -188,6 +188,28 @@ describe("comptes opérateur", () => {
       });
     });
 
+    it("ne valide pas sans accès la demande opérateur d'un contact", () => {
+      renderDetail({
+        status: "PENDING",
+        grants: [],
+        contactGrants: [
+          {
+            scope: "STRUCTURE",
+            role: "LECTEUR",
+            structureId: 7,
+            targetName: "PAR-0123",
+          },
+        ],
+      });
+
+      expect(
+        screen.getByText("Au moins un accès est requis")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Valider le compte" })
+      ).toBeDisabled();
+    });
+
     it("réactive un contact désactivé sans lui ajouter d'accès", async () => {
       const user = userEvent.setup();
       renderDetail({
