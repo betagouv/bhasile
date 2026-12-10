@@ -47,7 +47,7 @@ export const createOrUpdateAdresses = async (
             communeGeocodee: adresse.communeCoordinates?.nom ?? null,
           };
     await tx.adresse.upsert({
-      where: { id: adresse.id || 0 },
+      where: { id: adresse.id || 0, ...entityId },
       update: {
         adresse: adresse.adresse,
         codePostal: adresse.codePostal,

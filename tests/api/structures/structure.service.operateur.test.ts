@@ -12,9 +12,11 @@ import {
 import { StepStatus } from "@/types/form.type";
 
 const mockUpdateOne = vi.fn();
+const mockIsStructureFinalised = vi.fn();
 
 vi.mock("@/app/api/structures/structure.repository", () => ({
   findValidatedActualisationForm: vi.fn().mockResolvedValue(null),
+  findStructuresFinalisationState: vi.fn().mockResolvedValue([{ id: 1 }]),
   updateOne: (...args: unknown[]) => mockUpdateOne(...args),
 }));
 
@@ -35,6 +37,8 @@ vi.mock("@/app/api/structures/structure.util", async (importOriginal) => ({
     typeof import("@/app/api/structures/structure.util")
   >()),
   getAdresseAdministrativeCoordinates: vi.fn().mockResolvedValue({}),
+  isStructureFinalised: (...args: unknown[]) =>
+    mockIsStructureFinalised(...args),
 }));
 
 const YEAR = 2026;
@@ -65,8 +69,9 @@ const buildForm = (slug: string) => ({
 describe("updateActualisationByOperateur", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv("NEXT_PUBLIC_OUVERT_OPERATEURS", "true");
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
     mockUpdateOne.mockResolvedValue({ id: 1 });
+    mockIsStructureFinalised.mockReturnValue(true);
   });
 
   afterEach(() => {
@@ -109,12 +114,45 @@ describe("updateActualisationByOperateur", () => {
       }),
     ]);
   });
+
+  it("rejette l'actualisation d'une structure non finalisée", async () => {
+    // GIVEN
+    mockIsStructureFinalised.mockReturnValue(false);
+
+    // WHEN
+    const update = updateActualisationByOperateur(
+      { id: 1, forms: [buildForm(getActualisationFormSlug(YEAR))] },
+      YEAR,
+      operateur,
+      scope
+    );
+
+    // THEN
+    await expect(update).rejects.toMatchObject({ status: 404 });
+    expect(mockUpdateOne).not.toHaveBeenCalled();
+  });
 });
 
 describe("updateStructureByOperateur", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUpdateOne.mockResolvedValue({ id: 1 });
+    mockIsStructureFinalised.mockReturnValue(true);
+  });
+
+  it("rejette la modification d'une structure non finalisée", async () => {
+    // GIVEN
+    mockIsStructureFinalised.mockReturnValue(false);
+
+    // WHEN
+    const update = updateStructureByOperateur(
+      { id: 1, adresseAdministrative: "2 rue neuve" },
+      scope
+    );
+
+    // THEN
+    await expect(update).rejects.toMatchObject({ status: 404 });
+    expect(mockUpdateOne).not.toHaveBeenCalled();
   });
 
   it("enregistre une adresse administrative restée dans le même département", async () => {

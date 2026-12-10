@@ -6,11 +6,11 @@ import { ReactElement } from "react";
 import { Block } from "@/app/components/common/Block";
 import { DocumentDownloadDropdown } from "@/app/components/download/DocumentDownloadDropdown";
 import { InformationCard } from "@/app/components/InformationCard";
-import { useCanDoOnStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useUserAction } from "@/app/hooks/useUserAction";
 import { getTypePlacesDownloadContent } from "@/app/utils/spreadsheet-download/structure-spreadsheet-download.util";
 import { getMostRecentMillesime } from "@/app/utils/structure.util";
 import { useStructureContext } from "@/contexts/StructureContext";
+import { useCanDoOnStructure } from "@/hooks/useCanDoOnStructure";
 
 import { TypePlaceCharts } from "./TypePlaceCharts";
 import { TypePlaceHistory } from "./TypePlaceHistory";

@@ -115,12 +115,11 @@ export const canUpdateStructureFields = (
 };
 
 const getStructureFieldAction = (field: string): StructureAction | undefined =>
-  STRUCTURE_FIELD_ACTIONS[field as keyof typeof STRUCTURE_FIELD_ACTIONS];
+  STRUCTURE_FIELD_ACTIONS[field as OperateurUpdatableStructureField];
 
 const STRUCTURE_FIELD_ACTIONS = {
   nom: "updateDescription",
   public: "updateDescription",
-  contacts: "updateDescription",
   adresseAdministrative: "updateDescription",
   codePostalAdministratif: "updateDescription",
   communeAdministrative: "updateDescription",
@@ -132,6 +131,13 @@ const STRUCTURE_FIELD_ACTIONS = {
   structureTypologies: "updateTypePlaces",
   documentsFinanciers: "updateDocumentsFinanciers",
 } as const satisfies Record<string, StructureAction>;
+
+export type OperateurUpdatableStructureField =
+  keyof typeof STRUCTURE_FIELD_ACTIONS;
+
+export const OPERATEUR_UPDATABLE_STRUCTURE_FIELDS = Object.keys(
+  STRUCTURE_FIELD_ACTIONS
+) as OperateurUpdatableStructureField[];
 
 export const getStructurePageAction = (
   structureForm: StructureForm,

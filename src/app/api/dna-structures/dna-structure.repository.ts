@@ -83,7 +83,7 @@ const buildDnaStructureWhere = (
   dnaId: number
 ): Prisma.DnaStructureWhereUniqueInput => {
   if (dnaStructureId) {
-    return { id: dnaStructureId };
+    return { id: dnaStructureId, ...entityId };
   }
   if (entityId.structureVersionId != null) {
     return {

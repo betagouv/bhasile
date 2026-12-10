@@ -5,15 +5,13 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { ReactElement } from "react";
 
 import { NavigationMenu } from "@/app/components/common/NavigationMenu";
-import {
-  useCanContributeToStructure,
-  useCanUpdateStructure,
-} from "@/app/hooks/useCanUpdateStructure";
+import { useCanUpdateStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useHeaderHeight } from "@/app/hooks/useHeaderHeight";
 import { useHideOnScroll } from "@/app/hooks/useHideOnScroll";
 import { hasOpenActualisation } from "@/app/utils/actualisation-form.util";
 import { cn } from "@/app/utils/classname.util";
 import { useStructureContext } from "@/contexts/StructureContext";
+import { useCanContributeToStructure } from "@/hooks/useCanContributeToStructure";
 import { getBackHref } from "@/utils/dashboardOrigin.util";
 
 import { ActualisationHeader } from "./ActualisationHeader";

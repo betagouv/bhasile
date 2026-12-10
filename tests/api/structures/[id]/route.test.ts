@@ -12,6 +12,7 @@ const mockUpdateOne = vi.fn();
 const mockCreateStructureEvent = vi.fn();
 const mockGetAdresseAdministrativeCoordinates = vi.fn();
 const mockGetAdressesApiRead = vi.fn();
+const mockIsStructureFinalised = vi.fn();
 
 vi.mock("@/app/api/operateurs/operateur.repository", () => ({
   findOperateurFiliales: vi.fn(async () => []),
@@ -46,6 +47,7 @@ vi.mock("@/lib/casl", () => ({
 vi.mock("@/app/api/structures/structure.repository", () => ({
   findOne: (...args: unknown[]) => mockFindOne(...args),
   findStructureScope: (...args: unknown[]) => mockFindStructureScope(...args),
+  findStructuresFinalisationState: vi.fn().mockResolvedValue([{ id: 5 }]),
   updateOne: (...args: unknown[]) => mockUpdateOne(...args),
 }));
 
@@ -75,7 +77,8 @@ vi.mock("@/app/api/structures/structure.util", async (importOriginal) => {
     isStructureInCpomPerYear: vi.fn().mockReturnValue({}),
     getDatesConvention: vi.fn().mockReturnValue([null, null]),
     getDatesPeriodeAutorisation: vi.fn().mockReturnValue([null, null]),
-    isStructureFinalised: vi.fn().mockReturnValue(false),
+    isStructureFinalised: (...args: unknown[]) =>
+      mockIsStructureFinalised(...args),
     isStructureClosed: vi.fn().mockReturnValue(false),
   };
 });
@@ -121,6 +124,7 @@ describe("GET /api/structures/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetAdressesApiRead.mockReturnValue([]);
+    mockIsStructureFinalised.mockReturnValue(false);
   });
 
   it("retourne la structure complète quand l'utilisateur est authentifié avec des droits d'édition", async () => {
@@ -320,6 +324,7 @@ describe("GET /api/structures/[id]", () => {
 describe("PUT /api/structures/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsStructureFinalised.mockReturnValue(true);
   });
 
   it("retourne 401 quand l'utilisateur n'est pas authentifié", async () => {
@@ -489,11 +494,13 @@ describe("PUT /api/structures/[id]", () => {
     expect(mockCanUpdateStructureFields).toHaveBeenCalledWith(
       { id: 1 },
       expect.objectContaining({ id: 5 }),
-      ["contacts", "departementAdministratif"]
+      ["departementAdministratif"]
     );
     expect(mockUpdateOne).toHaveBeenCalledWith(
-      expect.not.objectContaining({ notes: expect.anything() }),
-      false
+      expect.not.objectContaining({
+        notes: expect.anything(),
+        contacts: expect.anything(),
+      })
     );
   });
 

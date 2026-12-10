@@ -65,8 +65,8 @@ import {
   findAllStructures,
   findOne,
   findStructuresByIds,
-  findStructuresFinalisationState,
   findStructureScope,
+  findStructuresFinalisationState,
   findStructureVersionAdresses,
   findValidatedActualisationForm,
   updateOne,
@@ -136,6 +136,7 @@ export const updateStructureByOperateur = async (
   structure: StructureByOperateurUpdateApiType,
   scope: StructureScope
 ): Promise<Structure> => {
+  await assertStructureFinalised(structure.id);
   if (
     structure.departementAdministratif !== undefined &&
     structure.departementAdministratif !== scope.departementAdministratif
@@ -153,8 +154,9 @@ export const updateActualisationByOperateur = async (
   year: number,
   user: SessionUser,
   scope: StructureScope
-): Promise<Structure> =>
-  updateActualisation(
+): Promise<Structure> => {
+  await assertStructureFinalised(structure.id);
+  return updateActualisation(
     {
       ...structure,
       forms: restrictToOperateurActualisationSteps(
@@ -166,6 +168,17 @@ export const updateActualisationByOperateur = async (
     },
     year
   );
+};
+
+const assertStructureFinalised = async (id: number): Promise<void> => {
+  const [finalisationState] = await findStructuresFinalisationState({ id });
+  if (
+    !finalisationState ||
+    !isStructureFinalised(finalisationState, getNow())
+  ) {
+    throw new DomainError(`Structure ${id} introuvable`, 404);
+  }
+};
 
 const restrictToOperateurActualisationSteps = (
   forms: FormApiType[] | undefined,
