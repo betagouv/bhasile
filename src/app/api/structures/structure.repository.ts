@@ -24,6 +24,8 @@ import {
   includedStructureWhere,
   StructureDbList,
   structureDetailsInclude,
+  StructureFinalisationState,
+  structureFinalisationStateSelect,
   structureListInclude,
   StructureListLight,
   structureListLightSelect,
@@ -39,15 +41,13 @@ export const findAllStructures = (
     select: structureListLightSelect,
   });
 
-export const findStructureIds = (
-  where: Prisma.StructureWhereInput,
-  take: number
-): Promise<{ id: number }[]> =>
+export const findStructuresFinalisationState = (
+  where: Prisma.StructureWhereInput
+): Promise<StructureFinalisationState[]> =>
   prisma.structure.findMany({
     where: { AND: [includedStructureWhere, where] },
-    select: { id: true },
+    select: structureFinalisationStateSelect,
     orderBy: { id: "asc" },
-    take,
   });
 
 export const findStructureVersionAdresses = (

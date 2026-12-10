@@ -9,7 +9,7 @@ import {
   isStructureAutorisee,
   isStructureSubventionnee,
 } from "@/app/utils/structure.util";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, READABLE_IDS_SAMPLE_SIZE } from "@/constants";
 import { Prisma, Structure } from "@/generated/prisma/client";
 import {
   type AppAbility,
@@ -23,7 +23,6 @@ import {
   StructureApiRead,
 } from "@/schemas/api/structure.schema";
 import { SessionUser } from "@/types/global";
-import { READABLE_IDS_SAMPLE_SIZE } from "@/types/readable-ids.type";
 import { PublicType } from "@/types/structure.type";
 import {
   CommunePoints,
@@ -52,7 +51,6 @@ import {
 } from "../structure-versions/structure-version.util";
 import { VERSIONED_FIELD_KEYS } from "./structure.constants";
 import {
-  finalisedStructureWhere,
   ResolvedStructureDetails,
   StructureDbDetails,
   StructureDbList,
@@ -61,8 +59,8 @@ import {
   findAllStructures,
   findOne,
   findStructureDepartement,
-  findStructureIds,
   findStructuresByIds,
+  findStructuresFinalisationState,
   findStructureVersionAdresses,
   findValidatedActualisationForm,
   updateOne,
@@ -195,16 +193,14 @@ const getSortedStructureRows = cache(
 export const getReadableStructureIdsSample = async (
   user: SessionUser
 ): Promise<number[]> => {
-  const structures = await findStructureIds(
-    {
-      AND: [
-        getReadableStructureWhere(user),
-        finalisedStructureWhere(getRequestNow()),
-      ],
-    },
-    READABLE_IDS_SAMPLE_SIZE
+  const now = getRequestNow();
+  const structures = await findStructuresFinalisationState(
+    getReadableStructureWhere(user)
   );
-  return structures.map((structure) => structure.id);
+  return structures
+    .filter((structure) => isStructureFinalised(structure, now))
+    .slice(0, READABLE_IDS_SAMPLE_SIZE)
+    .map((structure) => structure.id);
 };
 
 export const getStructuresTotal = async (props: SearchProps): Promise<number> =>

@@ -103,7 +103,7 @@ export default async function Structures({
               }
             >
               <Suspense fallback={<StructuresSkeleton />}>
-                <StructuresContent query={query} user={user as SessionUser} />
+                <StructuresContent query={query} user={user} />
               </Suspense>
             </ContentErrorBoundary>
           </div>

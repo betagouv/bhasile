@@ -3,7 +3,7 @@ import { cache } from "react";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { paginateWithTotal, sortRows } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, READABLE_IDS_SAMPLE_SIZE } from "@/constants";
 import {
   canAbilityReadCpom,
   defineAbilityFor,
@@ -13,7 +13,6 @@ import {
 import { CpomApiRead, CpomApiWrite } from "@/schemas/api/cpom.schema";
 import { CpomListItem, CpomsQuery } from "@/types/cpom.type";
 import { SessionUser } from "@/types/global";
-import { READABLE_IDS_SAMPLE_SIZE } from "@/types/readable-ids.type";
 import { recursivelySerializeForClient } from "@/utils-server/serialization.server.util";
 
 import { resolveFilters } from "../filters/filters.service";
