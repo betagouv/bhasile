@@ -1,4 +1,3 @@
-import { findUnattachedFileUpload } from "@/app/api/files/file.repository";
 import prisma from "@/lib/prisma";
 import { FaqDocumentApiWrite } from "@/schemas/api/faq-document.schema";
 
@@ -21,9 +20,6 @@ export const findFaqDocument = (id: number) =>
     where: { id },
     select: { fileUpload: { select: { key: true } } },
   });
-
-export const findUnattachedFile = (key: string) =>
-  findUnattachedFileUpload(prisma, key);
 
 export const createFaqDocument = ({
   fileUpload,

@@ -74,8 +74,8 @@ export const findManyByKeysWithParents = async (
 };
 
 export const findUnattachedFileUpload = (
-  tx: PrismaTransaction,
-  key: string
+  key: string,
+  tx: PrismaTransaction = prisma
 ): Promise<{ id: number } | null> =>
   tx.fileUpload.findFirst({
     where: { key, ...unattachedFileWhere },

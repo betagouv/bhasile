@@ -1,25 +1,11 @@
 "use client";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
-import { ApiError, extractApiError } from "@/app/utils/api-error.util";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { FetchState } from "@/types/fetch-state.type";
+import { sendCockpitRequest } from "@/utils/cockpit-admin.util";
 
 import { useModalTarget } from "./useModalTarget";
-
-export const sendCockpitRequest = async (
-  url: string,
-  method: "POST" | "PUT" | "DELETE",
-  data?: object
-): Promise<void> => {
-  const response = await fetch(url, {
-    method,
-    body: data && JSON.stringify(data),
-  });
-  if (!response.ok) {
-    throw new ApiError(await extractApiError(response), response.status);
-  }
-};
 
 export const useCockpitCrud = <
   Item extends { id: number },

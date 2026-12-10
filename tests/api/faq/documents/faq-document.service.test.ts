@@ -11,7 +11,7 @@ import {
 
 const mockFindFaqDocument = vi.fn();
 const mockFindFaqDocuments = vi.fn();
-const mockFindUnattachedFile = vi.fn();
+const mockFindUnattachedFileUpload = vi.fn();
 const mockCreateFaqDocument = vi.fn();
 const mockDeleteFaqDocument = vi.fn();
 const mockDeleteFile = vi.fn();
@@ -19,9 +19,13 @@ const mockDeleteFile = vi.fn();
 vi.mock("@/app/api/faq/documents/faq-document.repository", () => ({
   findFaqDocument: (...args: unknown[]) => mockFindFaqDocument(...args),
   findFaqDocuments: () => mockFindFaqDocuments(),
-  findUnattachedFile: (...args: unknown[]) => mockFindUnattachedFile(...args),
   createFaqDocument: (...args: unknown[]) => mockCreateFaqDocument(...args),
   deleteFaqDocument: (...args: unknown[]) => mockDeleteFaqDocument(...args),
+}));
+
+vi.mock("@/app/api/files/file.repository", () => ({
+  findUnattachedFileUpload: (...args: unknown[]) =>
+    mockFindUnattachedFileUpload(...args),
 }));
 
 vi.mock("@/app/api/files/file.service", () => ({
@@ -36,7 +40,7 @@ const linkValues = createFaqDocumentValues({
 describe("faq-document.service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockFindUnattachedFile.mockResolvedValue({ id: 1 });
+    mockFindUnattachedFileUpload.mockResolvedValue({ id: 1 });
     mockFindFaqDocuments.mockResolvedValue([]);
     mockFindFaqDocument.mockResolvedValue({
       fileUpload: { key: "arrete.odt" },
@@ -54,7 +58,7 @@ describe("faq-document.service", () => {
   });
 
   it("refuse de rattacher un fichier déjà rattaché ailleurs", async () => {
-    mockFindUnattachedFile.mockResolvedValue(null);
+    mockFindUnattachedFileUpload.mockResolvedValue(null);
 
     await expect(
       addFaqDocument(createFaqDocumentValues())
@@ -65,7 +69,7 @@ describe("faq-document.service", () => {
   it("crée un lien externe sans chercher de fichier", async () => {
     await addFaqDocument(linkValues);
 
-    expect(mockFindUnattachedFile).not.toHaveBeenCalled();
+    expect(mockFindUnattachedFileUpload).not.toHaveBeenCalled();
     expect(mockCreateFaqDocument).toHaveBeenCalledWith(linkValues);
   });
 

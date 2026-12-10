@@ -4,19 +4,17 @@ import Button from "@codegouvfr/react-dsfr/Button";
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { ReactElement } from "react";
 
-import { sendCockpitRequest, useCockpitCrud } from "@/hooks/useCockpitCrud";
+import { useCockpitCrud } from "@/hooks/useCockpitCrud";
 import { useModalTarget } from "@/hooks/useModalTarget";
 import { FaqApiType } from "@/schemas/api/faq.schema";
 import { FaqFormValues } from "@/schemas/forms/base/faq.schema";
+import { sendCockpitRequest } from "@/utils/cockpit-admin.util";
 import { groupByAlphabetical } from "@/utils/group.util";
 
 import { CockpitGroup } from "../../_components/CockpitGroup";
 import { CockpitItemList } from "../../_components/CockpitItemList";
 import { DeleteModal } from "../../_components/DeleteModal";
-import {
-  FaqCategoryRenameModal,
-  faqCategoryRenameModal,
-} from "./FaqCategoryRenameModal";
+import { FaqCategoryRenameModal } from "./FaqCategoryRenameModal";
 import { FaqItemModal } from "./FaqItemModal";
 
 export const FaqManager = ({ faqItems }: Props): ReactElement => {
@@ -88,6 +86,7 @@ export const FaqManager = ({ faqItems }: Props): ReactElement => {
         onConfirm={confirmDelete}
       />
       <FaqCategoryRenameModal
+        modal={faqCategoryRenameModal}
         category={renameModal.target}
         openCount={renameModal.openCount}
         isSaving={isSaving}
@@ -104,6 +103,11 @@ const faqItemModal = createModal({
 
 const faqDeleteModal = createModal({
   id: "faq-delete-modal",
+  isOpenedByDefault: false,
+});
+
+const faqCategoryRenameModal = createModal({
+  id: "faq-category-rename-modal",
   isOpenedByDefault: false,
 });
 

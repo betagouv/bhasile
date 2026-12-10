@@ -1,3 +1,4 @@
+import { findUnattachedFileUpload } from "@/app/api/files/file.repository";
 import { deleteFile } from "@/app/api/files/file.service";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { normalizeWords } from "@/app/utils/string.util";
@@ -12,7 +13,6 @@ import {
   deleteFaqDocument,
   findFaqDocument,
   findFaqDocuments,
-  findUnattachedFile,
 } from "./faq-document.repository";
 
 export const getFaqDocuments = (): Promise<FaqDocumentApiRead[]> =>
@@ -22,7 +22,7 @@ export const addFaqDocument = async (
   input: FaqDocumentApiWrite
 ): Promise<void> => {
   const fileKey = input.fileUpload?.key;
-  if (fileKey && !(await findUnattachedFile(fileKey))) {
+  if (fileKey && !(await findUnattachedFileUpload(fileKey))) {
     throw new DomainError("Ce fichier ne peut pas être rattaché", 422);
   }
   await createFaqDocument(

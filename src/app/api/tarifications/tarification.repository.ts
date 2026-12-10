@@ -227,7 +227,7 @@ export const runInTarificationTransaction = async <T>(
       findFicheCopies: () => findFicheCopies(structureId, year, tx),
       createFicheCopy: (copy) => createFicheCopy(tx, structureId, copy),
       deleteFicheCopy: (copy) => deleteFicheCopy(tx, copy),
-      findUnattachedFile: (fileKey) => findUnattachedFileUpload(tx, fileKey),
+      findUnattachedFile: (fileKey) => findUnattachedFileUpload(fileKey, tx),
       createDocument: (document) =>
         createTarificationDocument(tx, structureTarificationId, document),
       createEvent: (event) =>

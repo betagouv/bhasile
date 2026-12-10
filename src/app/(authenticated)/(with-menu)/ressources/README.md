@@ -12,5 +12,4 @@ Les questions viennent de la table `Faq` : un onglet par `category`, questions t
 
 ## Recherches suggérées
 
-`ressources/_suggestions.md`, dans le bucket `DOCS_BUCKET_NAME`, contient la liste des mots-clés proposés sous la barre de recherche,
-un par ligne, préfixés d'un tiret. Vérifier qu'un mot-clé suggéré remonte bien des résultats.
+`RESSOURCES_SEARCH_SUGGESTIONS` (`src/config/ressources.config.ts`) contient la liste des mots-clés proposés sous la barre de recherche. Vérifier qu'un mot-clé suggéré remonte bien des résultats.

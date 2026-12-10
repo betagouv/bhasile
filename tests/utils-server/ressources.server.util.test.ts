@@ -1,17 +1,12 @@
 import { createFaqDocumentApiRead } from "tests/test-utils/factories/faq-document.factory";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { readS3File } from "@/lib/minio";
 import {
+  readFilesBlocks,
   readLinkedFaqDocuments,
-  readSuggestions,
 } from "@/utils-server/ressources.server.util";
 
 const mockGetFaqDocuments = vi.fn();
-
-vi.mock("@/lib/minio", () => ({
-  readS3File: vi.fn(),
-}));
 
 vi.mock("@/app/api/faq/documents/faq-document.service", () => ({
   getFaqDocuments: () => mockGetFaqDocuments(),
@@ -23,6 +18,22 @@ vi.mock("@/app/api/files/file.service", () => ({
 }));
 
 describe("ressources server util", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe("readFilesBlocks", () => {
+    it("renvoie une liste vide quand les documents sont illisibles", async () => {
+      mockGetFaqDocuments.mockRejectedValue(new Error("base indisponible"));
+
+      expect(await readFilesBlocks()).toEqual([]);
+    });
+  });
+
   describe("readLinkedFaqDocuments", () => {
     it("signe le lien d'un fichier et garde tel quel un lien externe", async () => {
       mockGetFaqDocuments.mockResolvedValue([
@@ -39,28 +50,6 @@ describe("ressources server util", () => {
         "https://s3/arrete.odt",
         "https://webinaire.gouv.fr",
       ]);
-    });
-  });
-
-  describe("readSuggestions", () => {
-    beforeEach(() => {
-      vi.spyOn(console, "error").mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    it("lit une suggestion par ligne préfixée d'un tiret", async () => {
-      vi.mocked(readS3File).mockResolvedValue("- huda cada\nignorée\n- cpom\n");
-
-      expect(await readSuggestions()).toEqual(["huda cada", "cpom"]);
-    });
-
-    it("renvoie une liste vide quand le fichier de suggestions est absent", async () => {
-      vi.mocked(readS3File).mockRejectedValue(new Error("absent"));
-
-      expect(await readSuggestions()).toEqual([]);
     });
   });
 });
