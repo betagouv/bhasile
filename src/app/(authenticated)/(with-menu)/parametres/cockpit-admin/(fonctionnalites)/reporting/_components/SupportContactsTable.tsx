@@ -45,7 +45,7 @@ export const SupportContactsTable = ({
       ) : (
         <Table
           bordered
-          className="full-width-table"
+          className="full-width-table [&_th:last-child]:w-auto! [&_th:nth-child(4)]:w-full! [&_td]:whitespace-nowrap [&_td:nth-child(4)]:whitespace-normal"
           caption="Contacts support"
           noCaption
           headers={["Mois", "Appels", "Mails", "Notes", "Actions"]}
