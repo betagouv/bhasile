@@ -43,7 +43,7 @@ const TABS = [
   { value: "operateurs", label: "Opérateurs", href: OPERATEUR_ACCESS_PAGE },
   {
     value: "en-attente",
-    label: "En attente",
+    label: "À affecter",
     href: PENDING_ACCOUNTS_PAGE,
   },
 ] as const;

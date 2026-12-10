@@ -35,11 +35,9 @@ const contactGrant = {
 
 describe("getPermissionsFromSession", () => {
   beforeEach(() => {
-    vi.stubEnv("CONTACT_ACCESS_ENABLED", "true");
     mockGetContactStructureIds.mockResolvedValue([12]);
   });
   afterEach(() => {
-    vi.unstubAllEnvs();
     vi.clearAllMocks();
   });
 

@@ -43,7 +43,7 @@ Le seed crée douze utilisateurs de test (un super admin, trois agents, trois op
 | Contact 1               | `contact-operateur-1@test.proconnect.gouv.fr`      | 1 structure dont il est contact                   |
 | Contact 2               | `contact-operateur-2@test.proconnect.gouv.fr`      | 2 structures dont il est contact                  |
 
-Le 1er opérateur a toujours au moins trois structures finalisées à Paris : ce sont celles des contacts. Les contacts n'ont accès qu'avec `CONTACT_ACCESS_ENABLED=true`.
+Le 1er opérateur a toujours au moins trois structures finalisées à Paris : ce sont celles des contacts.
 
 Sur la page intermédiaire, choisissez `eidas1-mfa` et cliquez sur "Se connecter" : l'application exige la double authentification. `eidas2` et `eidas3` passent aussi ; `eidas1` et `eidas0` sont refusés.
 

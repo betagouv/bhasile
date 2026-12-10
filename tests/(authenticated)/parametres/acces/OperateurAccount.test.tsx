@@ -158,6 +158,32 @@ describe("comptes opérateur", () => {
       });
     });
 
+    it("réactive un contact désactivé sans lui ajouter d'accès", async () => {
+      const user = userEvent.setup();
+      renderDetail({
+        status: "DEACTIVATED",
+        grants: [],
+        contactGrants: [
+          {
+            scope: "STRUCTURE",
+            role: "LECTEUR",
+            structureId: 7,
+            targetName: "PAR-0123",
+          },
+        ],
+      });
+
+      await user.click(
+        screen.getByRole("button", { name: "Réactiver le compte" })
+      );
+
+      await expectJsonRequest("/api/operateur-users/30", "PUT", {
+        status: "ACTIVATED",
+        operateurId: 4,
+        grants: [],
+      });
+    });
+
     it("signale un accès couvert par un droit plus large et bloque l'enregistrement", async () => {
       const user = userEvent.setup();
       renderDetail();

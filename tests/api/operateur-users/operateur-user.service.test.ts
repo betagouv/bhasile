@@ -10,6 +10,7 @@ const mockFindOperateurUsers = vi.fn();
 const mockFindOperateurUserById = vi.fn();
 const mockCreateOperateurUser = vi.fn();
 const mockActivateOperateurUser = vi.fn();
+const mockResetOperateurUserToContact = vi.fn();
 const mockGetAttachableAccount = vi.fn();
 const mockDeactivateUser = vi.fn();
 const mockFindGrantableStructures = vi.fn();
@@ -26,6 +27,8 @@ vi.mock("@/app/api/operateur-users/operateur-user.repository", () => ({
   createOperateurUser: (...args: unknown[]) => mockCreateOperateurUser(...args),
   activateOperateurUser: (...args: unknown[]) =>
     mockActivateOperateurUser(...args),
+  resetOperateurUserToContact: (...args: unknown[]) =>
+    mockResetOperateurUserToContact(...args),
 }));
 
 vi.mock("@/app/api/users/user.repository", () => ({
@@ -454,6 +457,37 @@ describe("operateur-user.service", () => {
       "PUT",
       expect.objectContaining({ from: "Contact · Adoma" })
     );
+  });
+
+  it("redonne le statut de contact à un compte contact privé de tous ses accès", async () => {
+    const operateurContact = { ...operateurUser, email: "jules@adoma.fr" };
+    mockFindOperateurUserById
+      .mockResolvedValueOnce(operateurContact)
+      .mockResolvedValueOnce(contactUser);
+
+    await updateOperateurUserAccess(
+      30,
+      { status: "ACTIVATED", operateurId: 4, grants: [] },
+      "PUT"
+    );
+
+    expect(mockResetOperateurUserToContact).toHaveBeenCalledWith(30);
+    expect(mockActivateOperateurUser).not.toHaveBeenCalled();
+    expect(mockCreateOperateurAccessEvent).toHaveBeenCalledWith(
+      "PUT",
+      expect.objectContaining({ to: "Contact · Adoma" })
+    );
+  });
+
+  it("refuse en 400 de retirer tous ses accès à un compte qui n'est pas contact", async () => {
+    await expect(
+      updateOperateurUserAccess(
+        30,
+        { status: "ACTIVATED", operateurId: 4, grants: [] },
+        "PUT"
+      )
+    ).rejects.toMatchObject({ status: 400 });
+    expect(mockResetOperateurUserToContact).not.toHaveBeenCalled();
   });
 
   it.each([
