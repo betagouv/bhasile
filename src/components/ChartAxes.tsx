@@ -1,8 +1,11 @@
+"use client";
+
+import { Button } from "@codegouvfr/react-dsfr/Button";
 import type { Area } from "chartist";
 import { ReactElement } from "react";
 
+import { getXAxisLabelsBandStyle } from "@/app/utils/chart.util";
 import { cn } from "@/app/utils/classname.util";
-import { ChartPeriodNavigation } from "@/components/ChartPeriodNavigation";
 import type { PeriodNavigation } from "@/hooks/usePeriodWindow";
 import { getNavigationGutter, outsetArea } from "@/utils/chart-gutter.util";
 
@@ -28,14 +31,37 @@ export const ChartAxes = ({
           height: axesArea.height,
         }}
       />
-      <ChartPeriodNavigation
-        navigation={navigation}
-        area={axesArea}
-        labelsHeight={labelsHeight}
-      />
+      {navigation?.isNavigable && (
+        <div
+          className="absolute flex items-center justify-between pointer-events-none"
+          style={getXAxisLabelsBandStyle(axesArea, labelsHeight)}
+        >
+          <Button
+            iconId="fr-icon-arrow-left-s-line"
+            priority="tertiary no outline"
+            size="small"
+            className={ARROW_CLASSNAME}
+            title="Périodes précédentes"
+            disabled={!navigation.canGoBack}
+            onClick={navigation.goBack}
+          />
+          <Button
+            iconId="fr-icon-arrow-right-s-line"
+            priority="tertiary no outline"
+            size="small"
+            className={ARROW_CLASSNAME}
+            title="Périodes suivantes"
+            disabled={!navigation.canGoForward}
+            onClick={navigation.goForward}
+          />
+        </div>
+      )}
     </>
   );
 };
+
+const ARROW_CLASSNAME =
+  "rounded-full bg-contrast-grey! pointer-events-auto size-7! min-h-7! p-0! justify-center translate-y-0.5 before:mr-0!";
 
 type Props = {
   area: Area;

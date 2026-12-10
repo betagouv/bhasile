@@ -34,20 +34,20 @@ export const EIGChart = ({ startYear, endYear }: Props): ReactElement => {
     );
   }, [statistiques, timePeriod, startYear, endYear]);
 
-  const { visiblePeriods: sortedEigPeriodData, navigation } = usePeriodWindow(
+  const { visiblePeriods: visibleEigPeriodData, navigation } = usePeriodWindow(
     eigPeriodData,
     timePeriod
   );
 
   const chartData = useMemo(() => {
-    const labels = sortedEigPeriodData.map((periodStat) =>
+    const labels = visibleEigPeriodData.map((periodStat) =>
       formatPeriodLabel(periodStat.date, timePeriod)
     );
 
-    const nbEigTotal = sortedEigPeriodData.map(
+    const nbEigTotal = visibleEigPeriodData.map(
       (periodStat) => Number(periodStat.nbEig) || 0
     );
-    const nbEigComportementViolent = sortedEigPeriodData.map(
+    const nbEigComportementViolent = visibleEigPeriodData.map(
       (periodStat) => Number(periodStat.nbEigComportementViolent) || 0
     );
 
@@ -59,7 +59,7 @@ export const EIGChart = ({ startYear, endYear }: Props): ReactElement => {
       labels,
       series: [nbEigComportementViolent, nbEigSansComportementViolent],
     };
-  }, [sortedEigPeriodData, timePeriod]);
+  }, [visibleEigPeriodData, timePeriod]);
 
   const colors = useMemo(() => ["#4F9D91", "#73E0CF"], []);
 

@@ -43,10 +43,11 @@ const extendGridIntoGutters = (
   current: SceneNode,
   gutter: number
 ): SceneNode | undefined => {
-  if (gutter === 0 || current.role !== "grid") {
-    return;
-  }
-  if (current.ctx.axis.dimension !== "y") {
+  if (
+    gutter === 0 ||
+    current.role !== "grid" ||
+    current.ctx.axis.dimension !== "y"
+  ) {
     return;
   }
   return current.attr({

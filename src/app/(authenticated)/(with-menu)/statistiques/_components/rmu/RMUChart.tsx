@@ -37,20 +37,20 @@ export const RMUChart = ({ startMonth, endMonth }: Props): ReactElement => {
     [statistiques, effectiveTimePeriod, startMonth, endMonth]
   );
 
-  const { visiblePeriods: sortedRmuPeriodData, navigation } = usePeriodWindow(
+  const { visiblePeriods: visibleRmuPeriodData, navigation } = usePeriodWindow(
     rmuPeriodData,
     effectiveTimePeriod
   );
 
   const chartData = useMemo(() => {
-    const labels = sortedRmuPeriodData.map((periodStat) =>
+    const labels = visibleRmuPeriodData.map((periodStat) =>
       formatPeriodLabel(periodStat.date, effectiveTimePeriod)
     );
 
-    const referesEngagesTotal = sortedRmuPeriodData.map(
+    const referesEngagesTotal = visibleRmuPeriodData.map(
       (periodStat) => Number(periodStat.referesEngages) || 0
     );
-    const referesExecutesTotal = sortedRmuPeriodData.map(
+    const referesExecutesTotal = visibleRmuPeriodData.map(
       (periodStat) => Number(periodStat.referesExecutes) || 0
     );
 
@@ -58,7 +58,7 @@ export const RMUChart = ({ startMonth, endMonth }: Props): ReactElement => {
       labels,
       series: [referesEngagesTotal, referesExecutesTotal],
     };
-  }, [sortedRmuPeriodData, effectiveTimePeriod]);
+  }, [visibleRmuPeriodData, effectiveTimePeriod]);
 
   const colors = useMemo(() => ["#BD987A", "#EAC7AD"], []);
   const options = useMemo(

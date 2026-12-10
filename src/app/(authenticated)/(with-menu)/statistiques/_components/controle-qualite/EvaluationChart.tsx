@@ -45,19 +45,19 @@ export const EvaluationChart = ({
     );
   }, [startYear, endYear, statistiques.controleQualite, timePeriod]);
 
-  const { visiblePeriods: filteredEvaluationPeriodData, navigation } =
+  const { visiblePeriods: visibleEvaluationPeriodData, navigation } =
     usePeriodWindow(evaluationPeriodData, timePeriod);
 
   const chartData = useMemo(() => {
-    const labels = filteredEvaluationPeriodData.map((periodItem) =>
+    const labels = visibleEvaluationPeriodData.map((periodItem) =>
       formatPeriodLabel(periodItem.date, timePeriod)
     );
 
-    const nbStructuresEvaluees = filteredEvaluationPeriodData.map(
+    const nbStructuresEvaluees = visibleEvaluationPeriodData.map(
       (periodItem) => Number(periodItem.nbStructuresEvaluees) || 0
     );
 
-    const moyenneGenerale = filteredEvaluationPeriodData.map((periodItem) =>
+    const moyenneGenerale = visibleEvaluationPeriodData.map((periodItem) =>
       periodItem.noteGenerale === null ? null : Number(periodItem.noteGenerale)
     );
 
@@ -66,7 +66,7 @@ export const EvaluationChart = ({
       barsSeries: [moyenneGenerale],
       lineSeries: nbStructuresEvaluees,
     };
-  }, [filteredEvaluationPeriodData, timePeriod]);
+  }, [visibleEvaluationPeriodData, timePeriod]);
 
   const colors = useMemo(
     () => ({
