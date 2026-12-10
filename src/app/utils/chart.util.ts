@@ -1,9 +1,9 @@
-import * as Chartist from "chartist";
+import type { BarChartPresetOptions, LineChartPresetOptions } from "chartist";
 
 import { formatCompactNumber } from "./number.util";
 
 export const withCompactAxisY = <
-  Options extends Chartist.BarChartOptions | Chartist.LineChartOptions,
+  Options extends BarChartPresetOptions | LineChartPresetOptions,
 >(
   options: Options
 ): Options => ({

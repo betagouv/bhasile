@@ -1,8 +1,12 @@
 "use client";
 
-import "chartist/dist/index.css";
+import "chartist/styles.css";
 
-import * as Chartist from "chartist";
+import {
+  lineChart,
+  type LineChartData,
+  type LineChartPresetOptions,
+} from "chartist";
 import { useEffect, useId, useRef } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
@@ -14,24 +18,22 @@ export default function LineChart({
   height = 350,
   axisYLabel,
 }: Props) {
-  const chartRef = useRef(null);
+  const chartRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const chartClass = `linechart-${id.replace(/:/g, "-")}`;
 
   useEffect(() => {
-    let chart = null;
-    if (chartRef.current) {
-      chart = new Chartist.LineChart(
-        chartRef.current,
-        data,
-        withCompactAxisY({ ...options, lineSmooth: false })
-      );
+    if (!chartRef.current) {
+      return;
     }
-    return () => {
-      if (chart) {
-        chart.detach();
-      }
-    };
+
+    const chart = lineChart(
+      chartRef.current,
+      data,
+      withCompactAxisY({ ...options, lineSmooth: false })
+    );
+
+    return () => chart.destroy();
   }, [data, options]);
 
   return (
@@ -63,8 +65,8 @@ export default function LineChart({
 }
 
 type Props = {
-  data: Chartist.LineChartData;
-  options: Chartist.LineChartOptions;
+  data: LineChartData;
+  options: LineChartPresetOptions;
   height?: number;
   axisYLabel?: string;
 };

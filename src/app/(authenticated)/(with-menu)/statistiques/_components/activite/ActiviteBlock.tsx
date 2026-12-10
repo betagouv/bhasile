@@ -75,7 +75,7 @@ export const ActiviteBlock = ({ startMonth, endMonth }: Props) => {
         Indisponibilité et présence indue
       </h4>
       <div className="pb-16">
-        <ActiviteStatsChart />
+        <ActiviteStatsChart startMonth={startMonth} endMonth={endMonth} />
       </div>
       <h4 className="text-lg text-title-blue-france">Tableau de données</h4>
       <ActiviteHistoriqueTable

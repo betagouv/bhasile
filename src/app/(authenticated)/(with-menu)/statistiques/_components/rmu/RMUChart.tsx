@@ -9,6 +9,7 @@ import {
   TimePeriodSelector,
 } from "@/app/components/common/TimePeriodSelector";
 import { getLastDisplayedPeriods } from "@/app/utils/statistiques-period.util";
+import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { START_YEAR } from "@/constants";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
@@ -65,7 +66,6 @@ export const RMUChart = ({ startMonth, endMonth }: Props): ReactElement => {
   const colors = useMemo(() => ["#BD987A", "#EAC7AD"], []);
   const options = useMemo(
     () => ({
-      seriesBarDistance: 10,
       axisY: { offset: 50 },
       axisX: { showGrid: false },
     }),
@@ -77,30 +77,32 @@ export const RMUChart = ({ startMonth, endMonth }: Props): ReactElement => {
       <h4 className="text-title-blue-france text-lg">
         RMU engagés et exécutés
       </h4>
-      <div className="grid grid-cols-3 gap-10 print:flex">
-        <div className="col-span-2 print:w-full">
+      <ChartWithLegendLayout
+        chart={
           <BarChart
             data={chartData}
             options={options}
             colors={colors}
             axisYLabel="Nb RMU"
           />
-        </div>
-        <div className="print:w-full">
-          <TimePeriodSelector
-            timePeriod={effectiveTimePeriod}
-            setTimePeriod={setTimePeriod}
-          />
-          <ChartLegend
-            label="Référés mesures utiles engagés"
-            color="var(--brown-opera-main-680)"
-          />
-          <ChartLegend
-            label="Référés mesures utiles exécutés"
-            color="var(--brown-opera-850-200)"
-          />
-        </div>
-      </div>
+        }
+        legend={
+          <>
+            <TimePeriodSelector
+              timePeriod={effectiveTimePeriod}
+              setTimePeriod={setTimePeriod}
+            />
+            <ChartLegend
+              label="Référés mesures utiles engagés"
+              color="var(--brown-opera-main-680)"
+            />
+            <ChartLegend
+              label="Référés mesures utiles exécutés"
+              color="var(--brown-opera-850-200)"
+            />
+          </>
+        }
+      />
     </>
   );
 };
