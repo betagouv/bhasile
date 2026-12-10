@@ -61,7 +61,6 @@ export default async function AccesEnAttente({
 const COLUMNS: ListColumn[] = [
   { label: "Nom", column: "name", orderBy: true },
   { label: "Email", column: "email", orderBy: true },
-  { label: "Profil", column: "profile", orderBy: true },
   { label: "Dernière connexion", column: "lastConnection", orderBy: true },
   { label: "Affecter", column: "assignment", orderBy: false },
 ];

@@ -101,10 +101,11 @@ Un superadmin gère les comptes dans **Paramètres → Gérer les comptes et acc
 
 - **Périmètre** : départemental ou régional, un binôme `ADMIN` sur sa zone, nom unique (« DDETS Finistère »). Deux périmètres peuvent couvrir la même zone : c'est signalé, pas interdit.
 - **Agent** : toujours rattaché à un périmètre, à la validation comme à la réactivation.
-- **Opérateur** : un opérateur et ses binômes. Un binôme déjà couvert par un droit égal ou supérieur sur une zone plus large est refusé, il n'ajouterait rien.
-- **En attente** : tout user connecté sans accès. Avec un périmètre ou un opérateur, c'est une demande, validée ou refusée sur sa fiche ; sans, il est affecté comme agent ou opérateur. Un contact de structure garde ses droits de contact tant qu'il n'est pas refusé.
-- **Refuser ou désactiver** : même effet (`isActivated = false`, `deactivatedAt`). Rien n'est supprimé : l'historique reste rattaché, le périmètre ou l'opérateur est conservé pour une réactivation, et un utilisateur refusé reste affectable.
-- **Ajout par email** : compte créé activé, droits dès la première connexion. Un utilisateur en attente ou refusé est rattaché plutôt que dupliqué (`getAttachableAccount`) ; tout autre compte existant est refusé (409).
+- **Opérateur** : un opérateur et ses binômes. Un binôme déjà couvert par un droit égal ou supérieur sur une zone plus large est refusé, il n'ajouterait rien. Une demande (opérateur choisi, compte non activé) se valide ou se refuse sur sa fiche, comme une demande agent.
+- **Contact** : un user connecté sans opérateur ni périmètre, contact d'une structure (\*), est listé parmi les opérateurs avec le statut « Contact ». Ses droits de contact sont affichés, non modifiables ; lui ajouter un accès en fait un compte opérateur, rattaché par défaut à l'opérateur de ses structures.
+- **En attente** : les users connectés sans aucun accès, ni demande ni contact. Ils sont affectés comme agent ou opérateur, ou désactivés. Un formulaire de demande d'accès remplacera la page d'attente actuelle.
+- **Désactiver** : `isActivated = false`, `deactivatedAt`, y compris pour un contact, qui perd ses droits de contact. Rien n'est supprimé : l'historique reste rattaché, le périmètre ou l'opérateur est conservé pour une réactivation, et un utilisateur désactivé reste affectable.
+- **Ajout par email** : compte créé activé, droits dès la première connexion. Un utilisateur sans accès, en attente ou désactivé, est rattaché plutôt que dupliqué (`getAttachableAccount`) ; tout autre compte existant est refusé (409).
 - **Traçabilité** : chaque changement d'accès est tracé dans `UserAction` (`AGENT_ACCESS` ou `OPERATEUR_ACCESS`, `details` : `targetUserId`, `from`, `to`), chaque création de périmètre aussi (`PERIMETER_CREATION`, `details` : `perimeterId`, `name`).
 
 ## Reste à faire

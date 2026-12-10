@@ -4,6 +4,7 @@ import { AgentColumn } from "@/types/ListColumn";
 export const ACCOUNT_STATUSES = [
   "PENDING",
   "ACTIVATED",
+  "CONTACT",
   "DEACTIVATED",
 ] as const;
 

@@ -42,7 +42,6 @@ export type OperateurUserColumn = (typeof OPERATEUR_USER_COLUMNS)[number];
 export const PENDING_ACCOUNT_COLUMNS = [
   "name",
   "email",
-  "profile",
   "lastConnection",
 ] as const;
 

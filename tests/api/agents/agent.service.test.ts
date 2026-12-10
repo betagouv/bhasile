@@ -154,7 +154,7 @@ describe("agent.service", () => {
         status: "ACTIVATED",
       });
 
-      expect(statusCounts).toEqual({
+      expect(statusCounts).toMatchObject({
         PENDING: 1,
         ACTIVATED: 3,
         DEACTIVATED: 1,
@@ -227,7 +227,7 @@ describe("agent.service", () => {
 
   it.each([
     ["en attente", "PENDING", "En attente"],
-    ["refusé", "DEACTIVATED", "Refusé"],
+    ["désactivé", "DEACTIVATED", "Désactivé"],
   ] as const)(
     "rattache à son périmètre un utilisateur %s et trace son statut",
     async (_, status, from) => {
