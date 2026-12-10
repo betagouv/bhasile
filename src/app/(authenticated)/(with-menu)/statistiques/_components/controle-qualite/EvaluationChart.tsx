@@ -17,7 +17,6 @@ import {
   getYearRangeMonths,
 } from "@/app/utils/statistiques-period.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
-import { ChartPeriodNavigation } from "@/components/ChartPeriodNavigation";
 import { EVALUATION_START_YEAR } from "@/constants";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { usePeriodWindow } from "@/hooks/usePeriodWindow";
@@ -47,7 +46,7 @@ export const EvaluationChart = ({
   }, [startYear, endYear, statistiques.controleQualite, timePeriod]);
 
   const { visiblePeriods: filteredEvaluationPeriodData, navigation } =
-    usePeriodWindow(evaluationPeriodData, { resetKey: timePeriod });
+    usePeriodWindow(evaluationPeriodData, timePeriod);
 
   const chartData = useMemo(() => {
     const labels = filteredEvaluationPeriodData.map((periodItem) =>
@@ -84,16 +83,15 @@ export const EvaluationChart = ({
       </h4>
       <ChartWithLegendLayout
         chart={
-          <ChartPeriodNavigation navigation={navigation}>
-            <DoubleYAxisBarLineChart
-              data={chartData}
-              colors={colors}
-              leftAxisLabel="Note"
-              rightAxisLabel="Nb structures"
-              barsAxis={NOTE_AXIS}
-              lineAxis={NB_STRUCTURES_AXIS}
-            />
-          </ChartPeriodNavigation>
+          <DoubleYAxisBarLineChart
+            navigation={navigation}
+            data={chartData}
+            colors={colors}
+            leftAxisLabel="Note"
+            rightAxisLabel="Nb structures"
+            barsAxis={NOTE_AXIS}
+            lineAxis={NB_STRUCTURES_AXIS}
+          />
         }
         legend={
           <>

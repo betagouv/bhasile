@@ -101,6 +101,11 @@ hr {
   }
 }
 
+.ct-label.ct-horizontal.ct-end {
+  white-space: pre-line;
+  text-align: center;
+}
+
 .fr-table > table thead {
   background-image: linear-gradient(
     0deg,
@@ -142,7 +147,10 @@ hr {
 }
 
 /* stylelint-disable-next-line selector-class-pattern */
-map-chart .FR-20R, .FR-2A, .FR-2B, .map_info {
+map-chart .FR-20R,
+.FR-2A,
+.FR-2B,
+.map_info {
   display: none !important;
 }
 

@@ -5,7 +5,11 @@ import "chartist/styles.css";
 import { ReactNode, useMemo, useRef, useState } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
+import { getXAxisLabelsHeight } from "@/app/utils/chart.util";
+import { ChartAxes } from "@/components/ChartAxes";
+import { ChartCustomXLabels } from "@/components/ChartCustomXLabels";
 import { useChartistBarLineChart } from "@/hooks/useChartistBarLineChart";
+import type { PeriodNavigation } from "@/hooks/usePeriodWindow";
 import {
   BAR_LINE_CHART_HEIGHT,
   getBarLineChartConfig,
@@ -13,6 +17,7 @@ import {
   getHoveredLabelIndex,
   getValueBoundsWithMargin,
 } from "@/utils/bar-line-chart.util";
+import { getNavigationGutter } from "@/utils/chart-gutter.util";
 
 import { StackedBarChartTooltip } from "./StackedBarChartTooltip";
 
@@ -21,6 +26,7 @@ export const StackedBarLineChart = ({
   colors,
   axisYLabel,
   renderLabel,
+  navigation,
 }: Props) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const [activeTooltip, setActiveTooltip] = useState<TooltipData | null>(null);
@@ -43,7 +49,12 @@ export const StackedBarLineChart = ({
     [data.labels, data.barsSeries, data.lineSeries, renderLabel]
   );
 
-  const area = useChartistBarLineChart(chartRef, config);
+  const area = useChartistBarLineChart(
+    chartRef,
+    config,
+    getNavigationGutter(navigation)
+  );
+  const labelsHeight = getXAxisLabelsHeight(data.labels);
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!area) {
@@ -102,6 +113,23 @@ export const StackedBarLineChart = ({
           className="absolute inset-0"
           style={getBarLineChartStyle({ colors, barWidth: 25, pointSize: 6 })}
         />
+        {area && (
+          <>
+            {renderLabel && (
+              <ChartCustomXLabels
+                area={area}
+                labelsHeight={labelsHeight}
+                labels={data.labels}
+                renderLabel={renderLabel}
+              />
+            )}
+            <ChartAxes
+              area={area}
+              labelsHeight={labelsHeight}
+              navigation={navigation}
+            />
+          </>
+        )}
         {activeTooltip && activeTooltip.value !== 0 && (
           <div
             className="absolute z-20 -translate-x-1/2"
@@ -117,21 +145,6 @@ export const StackedBarLineChart = ({
           </div>
         )}
       </div>
-      {renderLabel && area && (
-        <div
-          className="flex mt-2"
-          style={{ marginLeft: area.x1, width: area.width }}
-        >
-          {data.labels.map((label, index) => (
-            <div
-              key={`custom-label-${index}`}
-              className="flex flex-1 items-center justify-center gap-1"
-            >
-              {renderLabel(label, index)}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };
@@ -159,4 +172,5 @@ type Props = {
   };
   axisYLabel?: string;
   renderLabel?: (label: string, index: number) => ReactNode;
+  navigation?: PeriodNavigation;
 };

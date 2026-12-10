@@ -7,7 +7,11 @@ import { CompletudeStat } from "@/schemas/api/statistique.schema";
 
 import { formatDate, getYearFromDate } from "./date.util";
 
-export const MAX_DISPLAYED_TIME_PERIODS = 10;
+export const PERIOD_WINDOW_SIZES: Record<TimePeriod, number> = {
+  byMonth: 6,
+  byTrimester: 4,
+  byYear: 5,
+};
 
 const isDisplayedYear = (year: number, fromYear: number): boolean =>
   year >= fromYear && year <= getCurrentYear();
@@ -98,15 +102,13 @@ export const formatPeriodLabel = (
   const periodDate = new Date(date);
 
   if (timePeriod === "byMonth") {
-    return formatDate(periodDate, {
-      month: "short",
-      year: "numeric",
-    }).toLocaleUpperCase();
+    const month = formatDate(periodDate, { month: "short" });
+    return `${month.toLocaleUpperCase()}\n${periodDate.getFullYear()}`;
   }
 
   if (timePeriod === "byTrimester") {
     const quarter = Math.floor(periodDate.getMonth() / 3) + 1;
-    return `T${quarter} ${periodDate.getFullYear()}`;
+    return `T${quarter}\n${periodDate.getFullYear()}`;
   }
 
   return periodDate.getFullYear().toString();

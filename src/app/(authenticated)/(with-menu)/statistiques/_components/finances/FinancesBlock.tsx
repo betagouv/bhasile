@@ -64,6 +64,7 @@ export const FinancesBlock = ({ startYear, endYear }: Props): ReactElement => {
           startYear={startYear}
           endYear={endYear}
           showIncompleteYears={true}
+          hasPeriodNavigation={true}
           renderLabel={(label, index, chartData) => (
             <FinanceChartLabel
               chartData={chartData}

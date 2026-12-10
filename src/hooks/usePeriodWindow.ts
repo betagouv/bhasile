@@ -1,18 +1,16 @@
 import { useMemo, useState } from "react";
 
-import { MAX_DISPLAYED_TIME_PERIODS } from "@/app/utils/statistiques-period.util";
+import type { TimePeriod } from "@/app/components/common/TimePeriodSelector";
+import { PERIOD_WINDOW_SIZES } from "@/app/utils/statistiques-period.util";
 import { useExportContext } from "@/contexts/ExportContext";
 import { getPeriodWindow } from "@/utils/period-window.util";
 
-export const usePeriodWindow = <T>(
-  periods: T[],
-  { windowSize = MAX_DISPLAYED_TIME_PERIODS, resetKey = "" }: Options = {}
-) => {
+export const usePeriodWindow = <T>(periods: T[], timePeriod: TimePeriod) => {
   const isExporting = useExportContext();
-  const [offset, setOffset] = useState({ resetKey, periodsBack: 0 });
+  const [offset, setOffset] = useState({ timePeriod, periodsBack: 0 });
 
   const requestedPeriodsBack =
-    isExporting || offset.resetKey !== resetKey ? 0 : offset.periodsBack;
+    offset.timePeriod === timePeriod ? offset.periodsBack : 0;
   const {
     start,
     end,
@@ -22,13 +20,13 @@ export const usePeriodWindow = <T>(
     laterPeriodsBack,
   } = getPeriodWindow({
     periodsCount: periods.length,
-    windowSize,
+    windowSize: PERIOD_WINDOW_SIZES[timePeriod],
     periodsBack: requestedPeriodsBack,
   });
 
   const visiblePeriods = useMemo(
-    () => periods.slice(start, end),
-    [periods, start, end]
+    () => (isExporting ? periods : periods.slice(start, end)),
+    [isExporting, periods, start, end]
   );
 
   return {
@@ -37,15 +35,10 @@ export const usePeriodWindow = <T>(
       isNavigable: !isExporting && maxPeriodsBack > 0,
       canGoBack: periodsBack < maxPeriodsBack,
       canGoForward: periodsBack > 0,
-      goBack: () => setOffset({ resetKey, periodsBack: earlierPeriodsBack }),
-      goForward: () => setOffset({ resetKey, periodsBack: laterPeriodsBack }),
+      goBack: () => setOffset({ timePeriod, periodsBack: earlierPeriodsBack }),
+      goForward: () => setOffset({ timePeriod, periodsBack: laterPeriodsBack }),
     },
   };
 };
 
 export type PeriodNavigation = ReturnType<typeof usePeriodWindow>["navigation"];
-
-type Options = {
-  windowSize?: number;
-  resetKey?: string;
-};

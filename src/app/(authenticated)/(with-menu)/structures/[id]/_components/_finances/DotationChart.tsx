@@ -4,7 +4,6 @@ import { ChartLegend } from "@/app/components/ChartLegend";
 import BarChart from "@/app/components/common/BarChart";
 import { getYearRange } from "@/app/utils/date.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
-import { ChartPeriodNavigation } from "@/components/ChartPeriodNavigation";
 import { usePeriodWindow } from "@/hooks/usePeriodWindow";
 import { BudgetApiType } from "@/schemas/api/budget.schema";
 import { CompletudeStat } from "@/schemas/api/statistique.schema";
@@ -23,12 +22,18 @@ export const DotationChart = ({
   endYear,
   showIncompleteYears = false,
   renderLabel,
+  hasPeriodNavigation = false,
 }: Props): ReactElement => {
   const { years } = getYearRange({ startYear, endYear });
+  const chronologicalYears = [...years].reverse();
 
-  const { visiblePeriods: displayedYears, navigation } = usePeriodWindow(
-    [...years].reverse()
+  const { visiblePeriods, navigation } = usePeriodWindow(
+    chronologicalYears,
+    "byYear"
   );
+  const displayedYears = hasPeriodNavigation
+    ? visiblePeriods
+    : chronologicalYears;
 
   const yearsWithBudget = displayedYears.map((year) => ({
     year,
@@ -72,21 +77,20 @@ export const DotationChart = ({
   return (
     <ChartWithLegendLayout
       chart={
-        <ChartPeriodNavigation navigation={navigation}>
-          <BarChart
-            data={chartData}
-            options={CHART_OPTIONS}
-            axisYLabel="Montant (€)"
-            incompleteYears={
-              showIncompleteYears ? chartData.incompleteYears : undefined
-            }
-            renderLabel={
-              renderLabel
-                ? (label, index) => renderLabel(label, index, chartData)
-                : undefined
-            }
-          />
-        </ChartPeriodNavigation>
+        <BarChart
+          navigation={hasPeriodNavigation ? navigation : undefined}
+          data={chartData}
+          options={CHART_OPTIONS}
+          axisYLabel="Montant (€)"
+          incompleteYears={
+            showIncompleteYears ? chartData.incompleteYears : undefined
+          }
+          renderLabel={
+            renderLabel
+              ? (label, index) => renderLabel(label, index, chartData)
+              : undefined
+          }
+        />
       }
       legend={
         <>
@@ -139,4 +143,5 @@ type Props = {
     index: number,
     chartData: DotationChartData
   ) => ReactNode;
+  hasPeriodNavigation?: boolean;
 };

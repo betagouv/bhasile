@@ -7,8 +7,8 @@ import LineChart from "@/app/components/common/LineChart";
 import { getMonthsBetween, toMonthKey } from "@/app/utils/date.util";
 import { getNow } from "@/app/utils/now.util";
 import { formatCompactNumber } from "@/app/utils/number.util";
+import { PERIOD_WINDOW_SIZES } from "@/app/utils/statistiques-period.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
-import { ChartPeriodNavigation } from "@/components/ChartPeriodNavigation";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { usePeriodWindow } from "@/hooks/usePeriodWindow";
@@ -36,16 +36,14 @@ export const ActiviteStatsChart = ({
     const firstActivite = statistiques.activite.byMonth[0];
     const firstMonth = firstActivite
       ? dayjs(firstActivite.date)
-      : lastClosedMonth.subtract(WINDOW_MONTHS - 1, "month");
+      : lastClosedMonth.subtract(PERIOD_WINDOW_SIZES.byMonth - 1, "month");
     return getMonthsBetween(
       firstMonth.toISOString(),
       lastClosedMonth.toISOString()
     );
   }, [statistiques.activite.byMonth]);
 
-  const { visiblePeriods, navigation } = usePeriodWindow(allMonths, {
-    windowSize: WINDOW_MONTHS,
-  });
+  const { visiblePeriods, navigation } = usePeriodWindow(allMonths, "byMonth");
   const selectedMonths =
     isExporting && startMonth && endMonth
       ? getMonthsBetween(startMonth, endMonth)
@@ -94,30 +92,25 @@ export const ActiviteStatsChart = ({
       <ChartWithLegendLayout
         chartWidth="fill"
         chart={
-          <ChartPeriodNavigation navigation={navigation}>
-            <LineChart
-              axisYLabel="% des places DNA"
-              data={{
-                labels: selectedMonths.map((month) =>
-                  month.format("MMM[\n]YYYY").toUpperCase()
-                ),
-                series: [getActivitesData(), getSeuilCahierDesCharges()],
-              }}
-              options={{
-                fullWidth: true,
-                chartPadding: { top: 15, right: 40, bottom: 5, left: 10 },
-                axisX: {
-                  showGrid: false,
-                  offset: 45,
-                },
-                axisY: {
-                  offset: 50,
-                  labelInterpolationFnc: (value) =>
-                    `${formatCompactNumber(value as number)} %`,
-                },
-              }}
-            />
-          </ChartPeriodNavigation>
+          <LineChart
+            navigation={navigation}
+            axisYLabel="% des places DNA"
+            data={{
+              labels: selectedMonths.map((month) =>
+                month.format("MMM[\n]YYYY").toUpperCase()
+              ),
+              series: [getActivitesData(), getSeuilCahierDesCharges()],
+            }}
+            options={{
+              chartPadding: { top: 15, right: 10, bottom: 5, left: 10 },
+              axisX: { showGrid: false },
+              axisY: {
+                offset: 50,
+                labelInterpolationFnc: (value) =>
+                  `${formatCompactNumber(value as number)} %`,
+              },
+            }}
+          />
         }
         legend={
           <>
@@ -135,8 +128,6 @@ export const ActiviteStatsChart = ({
     </div>
   );
 };
-
-const WINDOW_MONTHS = 6;
 
 type Props = {
   startMonth?: string;

@@ -14,7 +14,6 @@ import {
   getYearRangeMonths,
 } from "@/app/utils/statistiques-period.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
-import { ChartPeriodNavigation } from "@/components/ChartPeriodNavigation";
 import { EIG_START_YEAR } from "@/constants";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { usePeriodWindow } from "@/hooks/usePeriodWindow";
@@ -37,7 +36,7 @@ export const EIGChart = ({ startYear, endYear }: Props): ReactElement => {
 
   const { visiblePeriods: sortedEigPeriodData, navigation } = usePeriodWindow(
     eigPeriodData,
-    { resetKey: timePeriod }
+    timePeriod
   );
 
   const chartData = useMemo(() => {
@@ -71,13 +70,12 @@ export const EIGChart = ({ startYear, endYear }: Props): ReactElement => {
       </h4>
       <ChartWithLegendLayout
         chart={
-          <ChartPeriodNavigation navigation={navigation}>
-            <StackedBarChart
-              data={chartData}
-              colors={colors}
-              axisYLabel="Nb EIG"
-            />
-          </ChartPeriodNavigation>
+          <StackedBarChart
+            navigation={navigation}
+            data={chartData}
+            colors={colors}
+            axisYLabel="Nb EIG"
+          />
         }
         legend={
           <>

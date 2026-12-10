@@ -6,12 +6,27 @@ import { barChart } from "chartist";
 import { useEffect, useId, useMemo, useRef } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
-import { withCompactAxisY } from "@/app/utils/chart.util";
+import { getXAxisLabelsHeight, withCompactAxisY } from "@/app/utils/chart.util";
+import { ChartAxes } from "@/components/ChartAxes";
+import { useChartArea } from "@/hooks/useChartArea";
+import type { PeriodNavigation } from "@/hooks/usePeriodWindow";
+import {
+  getGutterListeners,
+  getNavigationGutter,
+} from "@/utils/chart-gutter.util";
 
 const AXIS_Y_OFFSET = 40;
 
-export const StackedBarChart = ({ data, colors, axisYLabel }: Props) => {
+export const StackedBarChart = ({
+  data,
+  colors,
+  axisYLabel,
+  navigation,
+}: Props) => {
   const barChartRef = useRef<HTMLDivElement>(null);
+  const { area, trackArea } = useChartArea();
+  const gutter = getNavigationGutter(navigation);
+  const labelsHeight = getXAxisLabelsHeight(data.labels);
   const id = useId();
   const chartClass = `stacked-bar-${id.replace(/:/g, "-")}`;
 
@@ -41,25 +56,35 @@ export const StackedBarChart = ({ data, colors, axisYLabel }: Props) => {
         height: "340px",
         width: "100%",
         stackBars: true,
-        axisX: { showGrid: false },
+        axisX: { showGrid: false, offset: labelsHeight },
         axisY: { offset: AXIS_Y_OFFSET },
+        on: getGutterListeners(gutter, { onLayout: trackArea }),
       })
     );
 
     return () => chart.destroy();
-  }, [data]);
+  }, [data, trackArea, labelsHeight, gutter]);
 
   return (
     <div className={`${chartClass} w-full`}>
       <ChartAxisLabels startLabel={axisYLabel} />
-      <div
-        ref={barChartRef}
-        style={{
-          width: "100%",
-          height: 340,
-          ...chartStyle,
-        }}
-      />
+      <div className="relative">
+        <div
+          ref={barChartRef}
+          style={{
+            width: "100%",
+            height: 340,
+            ...chartStyle,
+          }}
+        />
+        {area && (
+          <ChartAxes
+            area={area}
+            labelsHeight={labelsHeight}
+            navigation={navigation}
+          />
+        )}
+      </div>
     </div>
   );
 };
@@ -71,4 +96,5 @@ type Props = {
   };
   colors: string[];
   axisYLabel?: string;
+  navigation?: PeriodNavigation;
 };

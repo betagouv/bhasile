@@ -90,12 +90,12 @@ describe("statistiques period util", () => {
   describe("formatPeriodLabel", () => {
     const date = "2025-08-15T00:00:00.000Z";
 
-    it("formate un mois en abrégé et en majuscules", () => {
-      expect(formatPeriodLabel(date, "byMonth")).toBe("AOÛT 2025");
+    it("formate un mois en abrégé et en majuscules, l'année à la ligne", () => {
+      expect(formatPeriodLabel(date, "byMonth")).toBe("AOÛT\n2025");
     });
 
-    it("formate un trimestre avec son numéro", () => {
-      expect(formatPeriodLabel(date, "byTrimester")).toBe("T3 2025");
+    it("formate un trimestre avec son numéro, l'année à la ligne", () => {
+      expect(formatPeriodLabel(date, "byTrimester")).toBe("T3\n2025");
     });
 
     it("formate une année", () => {

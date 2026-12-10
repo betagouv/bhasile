@@ -13,7 +13,6 @@ import {
   getDisplayedPeriods,
 } from "@/app/utils/statistiques-period.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
-import { ChartPeriodNavigation } from "@/components/ChartPeriodNavigation";
 import { START_YEAR } from "@/constants";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
@@ -40,7 +39,7 @@ export const RMUChart = ({ startMonth, endMonth }: Props): ReactElement => {
 
   const { visiblePeriods: sortedRmuPeriodData, navigation } = usePeriodWindow(
     rmuPeriodData,
-    { resetKey: effectiveTimePeriod }
+    effectiveTimePeriod
   );
 
   const chartData = useMemo(() => {
@@ -77,14 +76,13 @@ export const RMUChart = ({ startMonth, endMonth }: Props): ReactElement => {
       </h4>
       <ChartWithLegendLayout
         chart={
-          <ChartPeriodNavigation navigation={navigation}>
-            <BarChart
-              data={chartData}
-              options={options}
-              colors={colors}
-              axisYLabel="Nb RMU"
-            />
-          </ChartPeriodNavigation>
+          <BarChart
+            navigation={navigation}
+            data={chartData}
+            options={options}
+            colors={colors}
+            axisYLabel="Nb RMU"
+          />
         }
         legend={
           <>

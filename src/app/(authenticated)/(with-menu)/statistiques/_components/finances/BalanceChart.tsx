@@ -5,7 +5,6 @@ import { StackedBarLineChart } from "@/app/components/common/StackedBarLineChart
 import { getYearRange } from "@/app/utils/date.util";
 import { getCurrentYear } from "@/app/utils/now.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
-import { ChartPeriodNavigation } from "@/components/ChartPeriodNavigation";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { usePeriodWindow } from "@/hooks/usePeriodWindow";
 import { FinanceByYearScopeStat } from "@/schemas/api/statistique.schema";
@@ -25,7 +24,8 @@ export const BalanceChart = ({ startYear, endYear }: Props): ReactElement => {
   const { years } = getYearRange({ startYear, endYear });
 
   const { visiblePeriods: displayedYears, navigation } = usePeriodWindow(
-    years.filter((year) => year < getCurrentYear()).reverse()
+    years.filter((year) => year < getCurrentYear()).reverse(),
+    "byYear"
   );
 
   const yearsWithBudget = displayedYears.map((year) => ({
@@ -59,20 +59,19 @@ export const BalanceChart = ({ startYear, endYear }: Props): ReactElement => {
       <ChartWithLegendLayout
         chart={
           <>
-            <ChartPeriodNavigation navigation={navigation}>
-              <StackedBarLineChart
-                data={chartData}
-                colors={CHART_COLORS}
-                axisYLabel="Montant (€)"
-                renderLabel={(label, index) => (
-                  <FinanceChartLabel
-                    chartData={chartData}
-                    label={label}
-                    index={index}
-                  />
-                )}
-              />
-            </ChartPeriodNavigation>
+            <StackedBarLineChart
+              navigation={navigation}
+              data={chartData}
+              colors={CHART_COLORS}
+              axisYLabel="Montant (€)"
+              renderLabel={(label, index) => (
+                <FinanceChartLabel
+                  chartData={chartData}
+                  label={label}
+                  index={index}
+                />
+              )}
+            />
             <ClosedStructuresDisclaimer />
           </>
         }
