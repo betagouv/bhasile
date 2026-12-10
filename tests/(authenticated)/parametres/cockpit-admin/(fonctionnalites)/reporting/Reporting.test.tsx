@@ -76,7 +76,9 @@ describe("GlobalIndicatorsForm", () => {
     await user.type(note, "11");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    expect(await screen.findByText(/10/, { selector: "p" })).toBeVisible();
+    expect(
+      await screen.findByText("La note doit être comprise entre 0 et 10")
+    ).toBeVisible();
     expect(global.fetch).not.toHaveBeenCalled();
   });
 });
