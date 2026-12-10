@@ -44,13 +44,10 @@ export const useOperateurAccess = (
   const setOperateurId = (id: number | undefined): void =>
     setOperateur((current) => ({ ...current, id }));
 
-  const toApiAccess = () =>
-    operateur.id
-      ? {
-          operateurId: operateur.id,
-          grants: grants.map((grant) => operateurGrantApiSchema.parse(grant)),
-        }
-      : null;
+  const toApiAccess = () => ({
+    operateurId: operateur.id,
+    grants: grants.map((grant) => operateurGrantApiSchema.parse(grant)),
+  });
 
   return {
     operateur,
@@ -64,8 +61,7 @@ export const useOperateurAccess = (
     setHasPendingGrant,
     hasRemovedStructureGrants,
     canSave:
-      Boolean(operateur.id) &&
-      (canHaveNoGrant || grants.length > 0) &&
+      (grants.length > 0 ? Boolean(operateur.id) : canHaveNoGrant) &&
       !conflict &&
       !hasPendingGrant,
     toApiAccess,

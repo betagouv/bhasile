@@ -2,7 +2,10 @@ import { formatPlural } from "@/app/utils/string.util";
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { OperateurGrantApiWrite } from "@/schemas/api/operateur-user.schema";
 import { ZoneOption } from "@/types/agent.type";
-import { OperateurGrantApiRead } from "@/types/operateur-user.type";
+import {
+  OperateurGrantApiRead,
+  OperateurUserApiRead,
+} from "@/types/operateur-user.type";
 import { NATIONAL_ZONE } from "@/utils/perimeter.util";
 
 export const ACCESS_ROLE_LABELS: Record<AccessRole, string> = {
@@ -86,6 +89,12 @@ export const formatRoles = (
     )
     .map((role) => ACCESS_ROLE_NAMES[role])
     .join(", ") || "—";
+
+export const canHaveNoGrant = ({
+  status,
+  contactGrants,
+}: Pick<OperateurUserApiRead, "status" | "contactGrants">): boolean =>
+  contactGrants.length > 0 && status !== "PENDING";
 
 export const getGrantTargetKey = (grant: OperateurGrantApiWrite): string => {
   switch (grant.scope) {

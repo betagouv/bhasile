@@ -80,6 +80,18 @@ describe("user.service", () => {
       });
     });
 
+    it("renvoie un contact de structure en attente avec le statut « Contact »", async () => {
+      mockFindUserAccountByEmail.mockResolvedValue(unassignedAccount);
+      mockGetContactStructuresByEmail.mockResolvedValue(
+        new Map([["theo@adoma.fr", [{ id: 1 }]]])
+      );
+
+      expect(await getAttachableAccount("theo@adoma.fr")).toEqual({
+        id: 30,
+        status: "CONTACT",
+      });
+    });
+
     it.each([
       ["un agent rattaché à un périmètre", { perimeterId: 3 }],
       ["un compte déjà opérateur", { operateurId: 2 }],

@@ -15,6 +15,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { GrantScope } from "@/generated/prisma/enums";
 import {
   NO_GRANT_ERROR,
+  NO_OPERATEUR_ERROR,
   OperateurGrantApiWrite,
   OperateurUserApiCreate,
   OperateurUserApiUpdate,
@@ -24,9 +25,9 @@ import {
   OperateurUsersList,
   OperateurUsersQuery,
 } from "@/types/operateur-user.type";
-import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
+import { ACCOUNT_STATUS_LABELS } from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
-import { findGrantConflict } from "@/utils/grant.util";
+import { canHaveNoGrant, findGrantConflict } from "@/utils/grant.util";
 
 import { OperateurUserDbRead } from "./operateur-user.db.type";
 import {
@@ -98,9 +99,7 @@ export const addOperateurUser = async (
 
   await createOperateurAccessEvent(method, {
     targetUserId: String(id),
-    from: account
-      ? UNASSIGNED_STATUS_LABELS[account.status]
-      : "Absent de Bhasile",
+    from: account ? ACCOUNT_STATUS_LABELS[account.status] : "Absent de Bhasile",
     to: await describeSavedAccess(id),
   });
 };
@@ -120,10 +119,12 @@ export const updateOperateurUserAccess = async (
     }
     await deactivateUser(id, getNow());
   } else if (input.grants.length === 0) {
-    if (user.contactGrants.length === 0) {
+    if (!canHaveNoGrant(user)) {
       throw new DomainError(NO_GRANT_ERROR, 400);
     }
     await resetOperateurUserToContact(id);
+  } else if (!input.operateurId) {
+    throw new DomainError(NO_OPERATEUR_ERROR, 400);
   } else {
     await assertValidGrants(input.operateurId, input.grants);
     await activateOperateurUser(id, input.operateurId, input.grants);

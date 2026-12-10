@@ -17,10 +17,7 @@ import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AgentApiCreate, AgentApiUpdate } from "@/schemas/api/agent.schema";
 import { AgentApiRead, AgentsList, AgentsQuery } from "@/types/agent.type";
-import {
-  describeAgentAccess,
-  UNASSIGNED_STATUS_LABELS,
-} from "@/utils/agent.util";
+import { ACCOUNT_STATUS_LABELS,describeAgentAccess } from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
 
 import {
@@ -82,9 +79,7 @@ export const addAgent = async (
 
   await createAgentAccessEvent(method, {
     targetUserId: String(id),
-    from: account
-      ? UNASSIGNED_STATUS_LABELS[account.status]
-      : "Absent de Bhasile",
+    from: account ? ACCOUNT_STATUS_LABELS[account.status] : "Absent de Bhasile",
     to: describeAgentAccess("ACTIVATED", perimeter),
   });
 };

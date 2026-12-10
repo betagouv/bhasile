@@ -479,15 +479,37 @@ describe("operateur-user.service", () => {
     );
   });
 
-  it("refuse en 400 de retirer tous ses accès à un compte qui n'est pas contact", async () => {
+  it.each([
+    ["qui n'est pas contact", operateurUser],
+    [
+      "dont la demande opérateur est en attente",
+      { ...operateurUser, email: "jules@adoma.fr", isActivated: false },
+    ],
+  ])(
+    "refuse en 400 de retirer tous ses accès à un compte %s",
+    async (_, user) => {
+      mockFindOperateurUserById.mockResolvedValue(user);
+
+      await expect(
+        updateOperateurUserAccess(
+          30,
+          { status: "ACTIVATED", operateurId: 4, grants: [] },
+          "PUT"
+        )
+      ).rejects.toMatchObject({ status: 400 });
+      expect(mockResetOperateurUserToContact).not.toHaveBeenCalled();
+    }
+  );
+
+  it("refuse en 400 d'ajouter des accès sans opérateur", async () => {
     await expect(
       updateOperateurUserAccess(
         30,
-        { status: "ACTIVATED", operateurId: 4, grants: [] },
+        { status: "ACTIVATED", grants: finistereAccess.grants },
         "PUT"
       )
     ).rejects.toMatchObject({ status: 400 });
-    expect(mockResetOperateurUserToContact).not.toHaveBeenCalled();
+    expect(mockActivateOperateurUser).not.toHaveBeenCalled();
   });
 
   it.each([
