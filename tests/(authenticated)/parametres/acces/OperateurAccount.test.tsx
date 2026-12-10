@@ -158,6 +158,36 @@ describe("comptes opérateur", () => {
       });
     });
 
+    it("refait simple contact un opérateur contact privé de tous ses accès", async () => {
+      const user = userEvent.setup();
+      renderDetail({
+        contactGrants: [
+          {
+            scope: "STRUCTURE",
+            role: "LECTEUR",
+            structureId: 7,
+            targetName: "PAR-0123",
+          },
+        ],
+      });
+
+      await user.click(
+        screen.getByRole("button", { name: "Retirer cet accès" })
+      );
+      expect(
+        screen.queryByText("Au moins un accès est requis")
+      ).not.toBeInTheDocument();
+      await user.click(
+        screen.getByRole("button", { name: "Enregistrer les accès" })
+      );
+
+      await expectJsonRequest("/api/operateur-users/30", "PUT", {
+        status: "ACTIVATED",
+        operateurId: 4,
+        grants: [],
+      });
+    });
+
     it("réactive un contact désactivé sans lui ajouter d'accès", async () => {
       const user = userEvent.setup();
       renderDetail({
