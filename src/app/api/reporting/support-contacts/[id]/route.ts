@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { editSupportContact } from "@/app/api/reporting/reporting.service";
-import { parseSupportContactId } from "@/app/api/reporting/reporting.util";
+import {
+  editSupportContact,
+  supportContactNotFound,
+} from "@/app/api/reporting/reporting.service";
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
+import { parseId } from "@/app/utils/string.util";
 import { assertCockpitAdminAccess } from "@/lib/casl";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { supportContactApiWriteSchema } from "@/schemas/api/reporting.schema";
@@ -13,7 +16,10 @@ export async function PUT(
 ) {
   try {
     assertCockpitAdminAccess(await getSessionUser());
-    const id = await parseSupportContactId(params);
+    const id = parseId((await params).id);
+    if (id === null) {
+      throw supportContactNotFound();
+    }
     const input = supportContactApiWriteSchema.parse(await request.json());
 
     await editSupportContact(id, input);

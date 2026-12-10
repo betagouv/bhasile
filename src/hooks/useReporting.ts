@@ -1,36 +1,30 @@
-import { ApiError, extractApiError } from "@/app/utils/api-error.util";
 import {
   GlobalIndicatorsFormValues,
   SupportContactFormValues,
 } from "@/schemas/forms/base/reporting.schema";
-
-const sendReportingRequest = async (
-  url: string,
-  data: GlobalIndicatorsFormValues | SupportContactFormValues
-): Promise<void> => {
-  const response = await fetch(url, {
-    method: "PUT",
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) {
-    throw new ApiError(await extractApiError(response), response.status);
-  }
-};
+import { sendJsonRequest } from "@/utils/api-request.util";
 
 export const useReporting = () => {
-  const updateGlobalIndicators = (
+  const updateGlobalIndicators = async (
     globalIndicators: GlobalIndicatorsFormValues
-  ): Promise<void> =>
-    sendReportingRequest("/api/reporting/global-indicators", globalIndicators);
+  ): Promise<void> => {
+    await sendJsonRequest(
+      "/api/reporting/global-indicators",
+      "PUT",
+      globalIndicators
+    );
+  };
 
-  const updateSupportContact = (
+  const updateSupportContact = async (
     id: number,
     supportContact: SupportContactFormValues
-  ): Promise<void> =>
-    sendReportingRequest(
+  ): Promise<void> => {
+    await sendJsonRequest(
       `/api/reporting/support-contacts/${id}`,
+      "PUT",
       supportContact
     );
+  };
 
   return { updateGlobalIndicators, updateSupportContact };
 };

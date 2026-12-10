@@ -50,10 +50,15 @@ describe("PUT /api/reporting/global-indicators", () => {
     ["une note à deux décimales", { noteGainTemps: 7.25 }],
     ["une note négative", { noteClarteInfos: -1 }],
     ["un budget négatif", { budgetAnnuel: -100 }],
+    ["un budget au-delà du plafond", { budgetAnnuel: 1e40 }],
+    ["une note non numérique", { noteGainTemps: "abc" }],
   ])("rejette %s", async (_, overrides) => {
-    expect((await put(createGlobalIndicatorsValues(overrides))).status).toBe(
-      400
-    );
+    const response = await put({
+      ...createGlobalIndicatorsValues(),
+      ...overrides,
+    });
+
+    expect(response.status).toBe(400);
     expect(mockSaveGlobalIndicators).not.toHaveBeenCalled();
   });
 

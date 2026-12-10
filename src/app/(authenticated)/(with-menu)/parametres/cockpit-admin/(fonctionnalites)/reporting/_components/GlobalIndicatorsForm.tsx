@@ -9,7 +9,10 @@ import { useForm } from "react-hook-form";
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useReporting } from "@/hooks/useReporting";
-import { GlobalIndicatorsApiRead } from "@/schemas/api/reporting.schema";
+import {
+  GlobalIndicatorsApiRead,
+  NOTE_MAX,
+} from "@/schemas/api/reporting.schema";
 import {
   globalIndicatorsFormSchema,
   GlobalIndicatorsFormValues,
@@ -78,7 +81,7 @@ export const GlobalIndicatorsForm = ({
 
 const GLOBAL_INDICATORS_SAVE_KEY = "global-indicators-save";
 
-const NOTE_HINT = "Note sur 10";
+const NOTE_HINT = `Note sur ${NOTE_MAX}`;
 
 const FIELDS: {
   name: keyof GlobalIndicatorsFormValues;
