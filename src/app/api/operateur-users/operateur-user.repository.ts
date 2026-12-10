@@ -31,6 +31,15 @@ export const createOperateurUser = (
     select: { id: true },
   });
 
+export const resetOperateurUserToContact = (id: number) =>
+  prisma.$transaction([
+    prisma.grant.deleteMany({ where: { userId: id } }),
+    prisma.user.update({
+      where: { id },
+      data: { operateurId: null, isActivated: false, deactivatedAt: null },
+    }),
+  ]);
+
 export const activateOperateurUser = (
   id: number,
   operateurId: number,

@@ -14,6 +14,7 @@ import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { GrantScope } from "@/generated/prisma/enums";
 import {
+  NO_GRANT_ERROR,
   OperateurGrantApiWrite,
   OperateurUserApiCreate,
   OperateurUserApiUpdate,
@@ -33,6 +34,7 @@ import {
   createOperateurUser,
   findOperateurUserById,
   findOperateurUsers,
+  resetOperateurUserToContact,
 } from "./operateur-user.repository";
 import {
   describeOperateurAccess,
@@ -117,6 +119,11 @@ export const updateOperateurUserAccess = async (
       throw new DomainError("Ce compte est déjà désactivé", 409);
     }
     await deactivateUser(id, getNow());
+  } else if (input.grants.length === 0) {
+    if (user.contactGrants.length === 0) {
+      throw new DomainError(NO_GRANT_ERROR, 400);
+    }
+    await resetOperateurUserToContact(id);
   } else {
     await assertValidGrants(input.operateurId, input.grants);
     await activateOperateurUser(id, input.operateurId, input.grants);
