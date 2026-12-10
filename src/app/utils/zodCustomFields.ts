@@ -72,16 +72,18 @@ export const zSafeDecimalsNullish = () =>
 export const zSafePositiveDecimalsNullish = () =>
   z.preprocess(numberPreprocess, z.number().min(0).nullish());
 
-export const zSafeOneDecimalNoteNullish = (max: number) =>
-  z.preprocess(
+export const zSafeOneDecimalNoteNullish = (max: number) => {
+  const rangeError = `La note doit être comprise entre 0 et ${max}`;
+  return z.preprocess(
     numberPreprocess,
     z
       .number()
-      .min(0)
-      .max(max)
-      .multipleOf(0.1, { error: "Une décimale au maximum" })
+      .min(0, { error: rangeError })
+      .max(max, { error: rangeError })
+      .multipleOf(0.1, { error: "La note ne peut avoir qu’une décimale" })
       .nullish()
   );
+};
 
 export const zSafePositiveInteger = () =>
   z.preprocess(numberPreprocess, z.number().int().min(0));
