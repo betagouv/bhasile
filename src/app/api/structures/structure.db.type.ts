@@ -1,8 +1,4 @@
-import { startOfNextUtcDay } from "@/app/utils/date.util";
-import {
-  Prisma,
-  StructureVersionTransformationType,
-} from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { EXCLUDED_STRUCTURE_TYPES } from "@/types/structure.type";
 
 import { FINALISATION_FORM_SLUG } from "../forms/form.constants";
@@ -19,31 +15,21 @@ export const includedStructureWhere = {
   OR: [{ type: null }, { type: { notIn: [...EXCLUDED_STRUCTURE_TYPES] } }],
 } satisfies Prisma.StructureWhereInput;
 
-export const finalisedStructureWhere = (
-  now: Date
-): Prisma.StructureWhereInput => ({
-  OR: [
-    {
-      forms: {
-        some: {
-          status: true,
-          formDefinition: { slug: FINALISATION_FORM_SLUG },
-        },
+export const structureFinalisationStateSelect = {
+  id: true,
+  forms: {
+    where: { formDefinition: { slug: FINALISATION_FORM_SLUG } },
+    select: { status: true, formDefinition: { select: { slug: true } } },
+  },
+  structureVersions: {
+    select: {
+      effectiveDate: true,
+      structureVersionTransformation: {
+        select: { type: true, ...transformationStatusSelect },
       },
     },
-    {
-      structureVersions: {
-        some: {
-          effectiveDate: { lt: startOfNextUtcDay(now) },
-          structureVersionTransformation: {
-            type: StructureVersionTransformationType.CREATION,
-            transformation: { form: { status: true } },
-          },
-        },
-      },
-    },
-  ],
-});
+  },
+} satisfies Prisma.StructureSelect;
 
 export const structureListLightVersionSelect = {
   ...resolvableVersionSelect,
@@ -235,6 +221,10 @@ export const structureDetailsInclude = {
 
 export type StructureListLight = Prisma.StructureGetPayload<{
   select: typeof structureListLightSelect;
+}>;
+
+export type StructureFinalisationState = Prisma.StructureGetPayload<{
+  select: typeof structureFinalisationStateSelect;
 }>;
 
 export type StructureListLightVersion =

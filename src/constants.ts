@@ -23,6 +23,8 @@ export const SEARCH_PARAM_DEBOUNCE_MS = 300;
 
 export const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
+export const READABLE_IDS_SAMPLE_SIZE = 2;
+
 export const BAN_SEARCH_URL = "https://data.geopf.fr/geocodage/search/";
 
 export const LIST_NAVIGATION_KEY = "list-navigation";

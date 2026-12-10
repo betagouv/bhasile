@@ -3,6 +3,7 @@ import * as Sentry from "@sentry/nextjs";
 import { getReadableCpomIdsSample } from "@/app/api/cpoms/cpom.service";
 import { getReadableStructureIdsSample } from "@/app/api/structures/structure.service";
 import { Menu } from "@/app/components/Menu";
+import { isAgent } from "@/lib/casl";
 import { auth } from "@/lib/next-auth/auth";
 import { SessionUser } from "@/types/global";
 import { ReadableEntitiesSample } from "@/types/readable-ids.type";
@@ -29,6 +30,9 @@ export default async function RootLayout({
 const getReadableEntitiesSampleOrUndefined = async (
   user: SessionUser
 ): Promise<ReadableEntitiesSample | undefined> => {
+  if (isAgent(user)) {
+    return undefined;
+  }
   try {
     const [structureIds, cpomIds] = await Promise.all([
       getReadableStructureIdsSample(user),
