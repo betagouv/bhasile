@@ -1,29 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { buildActiveWindowWhere } from "@/app/api/announcements/announcement.util";
+import { getAnnouncementStatus } from "@/app/api/announcements/announcement.util";
 
-describe("buildActiveWindowWhere", () => {
-  const now = new Date("2026-07-15T12:00:00.000Z");
+const now = new Date("2026-07-15T08:00:00.000Z");
+const day = (date: string): Date => new Date(`${date}T12:00:00.000Z`);
 
-  it("inclut les annonces sans date de début (startDate null)", () => {
-    const where = buildActiveWindowWhere(now);
-
-    expect(where.AND).toContainEqual({
-      OR: [{ startDate: null }, { startDate: { lte: now } }],
-    });
-  });
-
-  it("inclut les annonces sans date de fin (endDate null)", () => {
-    const where = buildActiveWindowWhere(now);
-
-    expect(where.AND).toContainEqual({
-      OR: [{ endDate: null }, { endDate: { gte: now } }],
-    });
-  });
-
-  it("compare les bornes au moment fourni", () => {
-    const where = buildActiveWindowWhere(now);
-
-    expect(JSON.stringify(where)).toContain(now.toISOString());
+describe("getAnnouncementStatus", () => {
+  it.each([
+    ["sans dates", null, null, "EN_COURS"],
+    ["qui commence aujourd'hui", day("2026-07-15"), null, "EN_COURS"],
+    ["qui finit aujourd'hui", null, day("2026-07-15"), "EN_COURS"],
+    ["qui commence demain", day("2026-07-16"), null, "PROGRAMMEE"],
+    ["qui a fini hier", null, day("2026-07-14"), "TERMINEE"],
+  ])("classe une annonce %s", (_, startDate, endDate, expectedStatus) => {
+    expect(getAnnouncementStatus({ startDate, endDate }, now)).toBe(
+      expectedStatus
+    );
   });
 });

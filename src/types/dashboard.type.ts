@@ -48,11 +48,6 @@ export type DashboardTransformationRow = {
   actionUrl: string | null;
 };
 
-export type DashboardAnnouncement = {
-  id: number;
-  content: string;
-};
-
 export type RappelEchelle = "STRUCTURE" | "CPOM";
 
 export type RappelCriticite = "IMPORTANT" | "URGENT";

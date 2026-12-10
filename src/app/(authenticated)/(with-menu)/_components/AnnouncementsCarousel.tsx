@@ -5,7 +5,8 @@ import { ReactElement } from "react";
 
 import { useCarousel } from "@/app/hooks/useCarousel";
 import { cn } from "@/app/utils/classname.util";
-import { DashboardAnnouncement } from "@/types/dashboard.type";
+import { Markdown } from "@/components/Markdown";
+import { AnnouncementApiRead } from "@/schemas/api/announcement.schema";
 
 export const AnnouncementsCarousel = ({
   announcements,
@@ -68,7 +69,7 @@ export const AnnouncementsCarousel = ({
             )}
             aria-hidden={slideIndex !== index}
           >
-            <p className="max-w-3xl">{announcement.content}</p>
+            <Markdown content={announcement.content} className="max-w-3xl" />
           </div>
         ))}
       </div>
@@ -77,5 +78,5 @@ export const AnnouncementsCarousel = ({
 };
 
 type Props = {
-  announcements: DashboardAnnouncement[];
+  announcements: AnnouncementApiRead[];
 };
