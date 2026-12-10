@@ -23,7 +23,7 @@ model TauxEncadrementCible {
   @@schema("reporting")
 }
 
-// Indicateurs globaux d'impact (remplissage manuel)
+// Indicateurs globaux d'impact (saisie dans le cockpit admin)
 model GlobalIndicators {
   id Int @id @default(autoincrement())
 
@@ -74,7 +74,7 @@ model MonthlyReportingVisitsByRegion {
   @@schema("reporting")
 }
 
-// Statistiques mensuelles de support (remplissage manuel)
+// Statistiques mensuelles de support (ligne créée par cron, complétée dans le cockpit admin)
 model MonthlySupportContact {
   id    Int      @id @default(autoincrement())
   month DateTime @unique

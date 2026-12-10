@@ -87,4 +87,17 @@ export const COCKPIT_SECTIONS: CockpitSection[] = [
       },
     ],
   },
+  {
+    title: "Reporting",
+    features: [
+      {
+        title: "Données de reporting",
+        description:
+          "Renseigner le budget, les notes de satisfaction et les contacts support mensuels.",
+        icon: "fr-icon-line-chart-line",
+        href: `${COCKPIT_ADMIN_URL}/reporting`,
+        isEnabled: true,
+      },
+    ],
+  },
 ];
