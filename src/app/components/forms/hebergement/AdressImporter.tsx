@@ -6,7 +6,7 @@ import { useSpreadsheetParse } from "@/app/hooks/useSpreadsheetParse";
 import {
   MODELE_DIFFUS_LINK,
   MODELE_MIXTE_LINK,
-  SPREADSHEET_MIME_TYPES,
+  SPREADSHEET_ACCEPT,
 } from "@/constants";
 import { Repartition } from "@/types/adresse.type";
 
@@ -55,7 +55,7 @@ export const AdressImporter = ({ typeBati }: Props): ReactElement => {
       <input
         type="file"
         id="adresses-upload"
-        accept={SPREADSHEET_MIME_TYPES.join(",")}
+        accept={SPREADSHEET_ACCEPT}
         className="block w-full text-sm text-text-default-grey file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-medium"
         onChange={() => onAdressesUpload(typeBati)}
       />

@@ -3,7 +3,11 @@ import { DomainError } from "@/app/utils/domain-error.util";
 import { formatPlural, pluralize } from "@/app/utils/string.util";
 import { StructureType } from "@/generated/prisma/client";
 import { ImportError } from "@/types/import.type";
-import { normalizeDepartementName } from "@/utils-server/departement-name.server.util";
+import {
+  buildDepartementNumeroByName,
+  findDepartementNumero,
+  normalizeDepartementName,
+} from "@/utils-server/departement-name.server.util";
 
 import { type ActiviteRow, type OfiiReferentialRow } from "./ofii-xlsx.util";
 
@@ -26,8 +30,8 @@ export const validateOfiiRows = (
   rows: OfiiReferentialRow[],
   { departements, operateurs }: OfiiReferential
 ): { dnas: OfiiDna[]; errors: ImportError[] } => {
-  const { nameToNumero, numeroToRegionCode } =
-    buildDepartementMaps(departements);
+  const numeroByName = buildDepartementNumeroByName(departements);
+  const numeroToRegionCode = buildNumeroToRegionCode(departements);
   const operateurLookup = buildOperateurLookup(operateurs);
   const dnas: OfiiDna[] = [];
   const errors: ImportError[] = [];
@@ -35,9 +39,9 @@ export const validateOfiiRows = (
   for (const row of rows) {
     const issues: string[] = [];
     const departementName = normalizeDepartementName(row.departement);
-    const departementNumero = resolveDepartementNumero(
-      departementName,
-      nameToNumero
+    const departementNumero = findDepartementNumero(
+      numeroByName,
+      row.departement
     );
     const type = normalizeStructureType(row.type);
     const operateurLabel = stripAndUpper(row.operateur);
@@ -183,22 +187,9 @@ const deptCodeFromCode = (code: string | null | undefined): string => {
   return parseInt(two, 10) > 96 ? three : two;
 };
 
-const resolveDepartementNumero = (
-  departementName: string,
-  nameToNumero: Map<string, string>
-): string | null =>
-  departementName
-    ? (nameToNumero.get(departementName.trim().toLowerCase()) ?? null)
-    : null;
-
-const buildDepartementMaps = (departements: DepartementRecord[]) => {
-  const nameToNumero = new Map<string, string>(
-    departements.map((departement) => [
-      departement.name.trim().toLowerCase(),
-      departement.numero,
-    ])
-  );
-
+const buildNumeroToRegionCode = (
+  departements: DepartementRecord[]
+): Map<string, string> => {
   const numeroToRegionCode = new Map<string, string>();
   for (const departement of departements) {
     const regionCode = normalizeRegionCode(
@@ -209,7 +200,7 @@ const buildDepartementMaps = (departements: DepartementRecord[]) => {
     }
   }
 
-  return { nameToNumero, numeroToRegionCode };
+  return numeroToRegionCode;
 };
 
 const getCleanName = (

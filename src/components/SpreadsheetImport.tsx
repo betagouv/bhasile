@@ -2,7 +2,7 @@
 
 import Alert from "@codegouvfr/react-dsfr/Alert";
 import Button from "@codegouvfr/react-dsfr/Button";
-import { ReactElement, useId, useRef, useState } from "react";
+import { ReactElement, ReactNode, useId, useRef, useState } from "react";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { cn } from "@/app/utils/classname.util";
@@ -14,7 +14,7 @@ import { formatPlural } from "@/app/utils/string.util";
 import { FileBox } from "@/components/FileBox";
 import { FileBrowseButton } from "@/components/FileBrowseButton";
 import { MonthSelect } from "@/components/MonthSelect";
-import { SPREADSHEET_MIME_TYPES } from "@/constants";
+import { SPREADSHEET_ACCEPT } from "@/constants";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useSpreadsheetImport } from "@/hooks/useSpreadsheetImport";
 import { FetchState } from "@/types/fetch-state.type";
@@ -101,7 +101,7 @@ export const SpreadsheetImport = ({
         </p>
         <FileBox
           inputRef={inputRef}
-          accept={SPREADSHEET_MIME_TYPES.join(",")}
+          accept={SPREADSHEET_ACCEPT}
           onFileSelected={checkFile}
           ariaLabelledBy={labelId}
           errorMessage={previewError ?? undefined}
@@ -214,7 +214,7 @@ const formatMonth = (month: string): string =>
 type Props = {
   endpoint: string;
   label: string;
-  intro: string;
+  intro: ReactNode;
   exampleHref?: string;
   withMonth?: boolean;
 };
