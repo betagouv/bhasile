@@ -5,7 +5,7 @@ export const COCKPIT_ADMIN_URL = "/parametres/cockpit-admin";
 
 export const COCKPIT_SECTIONS: CockpitSection[] = [
   {
-    title: "Imports de données",
+    title: "Imports et modifications de données",
     features: [
       {
         title: "Import OFII",
@@ -22,6 +22,14 @@ export const COCKPIT_SECTIONS: CockpitSection[] = [
         icon: "fr-icon-upload-2-line",
         href: `${COCKPIT_ADMIN_URL}/import-rmu`,
         isEnabled: false,
+      },
+      {
+        title: "Données de reporting",
+        description:
+          "Renseigner le budget, les notes de satisfaction et les contacts support mensuels.",
+        icon: "fr-icon-line-chart-line",
+        href: `${COCKPIT_ADMIN_URL}/reporting`,
+        isEnabled: true,
       },
     ],
   },
