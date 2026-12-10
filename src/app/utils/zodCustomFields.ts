@@ -72,6 +72,17 @@ export const zSafeDecimalsNullish = () =>
 export const zSafePositiveDecimalsNullish = () =>
   z.preprocess(numberPreprocess, z.number().min(0).nullish());
 
+export const zSafeOneDecimalNoteNullish = (max: number) =>
+  z.preprocess(
+    numberPreprocess,
+    z
+      .number()
+      .min(0)
+      .max(max)
+      .multipleOf(0.1, { error: "Une décimale au maximum" })
+      .nullish()
+  );
+
 export const zSafePositiveInteger = () =>
   z.preprocess(numberPreprocess, z.number().int().min(0));
 
