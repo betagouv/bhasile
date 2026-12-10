@@ -39,6 +39,7 @@ const getFileParents = (file: FileWithParents): FileParent[] => {
     [file.operateurId, { operateurId: file.operateurId }],
     [file.messageId, {}],
     [file.tarificationDocument?.id ?? null, {}],
+    [file.faqDocumentId, {}],
   ];
   return parents.flatMap(([parentId, parent]) =>
     parentId == null ? [] : [parent ?? {}]
@@ -173,13 +174,19 @@ export const deleteFile = async (
 
 export const getDownloadLink = async (
   bucketName: string,
-  fileName: string
+  fileName: string,
+  downloadName?: string
 ): Promise<string> => {
   try {
     return getMinioClient().presignedGetObject(
       bucketName,
       fileName,
-      FILE_UPLOAD_EXPIRATION_DELAY
+      FILE_UPLOAD_EXPIRATION_DELAY,
+      downloadName
+        ? {
+            "response-content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(downloadName)}`,
+          }
+        : {}
     );
   } catch (error) {
     console.error(error);

@@ -70,7 +70,7 @@ export const COCKPIT_SECTIONS: CockpitSection[] = [
           "Ajouter ou supprimer les documents téléchargeables de la page Modèles et ressources.",
         icon: "fr-icon-file-text-line",
         href: `${COCKPIT_ADMIN_URL}/documents-faq`,
-        isEnabled: false,
+        isEnabled: true,
       },
     ],
   },

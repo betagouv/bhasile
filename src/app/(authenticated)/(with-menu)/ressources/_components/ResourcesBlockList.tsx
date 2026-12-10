@@ -2,29 +2,27 @@ import { connection } from "next/server";
 import { ReactElement } from "react";
 
 import { getFaqItems } from "@/app/api/faq/faq.service";
+import { RESSOURCES_SEARCH_SUGGESTIONS } from "@/config/ressources.config";
 import { FaqBlock } from "@/types/ressources.type";
-import { groupFaqItemsByCategory } from "@/utils/faq.util";
-import {
-  readBlocks,
-  readSuggestions,
-} from "@/utils-server/ressources.server.util";
+import { groupByAlphabetical } from "@/utils/group.util";
+import { readFilesBlocks } from "@/utils-server/ressources.server.util";
 
 import { ResourcesContent } from "./ResourcesContent";
 
 export const ResourcesBlockList = async (): Promise<ReactElement> => {
   await connection();
-  const blocks = await readBlocks();
-  const suggestions = await readSuggestions();
+  const blocks = await readFilesBlocks();
   const { faqItems } = await getFaqItems();
   const validFaqItems = Array.isArray(faqItems) ? faqItems : [];
 
-  const dynamicTabs = groupFaqItemsByCategory(validFaqItems).map(
-    ({ category, items }, categoryIndex) => ({
-      id: `faq-tab-${categoryIndex}`,
-      title: category,
-      items,
-    })
-  );
+  const dynamicTabs = groupByAlphabetical(
+    validFaqItems,
+    (faqItem) => faqItem.category
+  ).map(({ key: category, items }, categoryIndex) => ({
+    id: `faq-tab-${categoryIndex}`,
+    title: category,
+    items,
+  }));
 
   const faqBlock: FaqBlock = {
     type: "faq",
@@ -37,7 +35,7 @@ export const ResourcesBlockList = async (): Promise<ReactElement> => {
   return (
     <ResourcesContent
       blocks={blocks}
-      suggestions={suggestions}
+      suggestions={RESSOURCES_SEARCH_SUGGESTIONS}
       faqBlock={faqBlock}
       faqItems={validFaqItems}
       hasFaqTabs={dynamicTabs.length > 0}

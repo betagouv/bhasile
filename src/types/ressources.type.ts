@@ -1,4 +1,5 @@
 import { FaqApiType } from "@/schemas/api/faq.schema";
+import { FaqDocumentApiRead } from "@/schemas/api/faq-document.schema";
 
 export type Block = FilesBlock | FaqBlock;
 
@@ -42,10 +43,10 @@ export type FileMetadata = {
   bytes: number;
 };
 
-export type MeasureFile = (href: string) => Promise<FileMetadata>;
-
 type BlockBase = {
   id: string;
   title: string;
   icon: string;
 };
+
+export type LinkedFaqDocument = FaqDocumentApiRead & { href: string };
