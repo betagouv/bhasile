@@ -19,13 +19,12 @@ import { loadRmuFile } from "./rmu-xlsx.util";
 export const previewRmuImport = async (
   file: ImportFile
 ): Promise<ImportPreview> => {
-  const { errors, departementCount, ...validation } =
-    await analyzeRmuFile(file);
-  const { rmus } = validation;
+  const { rmus, departements, errors, blockCount } = await analyzeRmuFile(file);
   const changes =
     errors.length === 0
       ? describeRmuChanges({
-          ...validation,
+          rmus,
+          departements,
           existingRmus: await findRmus(
             rmus.map(({ departementNumero }) => departementNumero),
             rmus.map(({ date }) => date)
@@ -33,7 +32,7 @@ export const previewRmuImport = async (
         })
       : [];
   return {
-    summary: `${formatPlural(departementCount, "département")} dans le fichier`,
+    summary: `${formatPlural(blockCount, "département")} dans le fichier`,
     changes,
     errors,
   };
@@ -56,14 +55,14 @@ export const applyRmuImport = async (
 
 const analyzeRmuFile = async ({ buffer }: ImportFile) => {
   const blocks = loadRmuFile(buffer);
-  const validation = validateRmuBlocks(
+  const { rmus, departements, errors } = validateRmuBlocks(
     blocks,
     buildDepartementNumeroByName(await findDepartements())
   );
-  if (validation.errors.length === 0 && validation.rmus.length === 0) {
+  if (errors.length === 0 && rmus.length === 0) {
     throw new DomainError(
       "Le fichier ne contient aucune donnée de département"
     );
   }
-  return { ...validation, departementCount: blocks.length };
+  return { rmus, departements, errors, blockCount: blocks.length };
 };

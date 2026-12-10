@@ -86,6 +86,14 @@ export const SPREADSHEET_MIME_TYPES = [
   "application/vnd.ms-excel.sheet.macroenabled.12",
   "text/csv",
 ];
+export const SPREADSHEET_ACCEPT = [
+  ...SPREADSHEET_MIME_TYPES,
+  ".xls",
+  ".xlsx",
+  ".xlsm",
+  ".ods",
+  ".csv",
+].join(",");
 const TEXT_DOCUMENT_MIME_TYPES = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.oasis.opendocument.text",

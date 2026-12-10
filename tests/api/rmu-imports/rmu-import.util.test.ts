@@ -113,6 +113,25 @@ describe("validateRmuBlocks", () => {
       },
     ]);
   });
+
+  it("signale le doublon même quand le premier bloc du département est en erreur", () => {
+    // GIVEN
+    const blocks = [
+      createRmuBlock({ cells: [createRmuCell({ value: "NC" })] }),
+      createRmuBlock(),
+    ];
+
+    // WHEN
+    const { errors } = validateRmuBlocks(blocks, numeroByName);
+
+    // THEN
+    expect(errors.map(({ issues }) => issues)).toEqual([
+      [
+        "Nombre de référés mesures utiles engagés en janvier 2025 : « NC » n’est pas un entier positif ou nul",
+      ],
+      ["département présent plusieurs fois dans le fichier"],
+    ]);
+  });
 });
 
 describe("describeRmuChanges", () => {

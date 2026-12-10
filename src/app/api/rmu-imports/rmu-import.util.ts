@@ -33,6 +33,8 @@ export const validateRmuBlocks = (
       );
     } else if (seenNumeros.has(departementNumero)) {
       issues.push("département présent plusieurs fois dans le fichier");
+    } else {
+      seenNumeros.add(departementNumero);
     }
     for (const label of block.unknownLabels) {
       issues.push(`ligne inconnue : « ${label} »`);
@@ -61,7 +63,6 @@ export const validateRmuBlocks = (
       continue;
     }
 
-    seenNumeros.add(departementNumero);
     validation.departements.push(normalizeDepartementName(block.name));
     validation.rmus.push(
       ...[...valuesByMonth.values()].map((values) => ({

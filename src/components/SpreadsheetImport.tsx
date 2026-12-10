@@ -14,7 +14,7 @@ import { formatPlural } from "@/app/utils/string.util";
 import { FileBox } from "@/components/FileBox";
 import { FileBrowseButton } from "@/components/FileBrowseButton";
 import { MonthSelect } from "@/components/MonthSelect";
-import { SPREADSHEET_MIME_TYPES } from "@/constants";
+import { SPREADSHEET_ACCEPT } from "@/constants";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useSpreadsheetImport } from "@/hooks/useSpreadsheetImport";
 import { FetchState } from "@/types/fetch-state.type";
@@ -101,7 +101,7 @@ export const SpreadsheetImport = ({
         </p>
         <FileBox
           inputRef={inputRef}
-          accept={SPREADSHEET_MIME_TYPES.join(",")}
+          accept={SPREADSHEET_ACCEPT}
           onFileSelected={checkFile}
           ariaLabelledBy={labelId}
           errorMessage={previewError ?? undefined}
