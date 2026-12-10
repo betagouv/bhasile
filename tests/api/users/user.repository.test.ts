@@ -3,8 +3,9 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { findAgents } from "@/app/api/agents/agent.repository";
+import { findOperateurUsers } from "@/app/api/operateur-users/operateur-user.repository";
 import {
-  findPendingAccounts,
+  findUnassignedAccounts,
   findUnassignedPendingAccountById,
   findUsersWithGrantsOnStructure,
 } from "@/app/api/users/user.repository";
@@ -163,11 +164,17 @@ describe("user repository", () => {
       );
     };
 
-    it("liste en attente les comptes en attente et les utilisateurs sans accès refusés", async () => {
-      expect(listedKeys(await findPendingAccounts())).toEqual([
+    it("liste les utilisateurs sans accès, désactivés compris", async () => {
+      expect(listedKeys(await findUnassignedAccounts())).toEqual([
         "pending",
         "refused",
-        "agentRequest",
+      ]);
+    });
+
+    it("liste parmi les opérateurs les comptes opérateur et les utilisateurs sans accès, contacts possibles", async () => {
+      expect(listedKeys(await findOperateurUsers())).toEqual([
+        "pending",
+        "refused",
         "operateurRequest",
       ]);
     });

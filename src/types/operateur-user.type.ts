@@ -13,6 +13,7 @@ export type OperateurUserApiRead = {
   status: AccountStatus;
   operateur: { id: number; name: string };
   grants: OperateurGrantApiRead[];
+  contactGrants: OperateurGrantApiRead[];
   departementNumeros: string[] | null;
   lastConnection: string | null;
 };
@@ -31,4 +32,11 @@ export type OperateurUsersList = {
   operateurUsers: OperateurUserApiRead[];
   totalOperateurUsers: number;
   statusCounts: Record<AccountStatus, number>;
+};
+
+export type ContactStructure = {
+  id: number;
+  codeBhasile: string;
+  departementAdministratif: string;
+  operateur: { id: number; name: string } | null;
 };

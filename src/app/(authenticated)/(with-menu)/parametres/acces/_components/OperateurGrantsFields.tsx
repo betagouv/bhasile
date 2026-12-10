@@ -4,6 +4,7 @@ import { ReactElement } from "react";
 
 import { useOperateurAccess } from "@/hooks/useOperateurAccess";
 import { ZoneOption } from "@/types/agent.type";
+import { OperateurGrantApiRead } from "@/types/operateur-user.type";
 
 import { GrantsEditor } from "./GrantsEditor";
 import { OperateurReadOnlyNotice } from "./OperateurReadOnlyNotice";
@@ -11,6 +12,7 @@ import { OperateurReadOnlyNotice } from "./OperateurReadOnlyNotice";
 export const OperateurGrantsFields = ({
   access,
   zones,
+  contactGrants = [],
   error,
 }: Props): ReactElement => (
   <>
@@ -23,6 +25,7 @@ export const OperateurGrantsFields = ({
     )}
     <GrantsEditor
       grants={access.grants}
+      contactGrants={contactGrants}
       onChange={access.setGrants}
       zones={zones}
       structures={access.structures}
@@ -41,5 +44,6 @@ export const OperateurGrantsFields = ({
 type Props = {
   access: ReturnType<typeof useOperateurAccess>;
   zones: ZoneOption[];
+  contactGrants?: OperateurGrantApiRead[];
   error?: string;
 };

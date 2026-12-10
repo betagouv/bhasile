@@ -16,7 +16,7 @@ export const AccountAccessSection = ({
   children,
 }: Props): ReactElement => {
   const notice = getNotice(status, accessLabel);
-  const isSaveShown = status !== "ACTIVATED" || isChanged;
+  const isSaveShown = isChanged || !STATUSES_SAVED_ON_CHANGE.includes(status);
 
   const save = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -35,7 +35,7 @@ export const AccountAccessSection = ({
         {isSaveShown && (
           <div className="flex justify-end mt-8">
             <Button type="submit" disabled={!canSave}>
-              {status === "ACTIVATED" ? saveLabel : STATUS_LABELS[status]}
+              {STATUS_LABELS[status] ?? saveLabel}
             </Button>
           </div>
         )}
@@ -51,13 +51,18 @@ const getNotice = (
   if (status === "PENDING") {
     return `Ce compte attend une validation : vérifiez ${accessLabel} pour l’activer.`;
   }
+  if (status === "CONTACT") {
+    return "Ce compte voit ses structures en tant que contact. Ajoutez-lui des accès pour en faire un compte opérateur.";
+  }
   if (status === "DEACTIVATED") {
     return `Ce compte est désactivé. Vérifiez ${accessLabel} pour le réactiver.`;
   }
   return null;
 };
 
-const STATUS_LABELS: Record<Exclude<AccountStatus, "ACTIVATED">, string> = {
+const STATUSES_SAVED_ON_CHANGE: AccountStatus[] = ["ACTIVATED", "CONTACT"];
+
+const STATUS_LABELS: Partial<Record<AccountStatus, string>> = {
   PENDING: "Valider le compte",
   DEACTIVATED: "Réactiver le compte",
 };

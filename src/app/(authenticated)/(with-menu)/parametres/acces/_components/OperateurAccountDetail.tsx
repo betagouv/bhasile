@@ -50,8 +50,9 @@ export const OperateurAccountDetail = ({
         <OperateurGrantsFields
           access={access}
           zones={zones}
+          contactGrants={operateurUser.contactGrants}
           error={
-            access.grants.length === 0
+            access.grants.length === 0 && operateurUser.status !== "CONTACT"
               ? "Au moins un accès est requis"
               : undefined
           }

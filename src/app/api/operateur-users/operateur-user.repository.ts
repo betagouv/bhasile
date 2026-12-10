@@ -1,18 +1,18 @@
 import prisma from "@/lib/prisma";
 import { OperateurGrantApiWrite } from "@/schemas/api/operateur-user.schema";
 
-import { operateurAccountWhere } from "../users/user.db.type";
+import { operateurOrUnassignedAccountWhere } from "../users/user.db.type";
 import { operateurUserSelect } from "./operateur-user.db.type";
 
 export const findOperateurUsers = () =>
   prisma.user.findMany({
-    where: operateurAccountWhere,
+    where: operateurOrUnassignedAccountWhere,
     select: operateurUserSelect,
   });
 
 export const findOperateurUserById = (id: number) =>
   prisma.user.findFirst({
-    where: { id, ...operateurAccountWhere },
+    where: { id, ...operateurOrUnassignedAccountWhere },
     select: operateurUserSelect,
   });
 

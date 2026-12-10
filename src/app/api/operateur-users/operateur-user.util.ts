@@ -1,13 +1,14 @@
 import { getAccountStatus } from "@/app/api/users/user.util";
 import { SortKind, SortValue } from "@/app/utils/list.util";
-import { GrantScope } from "@/generated/prisma/enums";
+import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
 import { OperateurUserColumn } from "@/types/ListColumn";
 import {
+  ContactStructure,
   OperateurGrantApiRead,
   OperateurUserApiRead,
 } from "@/types/operateur-user.type";
-import { AGENT_STATUS_LABELS } from "@/utils/agent.util";
+import { ACCOUNT_STATUS_LABELS } from "@/utils/agent.util";
 import {
   ACCESS_ROLE_LABELS,
   formatGrantTargets,
@@ -22,24 +23,37 @@ import {
 } from "./operateur-user.db.type";
 
 export const toOperateurUserApiRead = (
-  user: OperateurUserDbRead
-): OperateurUserApiRead => ({
-  id: user.id,
-  email: user.email,
-  name: user.name,
-  status: getAccountStatus(user),
-  operateur: user.operateur ?? { id: 0, name: "" },
-  grants: user.grants.flatMap(toOperateurGrantApiRead),
-  departementNumeros: getGrantsDepartementNumeros(user.grants),
-  lastConnection: user.lastConnection?.toISOString() ?? null,
-});
+  user: OperateurUserDbRead,
+  contactStructures: ContactStructure[]
+): OperateurUserApiRead => {
+  const status = getAccountStatus(user);
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    status: !user.operateur && status === "PENDING" ? "CONTACT" : status,
+    operateur: user.operateur ?? getContactOperateur(contactStructures),
+    grants: user.grants.flatMap(toOperateurGrantApiRead),
+    contactGrants: contactStructures.map(toContactGrantApiRead),
+    departementNumeros: getDepartementNumeros(user.grants, contactStructures),
+    lastConnection: user.lastConnection?.toISOString() ?? null,
+  };
+};
+
+export const getAllGrants = ({
+  contactGrants,
+  grants,
+}: Pick<
+  OperateurUserApiRead,
+  "contactGrants" | "grants"
+>): OperateurGrantApiRead[] => [...contactGrants, ...grants];
 
 export const describeOperateurAccess = (
   status: AccountStatus,
   { operateur, grants }: Pick<OperateurUserApiRead, "operateur" | "grants">
 ): string =>
   [
-    AGENT_STATUS_LABELS[status],
+    ACCOUNT_STATUS_LABELS[status],
     operateur.name,
     grants
       .map(
@@ -74,13 +88,15 @@ export const sortValueForOperateurUserColumn = (
   }
 };
 
-const getAccessSortKey = ({ grants }: OperateurUserApiRead): string =>
-  `${getWidestScopeRank(grants) ?? NO_GRANT_RANK}${formatGrantTargets(grants)}`;
+const getAccessSortKey = (user: OperateurUserApiRead): string => {
+  const grants = getAllGrants(user);
+  return `${getWidestScopeRank(grants) ?? NO_GRANT_RANK}${formatGrantTargets(grants)}`;
+};
 
 const NO_GRANT_RANK = 9;
 
-const getRoleSortKey = ({ grants }: OperateurUserApiRead): number | null => {
-  const role = getStrongestRole(grants);
+const getRoleSortKey = (user: OperateurUserApiRead): number | null => {
+  const role = getStrongestRole(getAllGrants(user));
   return role ? ROLE_RANKS[role] : null;
 };
 
@@ -127,8 +143,27 @@ const toOperateurGrantApiRead = (
   }
 };
 
-const getGrantsDepartementNumeros = (
-  grants: OperateurGrantDbRead[]
+const getContactOperateur = (
+  contactStructures: ContactStructure[]
+): OperateurUserApiRead["operateur"] =>
+  contactStructures.find(({ operateur }) => operateur)?.operateur ?? {
+    id: 0,
+    name: "",
+  };
+
+const toContactGrantApiRead = ({
+  id,
+  codeBhasile,
+}: ContactStructure): OperateurGrantApiRead => ({
+  scope: GrantScope.STRUCTURE,
+  role: AccessRole.LECTEUR,
+  structureId: id,
+  targetName: codeBhasile,
+});
+
+const getDepartementNumeros = (
+  grants: OperateurGrantDbRead[],
+  contactStructures: ContactStructure[]
 ): string[] | null => {
   if (grants.some(({ scope }) => scope === GrantScope.NATIONAL)) {
     return null;
@@ -147,7 +182,14 @@ const getGrantsDepartementNumeros = (
         return [];
     }
   });
-  return [...new Set(numeros)].sort((first, second) =>
+  return [
+    ...new Set([
+      ...numeros,
+      ...contactStructures.map(
+        ({ departementAdministratif }) => departementAdministratif
+      ),
+    ]),
+  ].sort((first, second) =>
     first.localeCompare(second, "fr", { numeric: true })
   );
 };

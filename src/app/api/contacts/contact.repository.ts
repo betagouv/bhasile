@@ -60,6 +60,8 @@ export const findStructuresWithContactEmails = (emails: string[]) =>
     select: {
       id: true,
       codeBhasile: true,
+      departementAdministratif: true,
+      operateur: { select: { id: true, name: true } },
       forms: {
         where: { formDefinition: { slug: FINALISATION_FORM_SLUG } },
         select: { status: true, formDefinition: { select: { slug: true } } },
