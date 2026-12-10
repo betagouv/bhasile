@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { ReactElement, useState } from "react";
 
 import { Block } from "@/app/components/common/Block";
-import { useCanDoOnStructure } from "@/app/hooks/useCanUpdateStructure";
+import { useCanUpdateStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useStructureContext } from "@/contexts/StructureContext";
+import { useCanDoOnStructure } from "@/hooks/useCanDoOnStructure";
 
 import { Adresses } from "./Adresses";
 import { AntennesAndContacts } from "./AntennesAndContacts";
@@ -23,6 +24,7 @@ export const DescriptionBlock = (): ReactElement => {
     "updateDescription"
   );
   const canEditAdresses = useCanDoOnStructure(structure, "updateAdresses");
+  const canEditContacts = useCanUpdateStructure(structure);
 
   const tabs = [
     {
@@ -65,7 +67,11 @@ export const DescriptionBlock = (): ReactElement => {
           label: (
             <span>
               Modifier{" "}
-              <span className="italic">Général, contacts et codes</span>
+              <span className="italic">
+                {canEditContacts
+                  ? "Général, contacts et codes"
+                  : "Général et codes"}
+              </span>
             </span>
           ),
           onClick: () => {

@@ -1,10 +1,15 @@
+import { screen, waitFor } from "@testing-library/react";
 import { createActualisationForm } from "tests/test-utils/factories/actualisation-form.factory";
+import {
+  createSessionGrant,
+  createSessionUser,
+} from "tests/test-utils/factories/session-user.factory";
 import { createFinalisationDocumentsFinanciersValidStructure } from "tests/test-utils/structure.factory";
 import {
   clickButtonByName,
   renderWithStructurePageProviders,
 } from "tests/test-utils/structure-page-test.helpers";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ActualisationDocumentsFinanciers from "@/app/(authenticated)/(with-menu)/structures/[id]/actualisation/[year]/02-documents-financiers/page";
 import { StructureApiRead } from "@/schemas/api/structure.schema";
@@ -100,5 +105,45 @@ describe("Page actualisation 02-documents-financiers", () => {
     const put = findActualisationPut(fetchMock);
     expect(put).toBeDefined();
     expect(stepStatusInPayload(put, "02-documents-financiers")).toBe("VALIDE");
+  });
+
+  describe("pour un opérateur éditeur", () => {
+    beforeEach(() => {
+      vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("explique que la DDETS complète la suite et ramène à la fiche de la structure", async () => {
+      // GIVEN
+      const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+      fetchMock.mockResolvedValue({
+        ok: true,
+        json: async () => docsStructure(),
+      });
+      const operateurEditeur = createSessionUser({
+        operateurId: 1,
+        grants: [createSessionGrant({ departementNumeros: ["75"] })],
+      });
+
+      renderWithStructurePageProviders(
+        docsStructure(),
+        <ActualisationDocumentsFinanciers />,
+        operateurEditeur
+      );
+
+      // WHEN
+      await clickButtonByName("Enregistrer et revenir à la fiche");
+
+      // THEN
+      expect(
+        screen.getByText(/complétées par votre DDETS/)
+      ).toBeInTheDocument();
+      await waitFor(() =>
+        expect(mockRouterPush).toHaveBeenCalledWith("/structures/1")
+      );
+    });
   });
 });

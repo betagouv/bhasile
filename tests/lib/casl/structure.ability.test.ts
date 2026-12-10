@@ -46,7 +46,7 @@ const BLOCK_ACTIONS: StructureAction[] = [
 
 describe("Permissions : écriture opérateur", () => {
   beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_OUVERT_OPERATEURS", "true");
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
   });
 
   afterEach(() => {
@@ -92,7 +92,7 @@ describe("Permissions : écriture opérateur", () => {
   });
 
   it("refuse toute écriture aux opérateurs quand le flag d'ouverture est éteint", () => {
-    vi.stubEnv("NEXT_PUBLIC_OUVERT_OPERATEURS", "false");
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "false");
 
     expect(canContributeToStructure(createOperateurUser(), ownStructure)).toBe(
       false
@@ -121,7 +121,7 @@ describe("Permissions : écriture opérateur", () => {
 
 describe("Permissions : canUpdateStructureFields", () => {
   beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_OUVERT_OPERATEURS", "true");
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
   });
 
   afterEach(() => {
@@ -132,7 +132,6 @@ describe("Permissions : canUpdateStructureFields", () => {
     expect(
       canUpdateStructureFields(createOperateurUser(), ownStructure, [
         "public",
-        "contacts",
         "adresseAdministrative",
         "antennes",
         "adresses",
@@ -140,6 +139,14 @@ describe("Permissions : canUpdateStructureFields", () => {
         "documentsFinanciers",
       ])
     ).toBe(true);
+  });
+
+  it("refuse les contacts, qui donnent un droit de lecture à leurs emails", () => {
+    expect(
+      canUpdateStructureFields(createOperateurUser(), ownStructure, [
+        "contacts",
+      ])
+    ).toBe(false);
   });
 
   it("refuse un champ hors de la liste ouverte aux opérateurs", () => {
@@ -209,7 +216,7 @@ describe("Permissions : getStructurePageAction", () => {
 
 describe("Permissions : suppression d'un document financier par un opérateur", () => {
   beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_OUVERT_OPERATEURS", "true");
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
   });
 
   afterEach(() => {

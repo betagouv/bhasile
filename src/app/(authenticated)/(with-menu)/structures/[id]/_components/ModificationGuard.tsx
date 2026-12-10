@@ -4,8 +4,8 @@ import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { PropsWithChildren, ReactNode, useEffect } from "react";
 
-import { useCanDoOnStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useStructureContext } from "@/contexts/StructureContext";
+import { useCanDoOnStructure } from "@/hooks/useCanDoOnStructure";
 import { getStructurePageAction, type StructureForm } from "@/lib/casl";
 
 export const ModificationGuard = ({

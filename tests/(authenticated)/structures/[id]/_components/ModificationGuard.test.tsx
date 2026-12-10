@@ -29,7 +29,7 @@ const operateurEditeur = createSessionUser({
 describe("ModificationGuard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv("NEXT_PUBLIC_OUVERT_OPERATEURS", "true");
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
   });
 
   afterEach(() => {

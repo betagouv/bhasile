@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { OPERATEUR_UPDATABLE_STRUCTURE_FIELDS } from "@/lib/casl/structure.ability";
 import { Repartition } from "@/types/adresse.type";
 import { AnomalieCode } from "@/types/anomalie.type";
 import { PublicType, StructureType } from "@/types/structure.type";
@@ -114,24 +115,19 @@ export const structureAgentUpdateApiSchema = partialStructureBaseApiSchema.and(
 
 export const structureIdSchema = z.number().int().positive();
 
+const toPickMask = <Field extends string>(
+  fields: Field[]
+): Record<Field, true> =>
+  Object.fromEntries(fields.map((field) => [field, true])) as Record<
+    Field,
+    true
+  >;
+
 export const structureByOperateurUpdateApiSchema =
-  partialStructureBaseApiSchema
-    .pick({
-      id: true,
-      nom: true,
-      public: true,
-      contacts: true,
-      adresseAdministrative: true,
-      codePostalAdministratif: true,
-      communeAdministrative: true,
-      departementAdministratif: true,
-      antennes: true,
-      dnaStructures: true,
-      structureFinesses: true,
-      adresses: true,
-      structureTypologies: true,
-      documentsFinanciers: true,
-    });
+  partialStructureBaseApiSchema.pick({
+    id: true,
+    ...toPickMask(OPERATEUR_UPDATABLE_STRUCTURE_FIELDS),
+  });
 
 export const structureByOperateurActualisationApiSchema =
   partialStructureBaseApiSchema

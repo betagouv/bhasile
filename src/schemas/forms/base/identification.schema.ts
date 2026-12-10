@@ -17,10 +17,12 @@ export const identificationSchema = structureBaseSchema.and(
   baseIdentificationSchema
 );
 
+export const identificationContactsSchema = z.object({
+  contacts: z.array(z.union([contactSchema, contactSchema.optional()])),
+});
+
 export const identificationSchemaWithContacts = identificationSchema.and(
-  z.object({
-    contacts: z.array(z.union([contactSchema, contactSchema.optional()])),
-  })
+  identificationContactsSchema
 );
 
 export const identificationSchemaWithContactsAutoSaveSchema =

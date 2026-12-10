@@ -632,6 +632,53 @@ describe("structure.repository db integration", () => {
     });
   });
 
+  it("ne modifie jamais l'adresse ni l'antenne d'une autre structure dont l'id est envoyé", async () => {
+    // GIVEN: another structure owning one adresse and one antenne
+    const otherStructure = await createStructure();
+    await updateOne({
+      id: otherStructure.id,
+      adresses: [{ adresse: "Adresse d'origine", placesAutorisees: 5 }],
+      antennes: [{ name: "Antenne d'origine" }],
+    });
+    const otherVersion = await fetchCurrentVersion(otherStructure.id);
+    const foreignAdresseId = otherVersion.adresses[0].id;
+    const foreignAntenneId = otherVersion.antennes[0].id;
+
+    // WHEN: a structure update sends the ids of the other structure's rows
+    const structure = await createStructure();
+    await updateOne({
+      id: structure.id,
+      adresses: [
+        {
+          id: foreignAdresseId,
+          adresse: "Adresse piratée",
+          placesAutorisees: 1,
+        },
+      ],
+      antennes: [{ id: foreignAntenneId, name: "Antenne piratée" }],
+    });
+
+    // THEN: the other structure's rows are untouched
+    const untouchedVersion = await fetchCurrentVersion(otherStructure.id);
+    expect(untouchedVersion.adresses).toHaveLength(1);
+    expect(untouchedVersion.adresses[0]).toMatchObject({
+      id: foreignAdresseId,
+      adresse: "Adresse d'origine",
+      placesAutorisees: 5,
+    });
+    expect(untouchedVersion.antennes[0]).toMatchObject({
+      id: foreignAntenneId,
+      name: "Antenne d'origine",
+    });
+
+    // AND: the sent rows are created on the updated structure
+    const version = await fetchCurrentVersion(structure.id);
+    expect(version.adresses).toHaveLength(1);
+    expect(version.adresses[0].id).not.toBe(foreignAdresseId);
+    expect(version.adresses[0].adresse).toBe("Adresse piratée");
+    expect(version.antennes[0].id).not.toBe(foreignAntenneId);
+  });
+
   it("remplace la liste des antennes sur la version courante", async () => {
     // GIVEN: a rolling version with one antenne
     const structure = await createStructure();

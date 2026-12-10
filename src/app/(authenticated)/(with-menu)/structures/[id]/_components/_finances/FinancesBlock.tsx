@@ -5,13 +5,13 @@ import { ReactElement, useState } from "react";
 
 import { Block } from "@/app/components/common/Block";
 import { DocumentDownloadDropdown } from "@/app/components/download/DocumentDownloadDropdown";
-import { useCanDoOnStructure } from "@/app/hooks/useCanUpdateStructure";
 import { useUserAction } from "@/app/hooks/useUserAction";
 import { getLatestBudgetExecutoireYear } from "@/app/utils/budget.util";
 import { getFinancesDownloadContent } from "@/app/utils/spreadsheet-download/structure-spreadsheet-download.util";
 import { AUTORISEE_OPEN_YEAR, SUBVENTIONNEE_OPEN_YEAR } from "@/constants";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStructureContext } from "@/contexts/StructureContext";
+import { useCanDoOnStructure } from "@/hooks/useCanDoOnStructure";
 
 import { BudgetExecutoire } from "./BudgetExecutoire";
 import { CpomStaticTable } from "./CpomStaticTable";

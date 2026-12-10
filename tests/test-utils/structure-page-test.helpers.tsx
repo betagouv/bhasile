@@ -1,3 +1,4 @@
+import { AbilityProvider } from "@casl/react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ReactElement } from "react";
@@ -5,8 +6,12 @@ import { vi } from "vitest";
 
 import { FetchStateProvider } from "@/contexts/FetchStateContext";
 import { StructureProvider } from "@/contexts/StructureContext";
+import { defineAbilityFor } from "@/lib/casl";
 import { StructureApiRead } from "@/schemas/api/structure.schema";
 import { StepStatus } from "@/types/form.type";
+import { SessionUser } from "@/types/global";
+
+import { createNationalAgent } from "./factories/session-user.factory";
 
 export type FinalisationStepValidationPayload = {
   id: number;
@@ -24,12 +29,15 @@ if (!HTMLElement.prototype.scrollIntoView) {
 
 export const renderWithStructurePageProviders = (
   structure: StructureApiRead,
-  page: ReactElement
+  page: ReactElement,
+  user: SessionUser = createNationalAgent()
 ) =>
   render(
-    <FetchStateProvider>
-      <StructureProvider entity={structure}>{page}</StructureProvider>
-    </FetchStateProvider>
+    <AbilityProvider value={defineAbilityFor(user)}>
+      <FetchStateProvider>
+        <StructureProvider entity={structure}>{page}</StructureProvider>
+      </FetchStateProvider>
+    </AbilityProvider>
   );
 
 const isPutStructuresCall = (call: unknown[]) =>
@@ -56,9 +64,7 @@ export const getLatestPutStructuresPayloadMatching = <T,>(
   mockedFetch: { mock: { calls: unknown[][] } },
   predicate: (payload: T) => boolean
 ) => {
-  const putCalls = mockedFetch.mock.calls
-    .reverse()
-    .filter(isPutStructuresCall);
+  const putCalls = mockedFetch.mock.calls.reverse().filter(isPutStructuresCall);
 
   for (const call of putCalls) {
     const payload = JSON.parse((call[1] as RequestInit).body as string) as T;

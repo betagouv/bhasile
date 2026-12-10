@@ -39,11 +39,12 @@ Le seed crée douze utilisateurs de test (un super admin, trois agents, trois op
 | Opérateur national      | `operateur-national@test.proconnect.gouv.fr`       | Structures du 1er opérateur, en lecture           |
 | Opérateur régional      | `operateur-regional@test.proconnect.gouv.fr`       | Structures du 1er opérateur en IDF, en lecture    |
 | Opérateur départemental | `operateur-departemental@test.proconnect.gouv.fr`  | Structures du 1er opérateur à Paris, en lecture   |
+| Opérateur éditeur       | `operateur-editeur@test.proconnect.gouv.fr`        | Structures du 1er opérateur à Paris, en écriture  |
 | En attente              | `operateur-en-attente@test.proconnect.gouv.fr`     | Demande opérateur à Paris, à examiner             |
 | Contact 1               | `contact-operateur-1@test.proconnect.gouv.fr`      | 1 structure dont il est contact                   |
 | Contact 2               | `contact-operateur-2@test.proconnect.gouv.fr`      | 2 structures dont il est contact                  |
 
-Le 1er opérateur a toujours au moins trois structures finalisées à Paris : ce sont celles des contacts. Les contacts n'ont accès qu'avec `CONTACT_ACCESS_ENABLED=true`.
+Le 1er opérateur a toujours au moins trois structures finalisées à Paris : ce sont celles des contacts. Les contacts n'ont accès qu'avec `CONTACT_ACCESS_ENABLED=true`. L'opérateur éditeur n'écrit qu'avec `NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS=true`, sinon il reste en lecture.
 
 Sur la page intermédiaire, choisissez `eidas1-mfa` et cliquez sur "Se connecter" : l'application exige la double authentification. `eidas2` et `eidas3` passent aussi ; `eidas1` et `eidas0` sont refusés.
 

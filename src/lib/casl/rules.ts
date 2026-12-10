@@ -127,7 +127,7 @@ const defineOperateurRules = (
 };
 
 export const isOperateurWriteEnabled = (): boolean =>
-  process.env.NEXT_PUBLIC_OUVERT_OPERATEURS === "true";
+  process.env.NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS === "true";
 
 export const OPERATEUR_STRUCTURE_ACTIONS = [
   "updateDescription",
