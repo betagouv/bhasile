@@ -1,29 +1,43 @@
 import { z } from "zod";
 
-import {
-  zSafeOneDecimalNoteNullish,
-  zSafePositiveDecimalsNullish,
-  zSafePositiveIntegerNullish,
-} from "@/app/utils/zodCustomFields";
+import { zSafeNumberNullish } from "@/app/utils/zodCustomFields";
 
-const NOTE_MAX = 10;
+export const NOTE_MAX = 10;
+const BUDGET_MAX = 1_000_000_000;
+const NOTE_RANGE_ERROR = `La note doit être comprise entre 0 et ${NOTE_MAX}`;
+
+const noteSchema = zSafeNumberNullish(
+  z
+    .number()
+    .min(0, { error: NOTE_RANGE_ERROR })
+    .max(NOTE_MAX, { error: NOTE_RANGE_ERROR })
+    .multipleOf(0.1, { error: "La note ne peut avoir qu’une décimale" })
+);
+
+const countSchema = zSafeNumberNullish(
+  z
+    .number()
+    .int({ error: "Le nombre doit être entier" })
+    .min(0, { error: "Le nombre doit être positif" })
+);
 
 export const globalIndicatorsApiWriteSchema = z.object({
-  budgetAnnuel: zSafePositiveDecimalsNullish(),
-  notePriseEnMain: zSafeOneDecimalNoteNullish(NOTE_MAX),
-  noteClarteInfos: zSafeOneDecimalNoteNullish(NOTE_MAX),
-  noteFaciliteUtilisation: zSafeOneDecimalNoteNullish(NOTE_MAX),
-  noteRobustesseTech: zSafeOneDecimalNoteNullish(NOTE_MAX),
-  noteRemplacementExcel: zSafeOneDecimalNoteNullish(NOTE_MAX),
-  noteGainTemps: zSafeOneDecimalNoteNullish(NOTE_MAX),
-  noteAmeliorationPilotage: zSafeOneDecimalNoteNullish(NOTE_MAX),
+  budgetAnnuel: zSafeNumberNullish(
+    z
+      .number()
+      .min(0, { error: "Le budget doit être positif" })
+      .max(BUDGET_MAX, { error: "Le budget doit être inférieur à 1 Md€" })
+  ),
+  notePriseEnMain: noteSchema,
+  noteClarteInfos: noteSchema,
+  noteFaciliteUtilisation: noteSchema,
+  noteRobustesseTech: noteSchema,
+  noteRemplacementExcel: noteSchema,
+  noteGainTemps: noteSchema,
+  noteAmeliorationPilotage: noteSchema,
 });
 
 export type GlobalIndicatorsApiWrite = z.infer<
-  typeof globalIndicatorsApiWriteSchema
->;
-
-export type GlobalIndicatorsApiWriteClient = z.input<
   typeof globalIndicatorsApiWriteSchema
 >;
 
@@ -33,8 +47,8 @@ export type GlobalIndicatorsApiRead = Record<
 >;
 
 export const supportContactApiWriteSchema = z.object({
-  phoneCallsCount: zSafePositiveIntegerNullish(),
-  emailsCount: zSafePositiveIntegerNullish(),
+  phoneCallsCount: countSchema,
+  emailsCount: countSchema,
   notes: z
     .string()
     .trim()
@@ -43,10 +57,6 @@ export const supportContactApiWriteSchema = z.object({
 });
 
 export type SupportContactApiWrite = z.infer<
-  typeof supportContactApiWriteSchema
->;
-
-export type SupportContactApiWriteClient = z.input<
   typeof supportContactApiWriteSchema
 >;
 

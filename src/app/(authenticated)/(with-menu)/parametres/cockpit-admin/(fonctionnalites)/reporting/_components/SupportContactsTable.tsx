@@ -46,7 +46,9 @@ export const SupportContactsTable = ({
         <Table
           bordered
           className="full-width-table"
-          headers={["Mois", "Appels", "Mails", "Notes", ""]}
+          caption="Contacts support"
+          noCaption
+          headers={["Mois", "Appels", "Mails", "Notes", "Actions"]}
           data={supportContacts.map((supportContact) => [
             formatMonthLabel(supportContact.month),
             supportContact.phoneCallsCount ?? <EmptyCell />,
@@ -58,6 +60,9 @@ export const SupportContactsTable = ({
               size="small"
               iconId="fr-icon-edit-line"
               onClick={() => modal.open(supportContact)}
+              nativeButtonProps={{
+                "aria-label": `Modifier ${formatMonthLabel(supportContact.month)}`,
+              }}
             >
               Modifier
             </Button>,

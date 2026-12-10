@@ -1,33 +1,28 @@
-import { ApiError, extractApiError } from "@/app/utils/api-error.util";
 import { FaqCategoryApiUpdate } from "@/schemas/api/faq.schema";
 import { FaqFormValues } from "@/schemas/forms/base/faq.schema";
-
-const sendFaqRequest = async (
-  url: string,
-  method: "POST" | "PUT" | "DELETE",
-  data?: FaqFormValues | FaqCategoryApiUpdate
-): Promise<void> => {
-  const response = await fetch(url, {
-    method,
-    body: data && JSON.stringify(data),
-  });
-  if (!response.ok) {
-    throw new ApiError(await extractApiError(response), response.status);
-  }
-};
+import { sendJsonRequest } from "@/utils/api-request.util";
 
 export const useFaq = () => {
-  const addFaqItem = (faqItem: FaqFormValues): Promise<void> =>
-    sendFaqRequest("/api/faq", "POST", faqItem);
+  const addFaqItem = async (faqItem: FaqFormValues): Promise<void> => {
+    await sendJsonRequest("/api/faq", "POST", faqItem);
+  };
 
-  const updateFaqItem = (id: number, faqItem: FaqFormValues): Promise<void> =>
-    sendFaqRequest(`/api/faq/${id}`, "PUT", faqItem);
+  const updateFaqItem = async (
+    id: number,
+    faqItem: FaqFormValues
+  ): Promise<void> => {
+    await sendJsonRequest(`/api/faq/${id}`, "PUT", faqItem);
+  };
 
-  const deleteFaqItem = (id: number): Promise<void> =>
-    sendFaqRequest(`/api/faq/${id}`, "DELETE");
+  const deleteFaqItem = async (id: number): Promise<void> => {
+    await sendJsonRequest(`/api/faq/${id}`, "DELETE");
+  };
 
-  const renameFaqCategory = (rename: FaqCategoryApiUpdate): Promise<void> =>
-    sendFaqRequest("/api/faq/categories", "PUT", rename);
+  const renameFaqCategory = async (
+    rename: FaqCategoryApiUpdate
+  ): Promise<void> => {
+    await sendJsonRequest("/api/faq/categories", "PUT", rename);
+  };
 
   return { addFaqItem, updateFaqItem, deleteFaqItem, renameFaqCategory };
 };

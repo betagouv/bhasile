@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
-import { zSafePositiveDecimalsNullish } from "@/app/utils/zodCustomFields";
+import {
+  zSafeNumberNullish,
+  zSafePositiveDecimalsNullish,
+} from "@/app/utils/zodCustomFields";
 
 const parse = (value: unknown) =>
   zSafePositiveDecimalsNullish().parse(value) as number | null | undefined;
@@ -21,5 +25,23 @@ describe("zSafePositiveDecimalsNullish", () => {
 
   it("laisse passer undefined", () => {
     expect(parse(undefined)).toBeUndefined();
+  });
+});
+
+describe("zSafeNumberNullish", () => {
+  const schema = zSafeNumberNullish(z.number().max(10));
+
+  it("convertit les saisies au format français et ramène le vide à null", () => {
+    expect(schema.parse("7,5")).toBe(7.5);
+    expect(schema.parse("")).toBeNull();
+    expect(schema.parse(undefined)).toBeUndefined();
+  });
+
+  it("applique les contraintes du schéma fourni", () => {
+    expect(schema.safeParse("11").success).toBe(false);
+  });
+
+  it("rejette une valeur non numérique au lieu de l'ignorer", () => {
+    expect(schema.safeParse("abc").success).toBe(false);
   });
 });

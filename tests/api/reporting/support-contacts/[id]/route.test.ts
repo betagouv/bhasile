@@ -6,6 +6,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PUT } from "@/app/api/reporting/support-contacts/[id]/route";
+import { DomainError } from "@/app/utils/domain-error.util";
 
 const mockGetServerSession = vi.fn();
 const mockEditSupportContact = vi.fn();
@@ -18,6 +19,7 @@ vi.mock("@/lib/next-auth/auth", () => ({ authOptions: {} }));
 
 vi.mock("@/app/api/reporting/reporting.service", () => ({
   editSupportContact: (...args: unknown[]) => mockEditSupportContact(...args),
+  supportContactNotFound: () => new DomainError("Mois introuvable", 404),
 }));
 
 const put = (id: string, body: unknown = SUPPORT_CONTACT) =>
