@@ -1,19 +1,17 @@
 "use client";
 
 import dayjs from "dayjs";
-import { ReactElement, useState } from "react";
+import { ReactElement, useMemo, useState } from "react";
 
 import LineChart from "@/app/components/common/LineChart";
-import {
-  formatForCharts,
-  getLastMonths,
-  getMonthsBetween,
-  getYearFromDate,
-} from "@/app/utils/date.util";
+import { getMonthsBetween, toMonthKey } from "@/app/utils/date.util";
+import { getNow } from "@/app/utils/now.util";
 import { formatCompactNumber } from "@/app/utils/number.util";
+import { PERIOD_WINDOW_SIZES } from "@/app/utils/statistiques-period.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
+import { usePeriodWindow } from "@/hooks/usePeriodWindow";
 import { ActiviteByMonthStat } from "@/schemas/api/statistique.schema";
 
 import {
@@ -33,24 +31,32 @@ export const ActiviteStatsChart = ({
     "placesIndisponibles"
   );
 
-  // TODO : rendre dynamique quand les dates charts seront modifiables dynamiquement
+  const allMonths = useMemo(() => {
+    const lastClosedMonth = dayjs(getNow()).subtract(1, "month");
+    const firstActivite = statistiques.activite.byMonth[0];
+    const firstMonth = firstActivite
+      ? dayjs(firstActivite.date)
+      : lastClosedMonth.subtract(PERIOD_WINDOW_SIZES.byMonth - 1, "month");
+    return getMonthsBetween(
+      firstMonth.toISOString(),
+      lastClosedMonth.toISOString()
+    );
+  }, [statistiques.activite.byMonth]);
+
+  const { visiblePeriods, navigation } = usePeriodWindow(allMonths, "byMonth");
   const selectedMonths =
-    startMonth && endMonth
+    isExporting && startMonth && endMonth
       ? getMonthsBetween(startMonth, endMonth)
-      : getLastMonths(12);
+      : visiblePeriods;
 
   const getCurrentActivite = (
     activites: ActiviteByMonthStat[],
     date: dayjs.Dayjs
-  ): ActiviteByMonthStat | undefined => {
-    return activites.find((activite) => {
-      const isSameMonth =
-        new Date(activite.date)?.getMonth() === date.get("month");
-      const isSameYear = getYearFromDate(activite.date) === date.get("year");
-
-      return isSameMonth && isSameYear;
-    });
-  };
+  ): ActiviteByMonthStat | undefined =>
+    activites.find(
+      (activite) =>
+        toMonthKey(new Date(activite.date)) === date.format("YYYY-MM")
+    );
 
   const getActivitesData = (): (number | null)[] => {
     return selectedMonths.map((selectedMonth) => {
@@ -69,13 +75,8 @@ export const ActiviteStatsChart = ({
     });
   };
 
-  const getSeuilCahierDesCharges = (): number[] => {
-    const currentActivites: (ActiviteByMonthStat | undefined)[] =
-      selectedMonths.map((selectedMonth) => {
-        return getCurrentActivite(statistiques.activite.byMonth, selectedMonth);
-      });
-    return currentActivites.map(() => typesActivite[typeActivite]?.seuil || 0);
-  };
+  const getSeuilCahierDesCharges = (): number[] =>
+    selectedMonths.map(() => typesActivite[typeActivite]?.seuil || 0);
 
   return (
     <div className="w-full">
@@ -92,20 +93,17 @@ export const ActiviteStatsChart = ({
         chartWidth="fill"
         chart={
           <LineChart
+            navigation={navigation}
             axisYLabel="% des places DNA"
             data={{
-              labels: selectedMonths.map(formatForCharts),
+              labels: selectedMonths.map((month) =>
+                month.format("MMM[\n]YYYY").toUpperCase()
+              ),
               series: [getActivitesData(), getSeuilCahierDesCharges()],
             }}
             options={{
-              fullWidth: true,
-              axisX: {
-                showGrid: false,
-                labelInterpolationFnc: (value, index) => {
-                  const skip = Math.ceil(selectedMonths.length / 8);
-                  return index % skip === 0 ? value : null;
-                },
-              },
+              chartPadding: { top: 15, right: 10, bottom: 5, left: 10 },
+              axisX: { showGrid: false },
               axisY: {
                 offset: 50,
                 labelInterpolationFnc: (value) =>

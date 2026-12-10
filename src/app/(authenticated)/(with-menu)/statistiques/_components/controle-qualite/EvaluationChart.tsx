@@ -1,5 +1,6 @@
 "use client";
 
+import dayjs from "dayjs";
 import { ReactElement, useMemo, useState } from "react";
 
 import { ChartLegend } from "@/app/components/ChartLegend";
@@ -8,11 +9,17 @@ import {
   TimePeriod,
   TimePeriodSelector,
 } from "@/app/components/common/TimePeriodSelector";
+import { getNow } from "@/app/utils/now.util";
 import { formatNumber } from "@/app/utils/number.util";
-import { getLastDisplayedPeriods } from "@/app/utils/statistiques-period.util";
+import {
+  formatPeriodLabel,
+  getDisplayedPeriods,
+  getYearRangeMonths,
+} from "@/app/utils/statistiques-period.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { EVALUATION_START_YEAR } from "@/constants";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
+import { usePeriodWindow } from "@/hooks/usePeriodWindow";
 import type { ValueAxisOptions } from "@/utils/bar-line-chart.util";
 
 export const EvaluationChart = ({
@@ -22,71 +29,35 @@ export const EvaluationChart = ({
   const { statistiques } = useStatistiquesContext();
   const [timePeriod, setTimePeriod] = useState<TimePeriod>("byYear");
 
-  const startMonth = `${startYear?.toString()}-01`;
-  const endMonth = `${endYear?.toString()}-01`;
+  const evaluationPeriodData = useMemo(() => {
+    const { startMonth, endMonth } = getYearRangeMonths(startYear, endYear);
+
+    return getDisplayedPeriods(
+      statistiques.controleQualite?.[timePeriod] || [],
+      EVALUATION_START_YEAR,
+      startMonth,
+      endMonth,
+      timePeriod
+    ).filter(
+      (periodItem) =>
+        timePeriod !== "byMonth" ||
+        !dayjs(periodItem.date).isAfter(getNow(), "month")
+    );
+  }, [startYear, endYear, statistiques.controleQualite, timePeriod]);
+
+  const { visiblePeriods: visibleEvaluationPeriodData, navigation } =
+    usePeriodWindow(evaluationPeriodData, timePeriod);
 
   const chartData = useMemo(() => {
-    const rawEvaluationPeriodData =
-      startYear && endYear
-        ? getLastDisplayedPeriods(
-            statistiques.controleQualite?.[timePeriod] || [],
-            EVALUATION_START_YEAR,
-            startMonth,
-            endMonth,
-            timePeriod
-          )
-        : getLastDisplayedPeriods(
-            statistiques.controleQualite?.[timePeriod] || [],
-            EVALUATION_START_YEAR
-          );
-
-    const currentDate = new Date();
-    const currentYear = currentDate.getFullYear();
-    const currentMonth = currentDate.getMonth();
-
-    const filteredEvaluationPeriodData = rawEvaluationPeriodData.filter(
-      (periodItem) => {
-        if (timePeriod === "byMonth") {
-          const periodDate = new Date(periodItem.date);
-          const periodYear = periodDate.getFullYear();
-          const periodMonth = periodDate.getMonth();
-
-          if (
-            periodYear > currentYear ||
-            (periodYear === currentYear && periodMonth > currentMonth)
-          ) {
-            return false;
-          }
-        }
-        return true;
-      }
+    const labels = visibleEvaluationPeriodData.map((periodItem) =>
+      formatPeriodLabel(periodItem.date, timePeriod)
     );
 
-    const labels = filteredEvaluationPeriodData.map((periodItem) => {
-      const date = new Date(periodItem.date);
-
-      if (timePeriod === "byMonth") {
-        return date
-          .toLocaleDateString("fr-FR", {
-            month: "short",
-            year: "numeric",
-          })
-          .toLocaleUpperCase();
-      }
-
-      if (timePeriod === "byTrimester") {
-        const quarter = Math.floor(date.getMonth() / 3) + 1;
-        return `T${quarter} ${date.getFullYear()}`;
-      }
-
-      return date.getFullYear().toString();
-    });
-
-    const nbStructuresEvaluees = filteredEvaluationPeriodData.map(
+    const nbStructuresEvaluees = visibleEvaluationPeriodData.map(
       (periodItem) => Number(periodItem.nbStructuresEvaluees) || 0
     );
 
-    const moyenneGenerale = filteredEvaluationPeriodData.map((periodItem) =>
+    const moyenneGenerale = visibleEvaluationPeriodData.map((periodItem) =>
       periodItem.noteGenerale === null ? null : Number(periodItem.noteGenerale)
     );
 
@@ -95,14 +66,7 @@ export const EvaluationChart = ({
       barsSeries: [moyenneGenerale],
       lineSeries: nbStructuresEvaluees,
     };
-  }, [
-    startYear,
-    endYear,
-    statistiques.controleQualite,
-    timePeriod,
-    startMonth,
-    endMonth,
-  ]);
+  }, [visibleEvaluationPeriodData, timePeriod]);
 
   const colors = useMemo(
     () => ({
@@ -120,6 +84,7 @@ export const EvaluationChart = ({
       <ChartWithLegendLayout
         chart={
           <DoubleYAxisBarLineChart
+            navigation={navigation}
             data={chartData}
             colors={colors}
             leftAxisLabel="Note"

@@ -4,7 +4,9 @@ import { getCurrentYear } from "@/app/utils/now.util";
 import {
   filterDisplayedPeriods,
   filterDisplayedYears,
-  getLastDisplayedPeriods,
+  formatPeriodLabel,
+  getDisplayedPeriods,
+  getYearRangeMonths,
   isYearIncomplete,
   shouldShowYearAsterisk,
 } from "@/app/utils/statistiques-period.util";
@@ -55,7 +57,7 @@ describe("statistiques period util", () => {
     });
   });
 
-  describe("getLastDisplayedPeriods", () => {
+  describe("getDisplayedPeriods", () => {
     it("trie les périodes de la plus ancienne à la plus récente", () => {
       const periods = [
         { date: `${getCurrentYear()}-03-01T00:00:00.000Z` },
@@ -63,31 +65,41 @@ describe("statistiques period util", () => {
         { date: `${getCurrentYear()}-02-01T00:00:00.000Z` },
       ];
 
-      expect(getLastDisplayedPeriods(periods).map(({ date }) => date)).toEqual([
+      expect(getDisplayedPeriods(periods).map(({ date }) => date)).toEqual([
         `${getCurrentYear()}-01-01T00:00:00.000Z`,
         `${getCurrentYear()}-02-01T00:00:00.000Z`,
         `${getCurrentYear()}-03-01T00:00:00.000Z`,
       ]);
     });
+  });
 
-    it("ne conserve que les 10 dernières périodes", () => {
-      const previousYearPeriods = Array.from({ length: 12 }, (_, index) => ({
-        date: `${getCurrentYear() - 1}-${String(index + 1).padStart(2, "0")}-01T00:00:00.000Z`,
-      }));
-      const currentYearPeriods = [
-        { date: `${getCurrentYear()}-01-01T00:00:00.000Z` },
-        { date: `${getCurrentYear()}-02-01T00:00:00.000Z` },
-      ];
+  describe("getYearRangeMonths", () => {
+    it("renvoie le premier mois de chaque année bornante", () => {
+      expect(getYearRangeMonths(2022, 2024)).toEqual({
+        startMonth: "2022-01",
+        endMonth: "2024-01",
+      });
+    });
 
-      const displayedPeriods = getLastDisplayedPeriods([
-        ...previousYearPeriods,
-        ...currentYearPeriods,
-      ]);
+    it("ne borne rien quand une des deux années manque", () => {
+      expect(getYearRangeMonths(2022, undefined)).toEqual({});
+      expect(getYearRangeMonths()).toEqual({});
+    });
+  });
 
-      expect(displayedPeriods).toHaveLength(10);
-      expect(displayedPeriods[0].date).toBe(
-        `${getCurrentYear() - 1}-05-01T00:00:00.000Z`
-      );
+  describe("formatPeriodLabel", () => {
+    const date = "2025-08-15T00:00:00.000Z";
+
+    it("formate un mois en abrégé et en majuscules, l'année à la ligne", () => {
+      expect(formatPeriodLabel(date, "byMonth")).toBe("AOÛT\n2025");
+    });
+
+    it("formate un trimestre avec son numéro, l'année à la ligne", () => {
+      expect(formatPeriodLabel(date, "byTrimester")).toBe("T3\n2025");
+    });
+
+    it("formate une année", () => {
+      expect(formatPeriodLabel(date, "byYear")).toBe("2025");
     });
   });
 

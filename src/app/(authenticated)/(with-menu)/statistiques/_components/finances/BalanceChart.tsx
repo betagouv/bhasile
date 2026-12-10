@@ -6,6 +6,7 @@ import { getYearRange } from "@/app/utils/date.util";
 import { getCurrentYear } from "@/app/utils/now.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
+import { usePeriodWindow } from "@/hooks/usePeriodWindow";
 import { FinanceByYearScopeStat } from "@/schemas/api/statistique.schema";
 import { getCompletudeChartData } from "@/utils/statistiques.util";
 
@@ -20,23 +21,17 @@ const CHART_COLORS = {
 export const BalanceChart = ({ startYear, endYear }: Props): ReactElement => {
   const { statistiques } = useStatistiquesContext();
 
-  const { years } =
-    startYear && endYear
-      ? getYearRange({
-          startYear,
-          endYear,
-        })
-      : getYearRange();
+  const { years } = getYearRange({ startYear, endYear });
 
-  const yearsWithBudget = years
-    .filter((year) => year < getCurrentYear())
-    .map((year) => ({
-      year,
-      budget: statistiques.finance.byYear.find(
-        (budget) => budget.year === year
-      ),
-    }))
-    .reverse();
+  const { visiblePeriods: displayedYears, navigation } = usePeriodWindow(
+    years.filter((year) => year < getCurrentYear()).reverse(),
+    "byYear"
+  );
+
+  const yearsWithBudget = displayedYears.map((year) => ({
+    year,
+    budget: statistiques.finance.byYear.find((budget) => budget.year === year),
+  }));
 
   const getPropertySerie = (propertyName: keyof FinanceByYearScopeStat) =>
     yearsWithBudget.map((budget) =>
@@ -65,6 +60,7 @@ export const BalanceChart = ({ startYear, endYear }: Props): ReactElement => {
         chart={
           <>
             <StackedBarLineChart
+              navigation={navigation}
               data={chartData}
               colors={CHART_COLORS}
               axisYLabel="Montant (€)"

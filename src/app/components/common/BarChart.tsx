@@ -13,9 +13,16 @@ import {
 import { CSSProperties, ReactNode, useEffect, useRef } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
-import { withCompactAxisY } from "@/app/utils/chart.util";
+import { getXAxisLabelsHeight, withCompactAxisY } from "@/app/utils/chart.util";
+import { ChartAxes } from "@/components/ChartAxes";
+import { ChartCustomXLabels } from "@/components/ChartCustomXLabels";
 import { useChartArea } from "@/hooks/useChartArea";
+import type { PeriodNavigation } from "@/hooks/usePeriodWindow";
 import { getBarPlacement } from "@/utils/bar-chart.util";
+import {
+  getGutterListeners,
+  getNavigationGutter,
+} from "@/utils/chart-gutter.util";
 
 const defaultColors = [
   "var(--yellow-moutarde-850-200)",
@@ -33,9 +40,13 @@ export default function BarChart({
   axisYLabel,
   incompleteYears,
   renderLabel,
+  navigation,
 }: Props) {
   const chartRef = useRef<HTMLDivElement>(null);
   const { area, trackArea } = useChartArea();
+  const gutter = getNavigationGutter(navigation);
+  const labelsHeight =
+    options?.axisX?.offset ?? getXAxisLabelsHeight(data.labels);
 
   useEffect(() => {
     if (!chartRef.current) {
@@ -68,22 +79,23 @@ export default function BarChart({
       ...withCompactAxisY({
         ...options,
         axisX: {
+          offset: labelsHeight,
           ...options?.axisX,
           showLabel: !renderLabel,
         },
       }),
       seriesBarDistance: 0,
-      on: {
-        layout: (layout) => {
+      on: getGutterListeners(gutter, {
+        onLayout: (layout) => {
           stepWidth = labelsCount > 0 ? layout.area.width / labelsCount : 0;
           trackArea(layout);
         },
         compose: placeBar,
-      },
+      }),
     });
 
     return () => chart.destroy();
-  }, [data, options, renderLabel, trackArea]);
+  }, [data, options, renderLabel, trackArea, labelsHeight, gutter]);
 
   return (
     <div className="w-full">
@@ -112,19 +124,24 @@ export default function BarChart({
           className="absolute inset-0"
           style={getSeriesColorsStyle(colors)}
         />
+        {area && (
+          <>
+            {renderLabel && (
+              <ChartCustomXLabels
+                area={area}
+                labelsHeight={labelsHeight}
+                labels={data.labels ?? []}
+                renderLabel={renderLabel}
+              />
+            )}
+            <ChartAxes
+              area={area}
+              labelsHeight={labelsHeight}
+              navigation={navigation}
+            />
+          </>
+        )}
       </div>
-      {renderLabel && area && (
-        <div className="flex mt-2" style={getAreaColumnsStyle(area)}>
-          {data.labels?.map((label, index) => (
-            <div
-              key={`custom-label-${index}`}
-              className="flex flex-1 items-center justify-center gap-1"
-            >
-              {renderLabel(String(label), index)}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -149,4 +166,5 @@ type Props = {
   axisYLabel?: string;
   incompleteYears?: boolean[];
   renderLabel?: (label: string, index: number) => ReactNode;
+  navigation?: PeriodNavigation;
 };

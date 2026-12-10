@@ -101,6 +101,11 @@ hr {
   }
 }
 
+.ct-label.ct-horizontal.ct-end {
+  white-space: pre-line;
+  text-align: center;
+}
+
 .fr-table > table thead {
   background-image: linear-gradient(
     0deg,

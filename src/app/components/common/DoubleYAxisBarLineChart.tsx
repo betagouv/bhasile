@@ -5,7 +5,10 @@ import "chartist/styles.css";
 import { useMemo, useRef } from "react";
 
 import { ChartAxisLabels } from "@/app/components/common/ChartAxisLabels";
+import { getXAxisLabelsHeight } from "@/app/utils/chart.util";
+import { ChartAxes } from "@/components/ChartAxes";
 import { useChartistBarLineChart } from "@/hooks/useChartistBarLineChart";
+import type { PeriodNavigation } from "@/hooks/usePeriodWindow";
 import {
   BAR_LINE_CHART_HEIGHT,
   getBarLineChartConfig,
@@ -13,6 +16,7 @@ import {
   getZeroBasedBoundsWithMargin,
   type ValueAxisOptions,
 } from "@/utils/bar-line-chart.util";
+import { getNavigationGutter } from "@/utils/chart-gutter.util";
 
 export const DoubleYAxisBarLineChart = ({
   data,
@@ -21,6 +25,7 @@ export const DoubleYAxisBarLineChart = ({
   rightAxisLabel = "structures",
   barsAxis,
   lineAxis,
+  navigation,
 }: Props) => {
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -45,19 +50,33 @@ export const DoubleYAxisBarLineChart = ({
     [data.labels, data.barsSeries, data.lineSeries, barsAxis, lineAxis]
   );
 
-  useChartistBarLineChart(chartRef, config);
+  const area = useChartistBarLineChart(
+    chartRef,
+    config,
+    getNavigationGutter(navigation)
+  );
 
   return (
     <div className="w-full">
       <ChartAxisLabels startLabel={leftAxisLabel} endLabel={rightAxisLabel} />
-      <div
-        ref={chartRef}
-        className="w-full"
-        style={{
-          height: BAR_LINE_CHART_HEIGHT,
-          ...getBarLineChartStyle({ colors, barWidth: 25, pointSize: 8 }),
-        }}
-      />
+      <div className="relative">
+        <div
+          ref={chartRef}
+          className="w-full"
+          style={{
+            height: BAR_LINE_CHART_HEIGHT,
+            ...getBarLineChartStyle({ colors, barWidth: 25, pointSize: 8 }),
+          }}
+        />
+        {area && (
+          <ChartAxes
+            area={area}
+            labelsHeight={getXAxisLabelsHeight(data.labels)}
+            navigation={navigation}
+            hasEndAxis
+          />
+        )}
+      </div>
     </div>
   );
 };
@@ -78,4 +97,5 @@ type Props = {
   rightAxisLabel?: string;
   barsAxis?: ValueAxisOptions;
   lineAxis?: ValueAxisOptions;
+  navigation?: PeriodNavigation;
 };

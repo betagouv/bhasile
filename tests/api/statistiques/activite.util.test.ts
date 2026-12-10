@@ -269,6 +269,9 @@ describe("activité - agrégés et série mensuelle", () => {
     );
 
     expect(result.byMonth).toHaveLength(2);
+    expect(result.byMonth[0]?.date).toEqual(
+      new Date("2025-02-28T12:00:00.000Z")
+    );
     expect(result.byMonth[0]?.placesIndisponibles).toBe(8);
     expect(result.byMonth[1]?.placesIndisponibles).toBe(5);
 

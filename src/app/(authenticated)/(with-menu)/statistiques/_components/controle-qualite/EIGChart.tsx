@@ -8,56 +8,46 @@ import {
   TimePeriod,
   TimePeriodSelector,
 } from "@/app/components/common/TimePeriodSelector";
-import { formatDate } from "@/app/utils/date.util";
-import { getLastDisplayedPeriods } from "@/app/utils/statistiques-period.util";
+import {
+  formatPeriodLabel,
+  getDisplayedPeriods,
+  getYearRangeMonths,
+} from "@/app/utils/statistiques-period.util";
 import { ChartWithLegendLayout } from "@/components/chart-with-legend-layout/ChartWithLegendLayout";
 import { EIG_START_YEAR } from "@/constants";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
+import { usePeriodWindow } from "@/hooks/usePeriodWindow";
 
 export const EIGChart = ({ startYear, endYear }: Props): ReactElement => {
   const { statistiques } = useStatistiquesContext();
   const [timePeriod, setTimePeriod] = useState<TimePeriod>("byYear");
 
+  const eigPeriodData = useMemo(() => {
+    const { startMonth, endMonth } = getYearRangeMonths(startYear, endYear);
+
+    return getDisplayedPeriods(
+      statistiques.controleQualite?.[timePeriod] || [],
+      EIG_START_YEAR,
+      startMonth,
+      endMonth,
+      timePeriod
+    );
+  }, [statistiques, timePeriod, startYear, endYear]);
+
+  const { visiblePeriods: visibleEigPeriodData, navigation } = usePeriodWindow(
+    eigPeriodData,
+    timePeriod
+  );
+
   const chartData = useMemo(() => {
-    const startMonth = `${startYear?.toString()}-01`;
-    const endMonth = `${endYear?.toString()}-01`;
+    const labels = visibleEigPeriodData.map((periodStat) =>
+      formatPeriodLabel(periodStat.date, timePeriod)
+    );
 
-    const sortedEigPeriodData =
-      startYear && endYear
-        ? getLastDisplayedPeriods(
-            statistiques.controleQualite?.[timePeriod] || [],
-            EIG_START_YEAR,
-            startMonth,
-            endMonth,
-            timePeriod
-          )
-        : getLastDisplayedPeriods(
-            statistiques.controleQualite?.[timePeriod] || [],
-            EIG_START_YEAR
-          );
-
-    const labels = sortedEigPeriodData.map((periodStat) => {
-      const date = new Date(periodStat.date);
-
-      if (timePeriod === "byMonth") {
-        return formatDate(date, {
-          month: "short",
-          year: "numeric",
-        }).toLocaleUpperCase();
-      }
-
-      if (timePeriod === "byTrimester") {
-        const quarter = Math.floor(date.getMonth() / 3) + 1;
-        return `T${quarter} ${date.getFullYear()}`;
-      }
-
-      return date.getFullYear().toString();
-    });
-
-    const nbEigTotal = sortedEigPeriodData.map(
+    const nbEigTotal = visibleEigPeriodData.map(
       (periodStat) => Number(periodStat.nbEig) || 0
     );
-    const nbEigComportementViolent = sortedEigPeriodData.map(
+    const nbEigComportementViolent = visibleEigPeriodData.map(
       (periodStat) => Number(periodStat.nbEigComportementViolent) || 0
     );
 
@@ -69,7 +59,7 @@ export const EIGChart = ({ startYear, endYear }: Props): ReactElement => {
       labels,
       series: [nbEigComportementViolent, nbEigSansComportementViolent],
     };
-  }, [statistiques, timePeriod, startYear, endYear]);
+  }, [visibleEigPeriodData, timePeriod]);
 
   const colors = useMemo(() => ["#4F9D91", "#73E0CF"], []);
 
@@ -81,6 +71,7 @@ export const EIGChart = ({ startYear, endYear }: Props): ReactElement => {
       <ChartWithLegendLayout
         chart={
           <StackedBarChart
+            navigation={navigation}
             data={chartData}
             colors={colors}
             axisYLabel="Nb EIG"

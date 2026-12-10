@@ -13,6 +13,7 @@ import {
 } from "chartist";
 import type { CSSProperties } from "react";
 
+import { getXAxisLabelsHeight } from "@/app/utils/chart.util";
 import { formatCompactNumber } from "@/app/utils/number.util";
 
 export const BAR_LINE_CHART_HEIGHT = 340;
@@ -52,6 +53,7 @@ export const getBarLineChartConfig = ({
         side: "bottom",
         type: stepAxis(),
         ticks: labels,
+        offset: getXAxisLabelsHeight(labels),
         showGrid: false,
         showLabel: showXLabels,
       },

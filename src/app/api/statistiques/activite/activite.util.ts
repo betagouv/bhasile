@@ -1,4 +1,4 @@
-import { toMonthKey } from "@/app/utils/date.util";
+import { endOfMonthUtcFromMonthKey, toMonthKey } from "@/app/utils/date.util";
 import {
   aggregateValues,
   NumericAggregation,
@@ -27,7 +27,6 @@ import type {
 } from "../statistiques.db.type";
 import {
   lookupActiveStructureIds,
-  monthKeyToDate,
   resolveDnaEventStructureIds,
 } from "../statistiques.util";
 
@@ -104,7 +103,7 @@ const toActiviteByMonthStat = (
   const summary = toActiviteSummary(totals);
 
   return {
-    date: monthKeyToDate(monthKey),
+    date: endOfMonthUtcFromMonthKey(monthKey),
     placesEnregistreesDna: summary.placesEnregistreesDna,
     placesOccupees: summary.placesOccupees,
     placesIndisponibles: summary.placesIndisponibles,
