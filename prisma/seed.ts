@@ -43,6 +43,10 @@ import {
   createFakeFiliale,
   createFakeOperateur,
 } from "./seeders/operateur.seed";
+import {
+  getFakeGlobalIndicators,
+  getFakeMonthlySupportContacts,
+} from "./seeders/reporting.seed";
 import { createFakeRmus } from "./seeders/rmu.seed";
 import {
   buildStructureCreate,
@@ -408,6 +412,15 @@ async function seed(): Promise<void> {
   await prisma.tauxEncadrementCible.createMany({ data: tauxEncadrementCibles });
   console.log(
     `✅ ${tarifsJournaliersCibles.length} tarifs journaliers cibles et ${tauxEncadrementCibles.length} taux d'encadrement cibles créés`
+  );
+
+  await prisma.globalIndicators.create({ data: getFakeGlobalIndicators() });
+  const monthlySupportContacts = getFakeMonthlySupportContacts();
+  await prisma.monthlySupportContact.createMany({
+    data: monthlySupportContacts,
+  });
+  console.log(
+    `✅ Indicateurs globaux et ${monthlySupportContacts.length} mois de contacts support créés`
   );
   logHeap("FAQ");
 
