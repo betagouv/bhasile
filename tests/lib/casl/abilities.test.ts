@@ -5,7 +5,7 @@ import {
   createSessionGrant,
   createSessionUser,
 } from "tests/test-utils/factories/session-user.factory";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { FileWithParents } from "@/app/api/files/file.db.type";
 import {
@@ -20,6 +20,7 @@ import {
   canAbilityReadOperateur,
   canAbilityReadStructure,
   canAbilityUpdateDepartement,
+  canAbilityUpdateOperateurName,
   canAccessApp,
   canDeleteFile,
   canSaveCpom,
@@ -32,6 +33,7 @@ import {
   getReadableStructureWhere,
   getUpdatableCpomWhere,
   isAgent,
+  keepUpdatableOperateurFields,
 } from "@/lib/casl";
 import { SessionUser } from "@/types/global";
 
@@ -300,7 +302,7 @@ describe("Permissions : CPOM et opérateurs", () => {
     ).toBe(true);
   });
 
-  it("refuse à un user opérateur, même admin, de modifier son opérateur", () => {
+  it("refuse à un user opérateur, même admin, de modifier son opérateur quand l'écriture opérateur est fermée", () => {
     const ability = defineAbilityFor(
       createSessionUser({
         operateurId: 7,
@@ -410,6 +412,119 @@ describe("Permissions : canAbilityReadOperateur", () => {
 
   it("refuse la lecture sans user", () => {
     expect(canAbilityReadOperateur(defineAbilityFor(undefined), 7)).toBe(false);
+  });
+});
+
+describe("Permissions : écriture de la fiche opérateur", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const createOperateurUser = (grant: Parameters<typeof createSessionGrant>[0]) =>
+    createSessionUser({ operateurId: 7, grants: [createSessionGrant(grant)] });
+
+  const nationalEditeur = createOperateurUser({ isNational: true });
+
+  it("autorise un éditeur national à modifier son opérateur, sauf le nom", () => {
+    const ability = defineAbilityFor(nationalEditeur);
+
+    expect(canUpdateOperateur(nationalEditeur, 7)).toBe(true);
+    expect(ability.can("update", buildOperateur(7), "siret")).toBe(true);
+    expect(canAbilityUpdateOperateurName(ability, 7)).toBe(false);
+  });
+
+  it("autorise un admin national à modifier son opérateur", () => {
+    expect(
+      canUpdateOperateur(
+        createOperateurUser({ role: AccessRole.ADMIN, isNational: true }),
+        7
+      )
+    ).toBe(true);
+  });
+
+  it.each([
+    {
+      cas: "un éditeur régional",
+      user: createOperateurUser({ regionIds: [1], departementNumeros: ["29"] }),
+      operateurId: 7,
+    },
+    {
+      cas: "un éditeur de structure",
+      user: createOperateurUser({ structureIds: [2] }),
+      operateurId: 7,
+    },
+    {
+      cas: "un lecteur national",
+      user: createOperateurUser({ role: AccessRole.LECTEUR, isNational: true }),
+      operateurId: 7,
+    },
+    {
+      cas: "un éditeur national sur un autre opérateur",
+      user: nationalEditeur,
+      operateurId: 8,
+    },
+  ])("refuse la modification à $cas", ({ user, operateurId }) => {
+    expect(canUpdateOperateur(user, operateurId)).toBe(false);
+  });
+
+  it("refuse la modification quand l'écriture opérateur est fermée", () => {
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "false");
+
+    expect(canUpdateOperateur(nationalEditeur, 7)).toBe(false);
+  });
+
+  it("laisse un agent éditeur modifier le nom", () => {
+    expect(
+      canAbilityUpdateOperateurName(
+        defineAbilityFor(createDepartementalAgent(["13"])),
+        7
+      )
+    ).toBe(true);
+  });
+
+  it("retire le nom des champs envoyés par un user opérateur", () => {
+    const payload = { id: 7, name: "Autre nom", siret: "123", contacts: [] };
+
+    expect(keepUpdatableOperateurFields(nationalEditeur, payload)).toEqual({
+      id: 7,
+      siret: "123",
+      contacts: [],
+    });
+  });
+
+  it("garde tous les champs envoyés par un agent éditeur", () => {
+    const payload = { id: 7, name: "Autre nom", siret: "123" };
+
+    expect(
+      keepUpdatableOperateurFields(createDepartementalAgent(["13"]), payload)
+    ).toEqual(payload);
+  });
+
+  it("autorise un éditeur national à supprimer le logo et les documents de son opérateur seulement", () => {
+    const buildOperateurFile = (operateurId: number) =>
+      ({
+        acteAdministratifId: 1,
+        acteAdministratif: {
+          structureVersionTransformationId: null,
+          structureId: null,
+          cpom: null,
+          operateur: { id: operateurId },
+        },
+      }) as unknown as FileWithParents;
+    const buildLogo = (operateurId: number) =>
+      ({
+        operateurId,
+        operateur: { id: operateurId },
+      }) as unknown as FileWithParents;
+
+    expect(canDeleteFile(nationalEditeur, buildOperateurFile(7))).toBe(true);
+    expect(canDeleteFile(nationalEditeur, buildOperateurFile(8))).toBe(false);
+    expect(canDeleteFile(nationalEditeur, buildLogo(7))).toBe(true);
+    expect(canDeleteFile(nationalEditeur, buildLogo(8))).toBe(false);
   });
 });
 
