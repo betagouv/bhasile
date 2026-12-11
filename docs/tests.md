@@ -4,6 +4,7 @@
 
 - **Vitest** + React Testing Library (unitaire, intégration, composants).
 - Pas d'E2E en CI ; Playwright disponible manuellement.
+- Trois projets Vitest (`vitest.config.mts`) : `jsdom` pour les `*.test.tsx` et `tests/hooks/`, `repository` pour les `*.repository.test.ts`, `node` pour le reste.
 
 ## Commandes
 
