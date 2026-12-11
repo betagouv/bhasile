@@ -5,7 +5,7 @@ Bhasile est un outil de pilotage du parc d'hébergement pour demandeurs d'asile,
 ## Stack technique
 
 - **Framework** : Next.js 16 (App Router), React 19, TypeScript 6
-- **Design** : [DSFR](https://www.systeme-de-design.gouv.fr/) via `@codegouvfr/react-dsfr` + Tailwind 4 (avec patch DSFR pour éviter les conflits de layers CSS)
+- **Design** : [DSFR](https://www.systeme-de-design.gouv.fr/) via `@codegouvfr/react-dsfr` + Tailwind 4
 - **BDD** : PostgreSQL via Prisma 7
 - **Validation** : Zod (schémas API dans `src/schemas/api/`, schémas form dans `src/schemas/forms/`)
 - **Formulaires** : react-hook-form
