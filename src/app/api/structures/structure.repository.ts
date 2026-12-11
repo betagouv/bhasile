@@ -92,6 +92,18 @@ export const findStructureDepartement = async (
     select: { departementAdministratif: true },
   });
 
+export const findStructureScope = async (
+  id: number
+): Promise<{
+  id: number;
+  departementAdministratif: string;
+  operateurId: number | null;
+}> =>
+  prisma.structure.findUniqueOrThrow({
+    where: { id },
+    select: { id: true, departementAdministratif: true, operateurId: true },
+  });
+
 export const findStructuresOperateur = (ids: number[]) =>
   prisma.structure.findMany({
     where: { id: { in: ids } },

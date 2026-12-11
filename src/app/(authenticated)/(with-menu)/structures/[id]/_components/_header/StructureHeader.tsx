@@ -11,6 +11,7 @@ import { useHideOnScroll } from "@/app/hooks/useHideOnScroll";
 import { hasOpenActualisation } from "@/app/utils/actualisation-form.util";
 import { cn } from "@/app/utils/classname.util";
 import { useStructureContext } from "@/contexts/StructureContext";
+import { useCanContributeToStructure } from "@/hooks/useCanContributeToStructure";
 import { getBackHref } from "@/utils/dashboardOrigin.util";
 
 import { ActualisationHeader } from "./ActualisationHeader";
@@ -28,10 +29,11 @@ export const StructureHeader = ({
 }): ReactElement | null => {
   const { structure } = useStructureContext();
   const canEdit = useCanUpdateStructure(structure);
+  const canContribute = useCanContributeToStructure(structure);
   const isStructureFinalisee = structure.isFinalised;
 
   const showActualisation =
-    canEdit &&
+    canContribute &&
     actualisationYear !== null &&
     structure.isFinalised &&
     !structure.isClosed &&

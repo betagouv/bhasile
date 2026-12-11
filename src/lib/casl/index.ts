@@ -23,18 +23,27 @@ export {
   defineAbilityFor,
   EDITING_ROLES,
   isAgent,
+  type StructureAction,
 } from "./rules";
 export { canReadRmu } from "./statistique.ability";
 export {
+  canAbilityContributeToStructure,
+  canAbilityDoOnStructure,
   canAbilityReadStructure,
   canAbilityUpdateDepartement,
   canAbilityUpdateSomeStructure,
   canAbilityUpdateStructure,
+  canContributeToStructure,
+  canDoOnStructure,
   canSeeOperateurNotice,
   canUpdateStructure,
+  canUpdateStructureFields,
   getReadableDepartementNumeros,
   getReadableStructureWhere,
+  getStructurePageAction,
+  type StructureForm,
   type StructureScope,
+  toStructureScope,
 } from "./structure.ability";
 export {
   canAccessTarification,

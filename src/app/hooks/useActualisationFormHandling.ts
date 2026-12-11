@@ -2,6 +2,8 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 
 import { useStructureContext } from "@/contexts/StructureContext";
+import { useCanDoOnStructure } from "@/hooks/useCanDoOnStructure";
+import { getStructurePageAction } from "@/lib/casl";
 import { StructureAgentUpdateApiClient } from "@/schemas/api/structure.schema";
 import { StepStatus } from "@/types/form.type";
 
@@ -25,11 +27,19 @@ export const useActualisationFormHandling = ({ year, currentStep }: Props) => {
   const router = useRouter();
   const { structure } = useStructureContext();
   const { updateActualisation } = useStructures();
-  const { mutate } = useSaveMutation(ACTUALISATION_SAVE_KEY, (payload: unknown) =>
-    updateActualisation(structure.id, payload)
+  const { mutate } = useSaveMutation(
+    ACTUALISATION_SAVE_KEY,
+    (payload: unknown) => updateActualisation(structure.id, payload)
   );
 
   const slug = getActualisationFormSlug(year);
+  const nextRoute = currentStep
+    ? getActualisationNextRoute(currentStep)
+    : undefined;
+  const canAccessNextStep = useCanDoOnStructure(
+    structure,
+    getStructurePageAction("actualisation", nextRoute ?? null)
+  );
 
   const buildForms = (options: {
     currentStepStatus?: StepStatus;
@@ -73,13 +83,12 @@ export const useActualisationFormHandling = ({ year, currentStep }: Props) => {
       return;
     }
 
-    const nextRoute = currentStep
-      ? getActualisationNextRoute(currentStep)
-      : undefined;
-    if (nextRoute) {
+    if (nextRoute && canAccessNextStep) {
       router.push(
         `/structures/${structure.id}/actualisation/${year}/${nextRoute}`
       );
+    } else if (nextRoute) {
+      router.push(`/structures/${structure.id}`);
     } else if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -89,6 +98,7 @@ export const useActualisationFormHandling = ({ year, currentStep }: Props) => {
     mutate({ id: structure.id, forms: buildForms({ validate: true }) });
 
   return {
+    canAccessNextStep,
     handleAutoSave,
     handleValidateStep,
     handleValidateActualisation,

@@ -9,6 +9,8 @@ import {
   defineAbilityFor,
   isAgent,
   NO_RECORD_WHERE,
+  OPERATEUR_STRUCTURE_ACTIONS,
+  StructureAction,
 } from "./rules";
 
 export const canSeeOperateurNotice = (
@@ -61,12 +63,122 @@ export const canAbilityUpdateDepartement = (
 
 export const canAbilityUpdateStructure = (
   ability: AppAbility,
-  { id, departementAdministratif }: StructureScope
+  structure: StructureScope
+) => canAbilityDoOnStructure(ability, "update", structure);
+
+export const canAbilityDoOnStructure = (
+  ability: AppAbility,
+  action: StructureAction,
+  { id, departementAdministratif, operateurId }: StructureScope
 ) =>
   ability.can(
-    "update",
-    subject("Structure", { id, departementAdministratif } as Structure)
+    action,
+    subject("Structure", {
+      id,
+      departementAdministratif,
+      operateurId,
+    } as Structure)
   );
+
+export const canDoOnStructure = (
+  user: SessionPermissions,
+  action: StructureAction,
+  structure: StructureScope
+) => canAbilityDoOnStructure(defineAbilityFor(user), action, structure);
+
+export const canAbilityContributeToStructure = (
+  ability: AppAbility,
+  structure: StructureScope
+) =>
+  OPERATEUR_STRUCTURE_ACTIONS.some((action) =>
+    canAbilityDoOnStructure(ability, action, structure)
+  );
+
+export const canContributeToStructure = (
+  user: SessionPermissions,
+  structure: StructureScope
+) => canAbilityContributeToStructure(defineAbilityFor(user), structure);
+
+export const canUpdateStructureFields = (
+  user: SessionPermissions,
+  structure: StructureScope,
+  fields: string[]
+): boolean => {
+  const ability = defineAbilityFor(user);
+  return fields.every((field) => {
+    const action = getStructureFieldAction(field);
+    return (
+      action !== undefined &&
+      canAbilityDoOnStructure(ability, action, structure)
+    );
+  });
+};
+
+const getStructureFieldAction = (field: string): StructureAction | undefined =>
+  STRUCTURE_FIELD_ACTIONS[field as OperateurUpdatableStructureField];
+
+const STRUCTURE_FIELD_ACTIONS = {
+  nom: "updateDescription",
+  public: "updateDescription",
+  adresseAdministrative: "updateDescription",
+  codePostalAdministratif: "updateDescription",
+  communeAdministrative: "updateDescription",
+  departementAdministratif: "updateDescription",
+  antennes: "updateDescription",
+  dnaStructures: "updateDescription",
+  structureFinesses: "updateDescription",
+  adresses: "updateAdresses",
+  structureTypologies: "updateTypePlaces",
+  documentsFinanciers: "updateDocumentsFinanciers",
+} as const satisfies Record<string, StructureAction>;
+
+export type OperateurUpdatableStructureField =
+  keyof typeof STRUCTURE_FIELD_ACTIONS;
+
+export const OPERATEUR_UPDATABLE_STRUCTURE_FIELDS = Object.keys(
+  STRUCTURE_FIELD_ACTIONS
+) as OperateurUpdatableStructureField[];
+
+export const getStructurePageAction = (
+  structureForm: StructureForm,
+  pageSegment: string | null
+): StructureAction => {
+  const pageActions: Partial<Record<string, StructureAction>> =
+    STRUCTURE_PAGE_ACTIONS[structureForm];
+  return pageActions[pageSegment ?? ""] ?? "update";
+};
+
+export type StructureForm = keyof typeof STRUCTURE_PAGE_ACTIONS;
+
+const STRUCTURE_PAGE_ACTIONS = {
+  modification: {
+    description: "updateDescription",
+    adresses: "updateAdresses",
+    "type-places": "updateTypePlaces",
+    "documents-financiers": "updateDocumentsFinanciers",
+  },
+  actualisation: {
+    "01-places": "updateTypePlaces",
+    "02-documents-financiers": "updateDocumentsFinanciers",
+  },
+  finalisation: {},
+} as const satisfies Record<string, Record<string, StructureAction>>;
+
+export const toStructureScope = ({
+  id,
+  departementAdministratif,
+  operateur,
+}: StructureWithOperateur): StructureScope => ({
+  id,
+  departementAdministratif,
+  operateurId: operateur?.id ?? null,
+});
+
+type StructureWithOperateur = {
+  id?: number;
+  departementAdministratif?: string | null;
+  operateur?: { id?: number } | null;
+};
 
 export type StructureScope = {
   id?: number;

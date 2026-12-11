@@ -1,5 +1,9 @@
-import { waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
+import {
+  createSessionGrant,
+  createSessionUser,
+} from "tests/test-utils/factories/session-user.factory";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ModificationDescriptionPage from "@/app/(authenticated)/(with-menu)/structures/[id]/modification/description/page";
 import { StructureType } from "@/types/structure.type";
@@ -79,6 +83,9 @@ describe("ModificationDescription page integration", () => {
     expect(body.departementAdministratif).toBe(
       structure.departementAdministratif
     );
+    expect(
+      screen.getByRole("heading", { name: "Contacts" })
+    ).toBeInTheDocument();
     expect(body.contacts).toEqual(structure.contacts);
     expect(body.dnaStructures).toEqual(
       expect.arrayContaining([
@@ -91,5 +98,49 @@ describe("ModificationDescription page integration", () => {
     );
     expect(body.structureFinesses).toEqual(structure.structureFinesses);
     expect(mockRouterPush).toHaveBeenCalledWith("/structures/77");
+  });
+
+  describe("pour un opérateur éditeur", () => {
+    beforeEach(() => {
+      vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("masque les contacts et ne les envoie pas", async () => {
+      // GIVEN
+      const structure = createStructure({ id: 77, type: StructureType.CADA });
+      const mockedFetch = mockStructurePageFetch(structure);
+      const operateurEditeur = createSessionUser({
+        operateurId: 1,
+        grants: [createSessionGrant({ departementNumeros: ["75"] })],
+      });
+
+      renderWithStructurePageProviders(
+        structure,
+        <ModificationDescriptionPage />,
+        operateurEditeur
+      );
+      await waitFor(() => {
+        expect(mockedFetch).toHaveBeenCalledWith(
+          "/api/dna-codes?structureId=77&operateurId=1&departementAdministratif=75&type=CADA"
+        );
+      });
+
+      // WHEN
+      await clickButtonByName("Valider");
+
+      // THEN
+      expect(
+        screen.queryByRole("heading", { name: "Contacts" })
+      ).not.toBeInTheDocument();
+      const body = getPutStructuresPayload<{ contacts?: unknown[] }>(
+        mockedFetch
+      );
+      expect(body).not.toHaveProperty("contacts");
+      expect(mockRouterPush).toHaveBeenCalledWith("/structures/77");
+    });
   });
 });

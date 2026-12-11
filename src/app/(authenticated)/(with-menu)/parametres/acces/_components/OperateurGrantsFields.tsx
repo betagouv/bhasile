@@ -14,7 +14,7 @@ export const OperateurGrantsFields = ({
   error,
 }: Props): ReactElement => (
   <>
-    {/* TODO: supprimer la notice à l'ouverture de l'écriture aux opérateurs (NEXT_PUBLIC_OUVERT_OPERATEURS) */}
+    {/* TODO: supprimer la notice à l'ouverture de l'écriture aux opérateurs (NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS) */}
     <OperateurReadOnlyNotice />
     {access.hasRemovedStructureGrants && (
       <p className="fr-message fr-message--info mb-4">

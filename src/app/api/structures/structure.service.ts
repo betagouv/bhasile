@@ -14,13 +14,19 @@ import { Prisma, Structure } from "@/generated/prisma/client";
 import {
   type AppAbility,
   canAbilityReadStructure,
+  canDoOnStructure,
   defineAbilityFor,
   getReadableStructureWhere,
+  getStructurePageAction,
   isAgent,
+  type StructureScope,
 } from "@/lib/casl";
+import { FormApiType } from "@/schemas/api/form.schema";
 import {
   StructureAgentUpdateApiType,
   StructureApiRead,
+  StructureByOperateurActualisationApiType,
+  StructureByOperateurUpdateApiType,
 } from "@/schemas/api/structure.schema";
 import { SessionUser } from "@/types/global";
 import { PublicType } from "@/types/structure.type";
@@ -58,8 +64,8 @@ import {
 import {
   findAllStructures,
   findOne,
-  findStructureDepartement,
   findStructuresByIds,
+  findStructureScope,
   findStructuresFinalisationState,
   findStructureVersionAdresses,
   findValidatedActualisationForm,
@@ -125,6 +131,77 @@ export const updateActualisation = async (
     skipActesOrphanDelete: true,
   });
 };
+
+export const updateStructureByOperateur = async (
+  structure: StructureByOperateurUpdateApiType,
+  scope: StructureScope
+): Promise<Structure> => {
+  await assertStructureFinalised(structure.id);
+  if (
+    structure.departementAdministratif !== undefined &&
+    structure.departementAdministratif !== scope.departementAdministratif
+  ) {
+    throw new DomainError(
+      "Le département administratif d'une structure ne peut être modifié que par un agent",
+      400
+    );
+  }
+  return updateStructureAgent(structure);
+};
+
+export const updateActualisationByOperateur = async (
+  structure: StructureByOperateurActualisationApiType,
+  year: number,
+  user: SessionUser,
+  scope: StructureScope
+): Promise<Structure> => {
+  await assertStructureFinalised(structure.id);
+  return updateActualisation(
+    {
+      ...structure,
+      forms: restrictToOperateurActualisationSteps(
+        structure.forms,
+        year,
+        user,
+        scope
+      ),
+    },
+    year
+  );
+};
+
+const assertStructureFinalised = async (id: number): Promise<void> => {
+  const [finalisationState] = await findStructuresFinalisationState({ id });
+  if (
+    !finalisationState ||
+    !isStructureFinalised(finalisationState, getNow())
+  ) {
+    throw new DomainError(`Structure ${id} introuvable`, 404);
+  }
+};
+
+const restrictToOperateurActualisationSteps = (
+  forms: FormApiType[] | undefined,
+  year: number,
+  user: SessionUser,
+  scope: StructureScope
+): FormApiType[] | undefined =>
+  forms
+    ?.filter(
+      (form) => form.formDefinition.slug === getActualisationFormSlug(year)
+    )
+    .map((form) => ({
+      ...form,
+      status: false,
+      formSteps: form.formSteps.filter((formStep) => {
+        const action = getStructurePageAction(
+          "actualisation",
+          formStep.stepDefinition.slug
+        );
+        return action !== "update" && canDoOnStructure(user, action, scope);
+      }),
+    }));
+
 // Le recalcul suit le commit et n'est jamais dans la transaction d'écriture.
 const updateStructureAndRecomputeAnomalies = async (
   ...args: Parameters<typeof updateOne>
@@ -347,10 +424,8 @@ export const getFullStructure = async (
   return isNonAgent(user) ? hideAgentOnlyFields(structure) : structure;
 };
 
-export const getStructureDepartement = async (id: number): Promise<string> => {
-  const { departementAdministratif } = await findStructureDepartement(id);
-  return departementAdministratif;
-};
+export const getStructureScope = (id: number): Promise<StructureScope> =>
+  findStructureScope(id);
 
 export const mergeStructureWithVersion = <T>(
   dbStructure: T,

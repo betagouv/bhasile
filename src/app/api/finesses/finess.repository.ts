@@ -9,7 +9,7 @@ const buildStructureFinessWhere = (
   finessId: number
 ): Prisma.StructureFinessWhereUniqueInput => {
   if (structureFinessId) {
-    return { id: structureFinessId };
+    return { id: structureFinessId, ...entityId };
   }
   if (entityId.structureVersionId != null) {
     return {

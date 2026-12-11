@@ -14,6 +14,7 @@ const mockRouterPush = vi.fn();
 const mockRouterRefresh = vi.fn();
 const mockSetFetchState = vi.fn();
 const mockUpdateActualisation = vi.fn();
+const mockCanAccessNextStep = vi.fn();
 
 const actualisationForm = {
   id: 10,
@@ -45,6 +46,9 @@ vi.mock("@/app/hooks/useStructures", () => ({
     updateActualisation: (...args: unknown[]) => mockUpdateActualisation(...args),
   }),
 }));
+vi.mock("@/hooks/useCanDoOnStructure", () => ({
+  useCanDoOnStructure: () => mockCanAccessNextStep(),
+}));
 vi.mock("@/contexts/FetchStateContext", () => ({
   useFetchState: () => ({ setFetchState: mockSetFetchState }),
 }));
@@ -63,6 +67,7 @@ describe("useActualisationFormHandling", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUpdateActualisation.mockResolvedValue(undefined);
+    mockCanAccessNextStep.mockReturnValue(true);
   });
 
   it("auto-sauvegarde en posant VALIDE sur l'étape courante quand le schéma strict passe", async () => {
@@ -109,6 +114,19 @@ describe("useActualisationFormHandling", () => {
     expect(mockRouterPush).toHaveBeenCalledWith(
       "/structures/1/actualisation/2026/02-documents-financiers"
     );
+  });
+
+  it("valide l'étape puis revient à la fiche quand l'étape suivante est fermée", async () => {
+    mockCanAccessNextStep.mockReturnValue(false);
+    const { result } = renderActualisation("02-documents-financiers");
+
+    await result.current.handleValidateStep({});
+
+    const [, payload] = mockUpdateActualisation.mock.calls[0];
+    expect(stepStatus(payload, "02-documents-financiers")).toBe(
+      StepStatus.VALIDE
+    );
+    expect(mockRouterPush).toHaveBeenCalledWith("/structures/1");
   });
 
   it("valide l'actualisation en passant le form à status=true", async () => {

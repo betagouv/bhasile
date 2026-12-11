@@ -6,11 +6,11 @@ import { ReactElement, useState } from "react";
 
 import { Pagination } from "@/app/components/common/Pagination";
 import { ListTableHeadings } from "@/app/components/lists/ListTableHeadings";
-import { useCanUpdateStructures } from "@/app/hooks/useCanUpdateStructure";
 import {
   NoPermissionsModal,
   openNoPermissionsModal,
 } from "@/components/NoPermissionsModal";
+import { useCanUpdateStructures } from "@/hooks/useCanUpdateStructures";
 import { isAgent } from "@/lib/casl";
 import { SessionUser } from "@/types/global";
 import { StructureListItem } from "@/types/structure-list.type";
