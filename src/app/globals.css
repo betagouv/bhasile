@@ -1,6 +1,8 @@
 /* stylelint-disable import-notation */
 @layer theme, base, bhasile, dsfr, components, utilities;
 
+@import "@codegouvfr/react-dsfr/dsfr/utility/icons/icons.min.css" layer(dsfr);
+@import "@codegouvfr/react-dsfr/dsfr/dsfr.min.css" layer(dsfr);
 @import "tailwindcss";
 @import "./css/dsfr-tailwind.css";
 
