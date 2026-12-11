@@ -124,6 +124,12 @@ const defineOperateurRules = (
       operateurId,
     });
   }
+
+  if (editingGrants.some((grant) => grant.isNational)) {
+    can("update", "Operateur", [...OPERATEUR_EDITABLE_FIELDS], {
+      id: operateurId,
+    });
+  }
 };
 
 export const isOperateurWriteEnabled = (): boolean =>
@@ -134,6 +140,15 @@ export const OPERATEUR_STRUCTURE_ACTIONS = [
   "updateAdresses",
   "updateTypePlaces",
   "updateDocumentsFinanciers",
+] as const;
+
+export const OPERATEUR_EDITABLE_FIELDS = [
+  "directionGenerale",
+  "siret",
+  "siegeSocial",
+  "logo",
+  "contacts",
+  "actesAdministratifs",
 ] as const;
 
 export type StructureAction =
