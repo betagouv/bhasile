@@ -1,5 +1,10 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  createNationalAgent,
+  createSessionGrant,
+  createSessionUser,
+} from "tests/test-utils/factories/session-user.factory";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PUT } from "@/app/api/operateurs/[id]/route";
 
@@ -17,7 +22,8 @@ vi.mock("@/lib/next-auth/auth", () => ({
   authOptions: {},
 }));
 
-vi.mock("@/lib/casl", () => ({
+vi.mock("@/lib/casl", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/casl")>()),
   canUpdateOperateur: (...args: unknown[]) => mockCanUpdateOperateur(...args),
 }));
 
@@ -42,8 +48,12 @@ vi.mock("@/app/api/user-actions/user-action.service", () => ({
 describe("PUT /api/operateurs/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetServerSession.mockResolvedValue({ user: { id: "agent" } });
+    mockGetServerSession.mockResolvedValue({ user: createNationalAgent() });
     mockCanUpdateOperateur.mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it.each([
@@ -116,6 +126,35 @@ describe("PUT /api/operateurs/[id]", () => {
     });
     expect(mockUpdateOne).toHaveBeenCalledWith({ id: 1, ...body });
     expect(mockCreateOperateurEvent).toHaveBeenCalledWith("PUT", 1);
+  });
+
+  it("ignore le nom envoyé par un user opérateur et enregistre le reste", async () => {
+    // GIVEN
+    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
+    mockGetServerSession.mockResolvedValueOnce({
+      user: createSessionUser({
+        operateurId: 1,
+        grants: [createSessionGrant({ isNational: true })],
+      }),
+    });
+    mockUpdateOne.mockResolvedValueOnce({ id: 1 });
+
+    const request = new Request("http://localhost/api/operateurs/1", {
+      method: "PUT",
+      body: JSON.stringify({ name: "Autre nom", siret: "12345678900011" }),
+    });
+
+    // WHEN
+    const response = await PUT(request as NextRequest, {
+      params: Promise.resolve({ id: "1" }),
+    });
+
+    // THEN
+    expect(response.status).toBe(200);
+    expect(mockUpdateOne).toHaveBeenCalledWith({
+      id: 1,
+      siret: "12345678900011",
+    });
   });
 
   it("renvoie 400 quand l'id d'url n'est pas un nombre valide", async () => {

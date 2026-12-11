@@ -4,7 +4,7 @@ import { CustomNotice } from "../../common/CustomNotice";
 import InputWithValidation from "../InputWithValidation";
 import UploadWithValidation from "../UploadWithValidation";
 
-export const FieldSetDescription = () => {
+export const FieldSetDescription = ({ isNameDisabled }: Props) => {
   const { control } = useFormContext();
 
   return (
@@ -23,6 +23,7 @@ export const FieldSetDescription = () => {
           type="text"
           label="Nom de l'opérateur"
           id="name"
+          disabled={isNameDisabled}
         />
         <div className="flex flex-col">
           <label className="mb-2">Logo</label>
@@ -31,4 +32,8 @@ export const FieldSetDescription = () => {
       </div>
     </fieldset>
   );
+};
+
+type Props = {
+  isNameDisabled: boolean;
 };

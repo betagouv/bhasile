@@ -1,5 +1,6 @@
 "use client";
 
+import { useAbility } from "@casl/react";
 import { useState } from "react";
 
 import FormWrapper, {
@@ -13,10 +14,12 @@ import { FieldSetSiegeSocial } from "@/app/components/forms/operateur/FieldSetSi
 import { useOperateurFormHandling } from "@/app/hooks/useOperateurFormHandling";
 import { getOperateurDefaultValues } from "@/app/utils/operateur.util";
 import { useOperateurContext } from "@/contexts/OperateurContext";
+import { type AppAbility, canAbilityUpdateOperateurName } from "@/lib/casl";
 import { operateurUpdateSchema } from "@/schemas/forms/base/operateur.schema";
 
 export default function OperateurModificationDescription() {
   const { operateur } = useOperateurContext();
+  const ability = useAbility<AppAbility>();
 
   const { handleSubmit } = useOperateurFormHandling({
     operateurId: operateur.id,
@@ -45,7 +48,9 @@ export default function OperateurModificationDescription() {
         ]}
         className="border-2 border-solid border-(--text-title-blue-france)"
       >
-        <FieldSetDescription />
+        <FieldSetDescription
+          isNameDisabled={!canAbilityUpdateOperateurName(ability, operateur.id)}
+        />
         <hr />
         <FieldSetDirectionGenerale />
         <hr />
