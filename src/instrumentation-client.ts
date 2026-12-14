@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 
 Sentry.init({
   dsn: "https://3acdbeb9544bbe2ff17673b6c7db2b76@sentry.incubateur.net/251",
+  tunnel: true,
   tracesSampleRate: 1,
   debug: false,
   enabled:

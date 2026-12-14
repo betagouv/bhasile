@@ -1,18 +1,17 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
+
+import { DSFR_HEAD_STYLESHEET } from "./src/lib/dsfr/dsfrHeadStylesheet";
 
 const shouldConfigureSentry =
   process.env.SENTRY_AUTH_TOKEN && process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
-  webpack: (config) => {
-    config.module.rules.push({
-      test: /\.woff2$/,
-      type: "asset/resource",
-    });
-    return config;
-  },
   turbopack: {
     resolveExtensions: [".tsx", ".ts", ".jsx", ".js", ".json"],
+    resolveAlias: {
+      [DSFR_HEAD_STYLESHEET]: "./src/lib/dsfr/emptyDsfrHeadStylesheet.ts",
+    },
   },
   experimental: {
     serverActions: {
@@ -31,20 +30,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  ...(shouldConfigureSentry && {
-    sentry: {
+};
+
+export default shouldConfigureSentry
+  ? withSentryConfig(nextConfig, {
       org: "betagouv",
       project: "bhasile",
       sentryUrl: "https://sentry.incubateur.net/",
       silent: !process.env.CI,
-      tunnelRoute: "/monitoring",
-      webpack: {
-        treeshake: {
-          removeDebugLogging: true,
-        },
+      bundleSizeOptimizations: {
+        excludeDebugStatements: true,
       },
-    },
-  }),
-};
-
-export default nextConfig;
+      errorHandler: (error) => console.warn(error),
+    })
+  : nextConfig;

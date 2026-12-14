@@ -115,38 +115,6 @@ La procédure pour mettre à jour les dépendances (via dependabot) est décrite
 
 Pour en savoir plus sur l'architecture du projet, allez sur [le document d'architecture](docs/architecture.md)
 
-## 💅 Patch DSFR
-
-En cas de mise à jour du DSFR, _il faut mettre à jour le patch_.
-
-### Pourquoi ?
-
-Par défaut le DSFR applique le CSS en dehors d'un layer ce qui pose des conflits avec Tailwind.
-Il faut donc modifier le css du DSFR pour qu'il soit englobé dans un layer.
-Et ce à chaque mise à jour du React-Dsfr.
-
-### Voici les étapes à suivre :
-
-1. Mettre à jour le package @codegouvfr/react-dsfr
-2. Editer le fichier node_modules/@codegouvfr/react-dsfr/dsfr/dsfr.min.css en englobant le CSS dans un layer
-
-```css
-@layer dsfr {
-  /* le CSS */
-}
-```
-
-3. Patcher le package
-
-```bash
-npx patch-package @codegouvfr/react-dsfr
-```
-
-4. Vérifier le patch dans `patches/@codegouvfr+react-dsfr+{version}.patch`
-5. Commit le patch
-6. Le patch sera appliqué à chaque `yarn install`
-7. Champagne !
-
 ## 🚀 Mise en production
 
 Pour mettre l'applcation en production, placez vous sur la branche `main` et exécutez :

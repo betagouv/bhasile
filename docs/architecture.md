@@ -12,7 +12,6 @@ Le projet est basé sur :
 ## 🌳 Arborescence des fichiers
 
 - `docs` : la documentation du projet
-- `patches` : contient les patchs de bibliothèques, aujourd'hui utilisées pour avoir des classes Tailwind DSFR
 - `prisma` : des données Prisma, comme le schéma de base de données et le système de seed
 - `public` : les ressources statiques comme les SVG et documents Excel d'exemple
 - `scripts` : les scripts exécutées en dehors de l'applcation principale

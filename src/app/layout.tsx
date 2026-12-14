@@ -1,5 +1,4 @@
-import "../../build.css";
-import "./globals.css"; // IMPORTANT cet import doit rester en premier pour que les layers css soient respectés
+import "./globals.css";
 
 import type { Metadata } from "next";
 import { PropsWithChildren, Suspense } from "react";
