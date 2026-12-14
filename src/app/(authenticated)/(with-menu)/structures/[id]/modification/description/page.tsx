@@ -13,6 +13,7 @@ import FormWrapper, {
 import { LeaveModificationModal } from "@/app/components/forms/LeaveModificationModal";
 import { ModificationTitle } from "@/app/components/forms/ModificationTitle";
 import { useAgentFormHandling } from "@/app/hooks/useAgentFormHandling";
+import { useCanUpdateStructure } from "@/app/hooks/useCanUpdateStructure";
 import { transformAgentFormContactsToApiContacts } from "@/app/utils/contacts.util";
 import { getDefaultValues } from "@/app/utils/default-values.util";
 import { BHASILE_CONTACT_EMAIL } from "@/constants";
@@ -20,11 +21,14 @@ import { useStructureContext } from "@/contexts/StructureContext";
 import {
   ModificationDescriptionFormValues,
   modificationDescriptionSchema,
+  ModificationDescriptionWithoutContactsFormValues,
+  modificationDescriptionWithoutContactsSchema,
 } from "@/schemas/forms/modification/modificationDescription.schema";
 import { FormKind } from "@/types/global";
 
 export default function ModificationDescription() {
   const { structure } = useStructureContext();
+  const canEditContacts = useCanUpdateStructure(structure);
 
   const { handleSubmit } = useAgentFormHandling({
     nextRoute: `/structures/${structure.id}`,
@@ -33,11 +37,18 @@ export default function ModificationDescription() {
 
   const defaultValues = getDefaultValues({ structure });
 
-  const onSubmit = (data: ModificationDescriptionFormValues) => {
+  const onSubmit = (
+    data:
+      | ModificationDescriptionFormValues
+      | ModificationDescriptionWithoutContactsFormValues
+  ) => {
     handleSubmit({
       ...data,
       id: structure.id,
-      contacts: transformAgentFormContactsToApiContacts(data.contacts),
+      contacts:
+        canEditContacts && "contacts" in data
+          ? transformAgentFormContactsToApiContacts(data.contacts)
+          : undefined,
     });
   };
   return (
@@ -47,7 +58,11 @@ export default function ModificationDescription() {
         handleCancel={() => setShouldOpenModal(true)}
       />
       <FormWrapper
-        schema={modificationDescriptionSchema}
+        schema={
+          canEditContacts
+            ? modificationDescriptionSchema
+            : modificationDescriptionWithoutContactsSchema
+        }
         defaultValues={defaultValues}
         onSubmit={onSubmit}
         mode="onChange"
@@ -71,8 +86,12 @@ export default function ModificationDescription() {
           formKind={FormKind.MODIFICATION}
           entityId={{ structureId: structure.id }}
         />
-        <hr />
-        <FieldSetContacts />
+        {canEditContacts && (
+          <>
+            <hr />
+            <FieldSetContacts />
+          </>
+        )}
       </FormWrapper>
       <LeaveModificationModal
         resetRoute={`/structures/${structure.id}`}

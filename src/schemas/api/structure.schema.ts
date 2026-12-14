@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { OPERATEUR_UPDATABLE_STRUCTURE_FIELDS } from "@/lib/casl/structure.ability";
 import { Repartition } from "@/types/adresse.type";
 import { AnomalieCode } from "@/types/anomalie.type";
 import { PublicType, StructureType } from "@/types/structure.type";
@@ -112,6 +113,31 @@ export const structureAgentUpdateApiSchema = partialStructureBaseApiSchema.and(
   remainingStructureAgentUpdateApiSchema
 );
 
+export const structureIdSchema = z.number().int().positive();
+
+const toPickMask = <Field extends string>(
+  fields: Field[]
+): Record<Field, true> =>
+  Object.fromEntries(fields.map((field) => [field, true])) as Record<
+    Field,
+    true
+  >;
+
+export const structureByOperateurUpdateApiSchema =
+  partialStructureBaseApiSchema.pick({
+    id: true,
+    ...toPickMask(OPERATEUR_UPDATABLE_STRUCTURE_FIELDS),
+  });
+
+export const structureByOperateurActualisationApiSchema =
+  partialStructureBaseApiSchema
+    .pick({
+      id: true,
+      structureTypologies: true,
+      documentsFinanciers: true,
+    })
+    .extend({ forms: z.array(formApiSchema).optional() });
+
 export const structureApiSchema = structureBaseApiSchema.and(
   remainingStructureAgentUpdateApiSchema.extend({
     id: z.number(),
@@ -126,6 +152,14 @@ export type StructureAgentUpdateApiType = z.infer<
 
 export type StructureAgentUpdateApiClient = z.input<
   typeof structureAgentUpdateApiSchema
+>;
+
+export type StructureByOperateurUpdateApiType = z.infer<
+  typeof structureByOperateurUpdateApiSchema
+>;
+
+export type StructureByOperateurActualisationApiType = z.infer<
+  typeof structureByOperateurActualisationApiSchema
 >;
 
 export type StructureApiWrite = z.infer<typeof structureApiSchema>;

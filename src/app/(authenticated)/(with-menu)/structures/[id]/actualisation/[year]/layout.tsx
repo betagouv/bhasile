@@ -8,7 +8,7 @@ export default function ActualisationLayout({
   children: ReactNode;
 }) {
   return (
-    <ModificationGuard>
+    <ModificationGuard structureForm="actualisation">
       <div className="w-full max-w-7xl mx-auto">{children}</div>
     </ModificationGuard>
   );

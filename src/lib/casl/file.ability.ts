@@ -4,7 +4,7 @@ import { SessionUser } from "@/types/global";
 import { canAbilityUpdateCpom } from "./cpom.ability";
 import { canAbilityUpdateOperateur } from "./operateur.ability";
 import { defineAbilityFor } from "./rules";
-import { canUpdateStructure } from "./structure.ability";
+import { canDoOnStructure, canUpdateStructure } from "./structure.ability";
 
 export const canDeleteFile = (
   user: SessionUser,
@@ -40,7 +40,11 @@ export const canDeleteFile = (
   }
 
   if (file.documentFinancierId) {
-    return canUpdateStructure(user, file.documentFinancier?.structure);
+    return canDoOnStructure(
+      user,
+      "updateDocumentsFinanciers",
+      file.documentFinancier?.structure ?? {}
+    );
   }
   if (file.controleId) {
     return canUpdateStructure(user, file.controle?.structure);

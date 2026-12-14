@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { z } from "zod";
 
+import { CustomNotice } from "@/app/components/common/CustomNotice";
 import { AutoSave } from "@/app/components/forms/AutoSave";
 import { DocumentsFinanciers } from "@/app/components/forms/finance/documents/DocumentsFinanciers";
 import FormWrapper, {
@@ -30,10 +31,11 @@ export default function ActualisationDocumentsFinanciers() {
 
   const strictSchema = getDocumentsFinanciersStrictSchema(structure);
 
-  const { handleAutoSave, handleValidateStep } = useActualisationFormHandling({
-    year,
-    currentStep,
-  });
+  const { canAccessNextStep, handleAutoSave, handleValidateStep } =
+    useActualisationFormHandling({
+      year,
+      currentStep,
+    });
 
   const onAutoSave = async (data: DocumentsFinanciersFlexibleFormValues) => {
     await handleAutoSave(
@@ -63,7 +65,9 @@ export default function ActualisationDocumentsFinanciers() {
       <FormWrapper
         schema={strictSchema}
         defaultValues={defaultValues}
-        submitButtonText="Valider"
+        submitButtonText={
+          canAccessNextStep ? "Valider" : "Enregistrer et revenir à la fiche"
+        }
         availableFooterButtons={[FooterButtonType.SUBMIT]}
         onSubmit={onSubmit}
         className="rounded-t-none"
@@ -73,6 +77,13 @@ export default function ActualisationDocumentsFinanciers() {
           schema={DocumentsFinanciersFlexibleSchema}
           onSave={onAutoSave}
         />
+        {!canAccessNextStep && (
+          <CustomNotice
+            severity="info"
+            className="mb-6"
+            description="Les étapes suivantes de l'actualisation sont complétées par votre DDETS. Une fois vos documents enregistrés, vous reviendrez sur la fiche de la structure."
+          />
+        )}
         <DocumentsFinanciers className="mb-6" />
       </FormWrapper>
     </div>

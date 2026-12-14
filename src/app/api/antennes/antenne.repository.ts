@@ -37,7 +37,7 @@ export const createOrUpdateAntennes = async (
 
   for (const antenne of antennes) {
     await tx.antenne.upsert({
-      where: { id: antenne.id || 0 },
+      where: { id: antenne.id || 0, ...entityId },
       update: {
         name: antenne.name,
         adresse: antenne.adresse,

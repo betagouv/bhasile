@@ -1,3 +1,4 @@
+import { useAbility } from "@casl/react";
 import { ReactNode } from "react";
 
 import { FormStepTab } from "@/app/components/forms/stepper/FormStepTab";
@@ -6,6 +7,12 @@ import {
   getActualisationFormStepStatus,
 } from "@/app/utils/actualisation-form.util";
 import { useStructureContext } from "@/contexts/StructureContext";
+import {
+  type AppAbility,
+  canAbilityDoOnStructure,
+  getStructurePageAction,
+  toStructureScope,
+} from "@/lib/casl";
 
 const titles: Record<string, ReactNode> = {
   "01-places": <>Places</>,
@@ -34,9 +41,18 @@ const titles: Record<string, ReactNode> = {
 
 export const ActualisationTabs = ({ currentStep, year }: Props) => {
   const { structure } = useStructureContext();
+  const ability = useAbility<AppAbility>();
+  const structureScope = toStructureScope(structure);
+
+  const canOpenStep = (route: string): boolean =>
+    canAbilityDoOnStructure(
+      ability,
+      getStructurePageAction("actualisation", route),
+      structureScope
+    );
 
   return (
-    <div className="grid grid-cols-4 gap-1 mb-[-1px]">
+    <div className="grid grid-cols-4 gap-1 -mb-px">
       {ACTUALISATION_STEPS.map((step) => (
         <FormStepTab
           key={step.route}
@@ -45,6 +61,7 @@ export const ActualisationTabs = ({ currentStep, year }: Props) => {
           current={step.route === currentStep}
           status={getActualisationFormStepStatus(step.route, structure, year)}
           validatedLabel="COMPLÉTÉ"
+          disabled={!canOpenStep(step.route)}
         />
       ))}
     </div>

@@ -12,49 +12,55 @@ export const FormStepTab = ({
   status,
   validatedLabel,
   pendingLabel = "À COMPLÉTER",
-}: Props) => (
-  <Link
-    href={href}
-    className={cn(
-      "h-full flex flex-col justify-between py-3 pr-3 pl-5 border-default-grey border rounded-t-sm",
-      current
-        ? "bg-white border-b-0"
-        : "bg-alt-blue-france hover:bg-alt-blue-france-hover"
-    )}
-  >
-    <span className="flex justify-between mb-2 text-title-blue-france">
-      <strong>{title}</strong>
-      <span className="fr-icon-arrow-right-line"></span>
-    </span>
-    {status === StepStatus.VALIDE && (
-      <Tag
-        className="!bg-[var(--success-950-100)] !text-[var(---success-425-625)] font-bold"
-        iconId="fr-icon-check-line"
-        small
+  disabled = false,
+}: Props) => {
+  const content = (
+    <>
+      <span
+        className={cn(
+          "flex justify-between mb-2",
+          disabled ? "text-disabled-grey" : "text-title-blue-france"
+        )}
       >
-        {validatedLabel}
-      </Tag>
-    )}
-    {status === StepStatus.A_VERIFIER && (
-      <Tag
-        className="!bg-[var(--color-background-contrast-yellow-tournesol)] !text-[var(--color-text-action-high-yellow-tournesol)] font-bold"
-        iconId="fr-icon-eye-line"
-        small
+        <strong>{title}</strong>
+        {!disabled && <span className="fr-icon-arrow-right-line"></span>}
+      </span>
+      <StepStatusTag
+        status={status}
+        validatedLabel={validatedLabel}
+        pendingLabel={pendingLabel}
+      />
+    </>
+  );
+
+  if (disabled) {
+    return (
+      <div
+        aria-disabled="true"
+        className={cn(
+          TAB_CLASSNAME,
+          "bg-disabled-grey cursor-not-allowed opacity-60"
+        )}
       >
-        À VÉRIFIER
-      </Tag>
-    )}
-    {isStepNotStarted(status) && (
-      <Tag
-        className="!bg-[var(--color-background-contrast-warning)]  !text-[var(--color-text-default-warning)] font-bold"
-        iconId="fr-icon-eye-line"
-        small
-      >
-        {pendingLabel}
-      </Tag>
-    )}
-  </Link>
-);
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      className={cn(
+        TAB_CLASSNAME,
+        current
+          ? "bg-white border-b-0"
+          : "bg-alt-blue-france hover:bg-alt-blue-france-hover"
+      )}
+    >
+      {content}
+    </Link>
+  );
+};
 
 type Props = {
   title: ReactNode;
@@ -63,4 +69,50 @@ type Props = {
   status: StepStatus;
   validatedLabel: string;
   pendingLabel?: string;
+  disabled?: boolean;
+};
+
+const TAB_CLASSNAME =
+  "h-full flex flex-col justify-between py-3 pr-3 pl-5 border-default-grey border rounded-t-sm";
+
+const StepStatusTag = ({
+  status,
+  validatedLabel,
+  pendingLabel,
+}: StepStatusTagProps) => (
+  <>
+    {status === StepStatus.VALIDE && (
+      <Tag
+        className="bg-(--success-950-100)! text-(---success-425-625)! font-bold"
+        iconId="fr-icon-check-line"
+        small
+      >
+        {validatedLabel}
+      </Tag>
+    )}
+    {status === StepStatus.A_VERIFIER && (
+      <Tag
+        className="bg-(--color-background-contrast-yellow-tournesol)! text-(--color-text-action-high-yellow-tournesol)! font-bold"
+        iconId="fr-icon-eye-line"
+        small
+      >
+        À VÉRIFIER
+      </Tag>
+    )}
+    {isStepNotStarted(status) && (
+      <Tag
+        className="bg-(--color-background-contrast-warning)!  text-(--color-text-default-warning)! font-bold"
+        iconId="fr-icon-eye-line"
+        small
+      >
+        {pendingLabel}
+      </Tag>
+    )}
+  </>
+);
+
+type StepStatusTagProps = {
+  status: StepStatus;
+  validatedLabel: string;
+  pendingLabel: string;
 };

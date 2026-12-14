@@ -2,16 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { canUpdateStructure } from "@/lib/casl";
+import {
+  canContributeToStructure,
+  canUpdateStructure,
+  canUpdateStructureFields,
+} from "@/lib/casl";
 import { authOptions } from "@/lib/next-auth/auth";
-import { structureAgentUpdateApiSchema } from "@/schemas/api/structure.schema";
+import {
+  structureAgentUpdateApiSchema,
+  structureByOperateurActualisationApiSchema,
+  structureIdSchema,
+} from "@/schemas/api/structure.schema";
 import { SessionUser } from "@/types/global";
 
 import { createStructureEvent } from "../../../user-actions/user-action.service";
 import { getActualisationYear } from "../../actualisation.util";
 import {
-  getStructureDepartement,
+  getStructureScope,
   updateActualisation,
+  updateActualisationByOperateur,
 } from "../../structure.service";
 
 export async function PUT(
@@ -32,19 +41,33 @@ export async function PUT(
       );
     }
 
+    const user = session.user as SessionUser;
     const { id } = await params;
     const body = await request.json();
-    const input = structureAgentUpdateApiSchema.parse({
-      ...body,
-      id: Number(id),
-    });
+    const scope = await getStructureScope(structureIdSchema.parse(Number(id)));
 
-    const departementAdministratif = await getStructureDepartement(input.id);
+    if (canUpdateStructure(user, scope)) {
+      const input = structureAgentUpdateApiSchema.parse({
+        ...body,
+        id: scope.id,
+      });
+      const updatedStructure = await updateActualisation(input, year);
+      createStructureEvent(request.method, updatedStructure.id);
+      return NextResponse.json("Structure actualisée avec succès", {
+        status: 200,
+      });
+    }
+
+    const input = structureByOperateurActualisationApiSchema.parse({
+      ...body,
+      id: scope.id,
+    });
+    const updatedFields = Object.keys(input).filter(
+      (key) => key !== "id" && key !== "forms"
+    );
     if (
-      !canUpdateStructure(session.user as SessionUser, {
-        id: input.id,
-        departementAdministratif,
-      })
+      !canContributeToStructure(user, scope) ||
+      !canUpdateStructureFields(user, scope, updatedFields)
     ) {
       return NextResponse.json(
         { error: "Droits insuffisants" },
@@ -52,7 +75,12 @@ export async function PUT(
       );
     }
 
-    const updatedStructure = await updateActualisation(input, year);
+    const updatedStructure = await updateActualisationByOperateur(
+      input,
+      year,
+      user,
+      scope
+    );
     createStructureEvent(request.method, updatedStructure.id);
 
     return NextResponse.json("Structure actualisée avec succès", {

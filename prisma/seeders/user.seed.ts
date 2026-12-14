@@ -128,6 +128,17 @@ export const seedRolesAndAgents = async (
         },
       ],
     },
+    {
+      name: "Jack Opérateur Éditeur Paris",
+      email: `operateur-editeur@${TEST_EMAIL_DOMAIN}`,
+      grants: [
+        {
+          role: AccessRole.EDITEUR,
+          scope: GrantScope.DEPARTEMENT,
+          departementNumero: TEST_USER_DEPARTEMENT,
+        },
+      ],
+    },
   ];
 
   for (const agent of agents) {

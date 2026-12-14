@@ -24,7 +24,9 @@ import {
   type AppAbility,
   canAbilityReadStructure,
   canAbilityUpdateStructure,
+  canDoOnStructure,
   canUpdateStructure,
+  toStructureScope,
 } from "@/lib/casl";
 import { CpomStructureApiRead } from "@/schemas/api/cpom.schema";
 import {
@@ -104,7 +106,10 @@ export const getReadableAdresses = (
   structure: StructureApiRead,
   user?: SessionUser
 ): StructureApiRead["adresses"] => {
-  if (user && canUpdateStructure(user, structure)) {
+  if (
+    user &&
+    canDoOnStructure(user, "readAdresses", toStructureScope(structure))
+  ) {
     return structure.adresses;
   }
 
