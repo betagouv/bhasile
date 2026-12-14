@@ -6,7 +6,7 @@ import {
 } from "tests/test-utils/factories/user-with-grants.factory";
 
 vi.mock("@/app/api/api-tokens/api-token.service", () => ({
-  getApiTokenValue: vi.fn(),
+  getRequiredApiTokenValue: vi.fn(),
 }));
 
 const baseUser = {

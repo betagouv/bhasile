@@ -15,7 +15,7 @@ import {
   findApiTokens,
   upsertApiToken,
 } from "./api-token.repository";
-import { getApiTokenLabel, getLast4, isApiTokenValid } from "./api-token.util";
+import { getApiTokenLabel, isApiTokenValid } from "./api-token.util";
 
 export const getApiTokenValue = async (
   name: ApiTokenName
@@ -34,6 +34,16 @@ export const getApiTokenValue = async (
   }
 };
 
+export const getRequiredApiTokenValue = async (
+  name: ApiTokenName
+): Promise<string> => {
+  const value = await getApiTokenValue(name);
+  if (!value) {
+    throw new Error(`Token ${getApiTokenLabel(name)} absent du cockpit admin`);
+  }
+  return value;
+};
+
 export const getApiTokens = async (): Promise<ApiTokenApiRead[]> => {
   const apiTokens = await findApiTokens();
 
@@ -44,7 +54,7 @@ export const getApiTokens = async (): Promise<ApiTokenApiRead[]> => {
       return {
         name,
         label,
-        source: "database",
+        isConfigured: true,
         last4: apiToken.last4,
         expiresAt: apiToken.expiresAt?.toISOString() ?? null,
         updatedAt: apiToken.updatedAt.toISOString(),
@@ -55,7 +65,7 @@ export const getApiTokens = async (): Promise<ApiTokenApiRead[]> => {
     return {
       name,
       label,
-      source: "missing",
+      isConfigured: false,
       last4: null,
       expiresAt: null,
       updatedAt: null,
@@ -82,7 +92,7 @@ export const saveApiToken = async (
 
   await upsertApiToken(name, {
     encryptedValue: encrypt(value),
-    last4: getLast4(value),
+    last4: value.slice(-4),
     expiresAt: expiresAt ? new Date(expiresAt) : null,
     updatedById: user.id,
   });

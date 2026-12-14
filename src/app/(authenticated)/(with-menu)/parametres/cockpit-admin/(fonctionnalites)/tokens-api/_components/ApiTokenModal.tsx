@@ -34,7 +34,7 @@ export const ApiTokenModal = ({
   useEffect(() => {
     setIsValueVisible(false);
     reset({
-      value: "",
+      ...EMPTY_API_TOKEN,
       expiresAt: apiToken?.expiresAt?.slice(0, 10) ?? "",
     });
   }, [apiToken, openCount, reset]);
@@ -48,7 +48,11 @@ export const ApiTokenModal = ({
 
   return (
     <apiTokenModal.Component
-      title={`${apiToken?.source === "database" ? "Remplacer" : "Ajouter"} le token ${apiToken?.label ?? ""}`}
+      title={
+        apiToken
+          ? `${getApiTokenActionLabel(apiToken)} le token ${apiToken.label}`
+          : ""
+      }
       buttons={[
         { doClosesModal: true, children: "Annuler", type: "button" },
         {
@@ -93,6 +97,10 @@ export const ApiTokenModal = ({
     </apiTokenModal.Component>
   );
 };
+
+export const getApiTokenActionLabel = ({
+  isConfigured,
+}: ApiTokenApiRead): string => (isConfigured ? "Remplacer" : "Ajouter");
 
 export const apiTokenModal = createModal({
   id: "api-token-modal",

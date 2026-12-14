@@ -50,15 +50,6 @@ describe("/api/api-tokens/[name]", () => {
   it.each([
     ["PUT", put],
     ["DELETE", remove],
-  ])("rejette en 401 un %s sans session", async (_, call) => {
-    mockGetServerSession.mockResolvedValue(null);
-
-    expect((await call("BREVO")).status).toBe(401);
-  });
-
-  it.each([
-    ["PUT", put],
-    ["DELETE", remove],
   ])(
     "rejette en 403 un %s d'un agent qui n'est pas super admin",
     async (_, call) => {

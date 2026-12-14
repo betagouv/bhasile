@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getApiTokens,
   getApiTokenValue,
+  getRequiredApiTokenValue,
   removeApiToken,
   saveApiToken,
 } from "@/app/api/api-tokens/api-token.service";
@@ -66,10 +67,13 @@ describe("api-token.service", () => {
       );
     });
 
-    it("ne renvoie rien sans token enregistré", async () => {
+    it("ne renvoie rien sans token enregistré, sauf exigé", async () => {
       mockFindApiToken.mockResolvedValue(null);
 
       expect(await getApiTokenValue(ApiTokenName.BREVO)).toBeUndefined();
+      await expect(
+        getRequiredApiTokenValue(ApiTokenName.BREVO)
+      ).rejects.toThrow("Token Brevo absent du cockpit admin");
     });
 
     it("échoue franchement sur un token illisible avec la clé courante", async () => {
@@ -105,13 +109,13 @@ describe("api-token.service", () => {
       expect(apiTokens).toEqual([
         expect.objectContaining({
           name: ApiTokenName.DEMARCHES_NUMERIQUES,
-          source: "database",
+          isConfigured: true,
           last4: "kpit",
           updatedByName: "Admin",
         }),
         expect.objectContaining({
           name: ApiTokenName.BREVO,
-          source: "missing",
+          isConfigured: false,
           last4: null,
         }),
       ]);

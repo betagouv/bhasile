@@ -14,11 +14,9 @@ export type ApiTokenApiWrite = z.infer<typeof apiTokenApiWriteSchema>;
 export type ApiTokenApiRead = {
   name: ApiTokenName;
   label: string;
-  source: ApiTokenSource;
+  isConfigured: boolean;
   last4: string | null;
   expiresAt: string | null;
   updatedAt: string | null;
   updatedByName: string | null;
 };
-
-export type ApiTokenSource = "database" | "missing";

@@ -1,4 +1,4 @@
-import { getApiTokenValue } from "@/app/api/api-tokens/api-token.service";
+import { getRequiredApiTokenValue } from "@/app/api/api-tokens/api-token.service";
 import { ApiTokenName } from "@/generated/prisma/enums";
 import { postToDemarchesNumeriques } from "@/lib/demarches-numeriques";
 
@@ -136,10 +136,9 @@ const fetchDossiersPage = async <TNode extends DNDossierNode>(
 export const fetchAllDossiers = async <TNode extends DNDossierNode>(
   options: FetchAllDossiersOptions
 ): Promise<TNode[]> => {
-  const token = await getApiTokenValue(ApiTokenName.DEMARCHES_NUMERIQUES);
-  if (!token) {
-    throw new Error("❌ Token Démarche Numérique absent du cockpit admin");
-  }
+  const token = await getRequiredApiTokenValue(
+    ApiTokenName.DEMARCHES_NUMERIQUES
+  );
 
   let hasNextPage: boolean | null = null;
   let endCursor: string | undefined = undefined;

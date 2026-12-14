@@ -10,10 +10,7 @@ import { useFetchState } from "@/contexts/FetchStateContext";
 import { ApiTokenName } from "@/generated/prisma/enums";
 import { useApiTokens } from "@/hooks/useApiTokens";
 import { useModalTarget } from "@/hooks/useModalTarget";
-import {
-  ApiTokenApiRead,
-  ApiTokenSource,
-} from "@/schemas/api/api-token.schema";
+import { ApiTokenApiRead } from "@/schemas/api/api-token.schema";
 import { ApiTokenFormValues } from "@/schemas/forms/base/api-token.schema";
 import { FetchState } from "@/types/fetch-state.type";
 
@@ -21,7 +18,11 @@ import {
   ApiTokenDeleteModal,
   apiTokenDeleteModal,
 } from "./ApiTokenDeleteModal";
-import { ApiTokenModal, apiTokenModal } from "./ApiTokenModal";
+import {
+  ApiTokenModal,
+  apiTokenModal,
+  getApiTokenActionLabel,
+} from "./ApiTokenModal";
 
 export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
   const { saveApiToken, deleteApiToken } = useApiTokens();
@@ -69,8 +70,11 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-3">
                 <span className="font-bold">{apiToken.label}</span>
-                <Badge small severity={SOURCE_SEVERITIES[apiToken.source]}>
-                  {SOURCE_LABELS[apiToken.source]}
+                <Badge
+                  small
+                  severity={apiToken.isConfigured ? "success" : "error"}
+                >
+                  {apiToken.isConfigured ? "Configuré" : "Absent"}
                 </Badge>
               </div>
               <span className="text-sm text-mention-grey">
@@ -84,9 +88,9 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
                 iconId="fr-icon-edit-line"
                 onClick={() => openModal(editModal, apiToken)}
               >
-                {apiToken.source === "database" ? "Remplacer" : "Ajouter"}
+                {getApiTokenActionLabel(apiToken)}
               </Button>
-              {apiToken.source === "database" && (
+              {apiToken.isConfigured && (
                 <Button
                   priority="tertiary no outline"
                   size="small"
@@ -119,16 +123,6 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
 };
 
 const API_TOKEN_KEY = "api-token";
-
-const SOURCE_LABELS: Record<ApiTokenSource, string> = {
-  database: "Configuré",
-  missing: "Absent",
-};
-
-const SOURCE_SEVERITIES = {
-  database: "success",
-  missing: "error",
-} as const satisfies Record<ApiTokenSource, string>;
 
 const getApiTokenDetails = ({
   last4,

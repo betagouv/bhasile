@@ -29,8 +29,6 @@ export const isApiTokenValid = async (
 export const getApiTokenLabel = (name: ApiTokenName): string =>
   API_TOKEN_SPECS[name].label;
 
-export const getLast4 = (value: string): string => value.slice(-4);
-
 export const parseApiTokenName = async (
   params: Promise<{ name: string }>
 ): Promise<ApiTokenName> => {

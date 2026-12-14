@@ -3,20 +3,29 @@ import { randomUUID } from "node:crypto";
 const BREVO_API_URL = "https://api.brevo.com/v3";
 const BREVO_TIMEOUT_MS = 10_000;
 
-export const postToBrevo = async (
+const fetchBrevo = (
   apiKey: string,
   path: string,
-  body: unknown
-): Promise<Response> => {
-  const response = await fetch(`${BREVO_API_URL}${path}`, {
-    method: "POST",
+  init?: { method: "POST"; body: string }
+): Promise<Response> =>
+  fetch(`${BREVO_API_URL}${path}`, {
+    ...init,
     headers: {
       "api-key": apiKey,
       "content-type": "application/json",
       accept: "application/json",
     },
-    body: JSON.stringify(body),
     signal: AbortSignal.timeout(BREVO_TIMEOUT_MS),
+  });
+
+export const postToBrevo = async (
+  apiKey: string,
+  path: string,
+  body: unknown
+): Promise<Response> => {
+  const response = await fetchBrevo(apiKey, path, {
+    method: "POST",
+    body: JSON.stringify(body),
   });
   if (!response.ok) {
     throw new Error(
@@ -26,13 +35,8 @@ export const postToBrevo = async (
   return response;
 };
 
-export const isBrevoApiKeyValid = async (apiKey: string): Promise<boolean> => {
-  const response = await fetch(`${BREVO_API_URL}/account`, {
-    headers: { "api-key": apiKey, accept: "application/json" },
-    signal: AbortSignal.timeout(BREVO_TIMEOUT_MS),
-  });
-  return response.ok;
-};
+export const isBrevoApiKeyValid = async (apiKey: string): Promise<boolean> =>
+  (await fetchBrevo(apiKey, "/account")).ok;
 
 export const sendTemplateEmail = async (
   apiKey: string | undefined,

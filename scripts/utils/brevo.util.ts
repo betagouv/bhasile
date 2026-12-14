@@ -1,4 +1,4 @@
-import { getApiTokenValue } from "@/app/api/api-tokens/api-token.service";
+import { getRequiredApiTokenValue } from "@/app/api/api-tokens/api-token.service";
 import { PerimeterDb, UserWithGrants } from "@/app/api/users/user.db.type";
 import { getAccountStatus, toSessionGrant } from "@/app/api/users/user.util";
 import { toDayKey } from "@/app/utils/date.util";
@@ -49,10 +49,7 @@ export const toBrevoContact = (user: BrevoAgentUser): BrevoContact => {
 export const pushContactsToBrevo = async (
   contacts: BrevoContact[]
 ): Promise<void> => {
-  const apiKey = await getApiTokenValue(ApiTokenName.BREVO);
-  if (!apiKey) {
-    throw new Error("❌ Clé API Brevo absente du cockpit admin");
-  }
+  const apiKey = await getRequiredApiTokenValue(ApiTokenName.BREVO);
 
   const listId = Number(process.env.BREVO_USERS_LIST_ID);
   if (!process.env.BREVO_USERS_LIST_ID || !Number.isInteger(listId)) {
