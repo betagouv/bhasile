@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SessionUser } from "@/types/global";
-import { MenuGroup, MenuItem, resolveMenuItems } from "@/utils/menu.util";
+import {
+  isMenuSubItemActive,
+  MenuGroup,
+  MenuItem,
+  resolveMenuItems,
+} from "@/utils/menu.util";
 
 describe("menu.util", () => {
   describe("resolveMenuItems", () => {
@@ -95,6 +100,7 @@ describe("menu.util", () => {
         expect(findStructuresSubItems(menuItems)).toContainEqual({
           label: "Voir la structure",
           url: "/structures/7",
+          activePath: "/structures",
         });
       });
 
@@ -119,6 +125,7 @@ describe("menu.util", () => {
         expect(findStructuresSubItems(menuItems)).toContainEqual({
           label: "Voir le CPOM",
           url: "/cpoms/3",
+          activePath: "/cpoms",
         });
       });
 
@@ -162,6 +169,41 @@ describe("menu.util", () => {
           "/operateurs/42",
           "/statistiques",
         ]);
+      });
+    });
+
+    describe("isMenuSubItemActive", () => {
+      const singleStructureSubItem = {
+        label: "Voir la structure",
+        url: "/structures/7",
+        activePath: "/structures",
+      };
+
+      it("active la structure unique sur la liste des structures", () => {
+        expect(isMenuSubItemActive("/structures", singleStructureSubItem)).toBe(
+          true
+        );
+      });
+
+      it("active la structure unique sur sa fiche", () => {
+        expect(
+          isMenuSubItemActive("/structures/7", singleStructureSubItem)
+        ).toBe(true);
+      });
+
+      it("se rabat sur l'url sans chemin d'activation", () => {
+        expect(
+          isMenuSubItemActive("/cpoms", {
+            label: "Voir les CPOM",
+            url: "/cpoms",
+          })
+        ).toBe(true);
+        expect(
+          isMenuSubItemActive("/structures", {
+            label: "Voir les CPOM",
+            url: "/cpoms",
+          })
+        ).toBe(false);
       });
     });
 

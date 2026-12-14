@@ -14,7 +14,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     resolveExtensions: [".tsx", ".ts", ".jsx", ".js", ".json"],
   },
+  agentRules: false,
   experimental: {
+    agentUpgrade: false,
     serverActions: {
       bodySizeLimit: "10mb",
     },

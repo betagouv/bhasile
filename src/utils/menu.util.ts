@@ -5,12 +5,14 @@ import {
 } from "@/lib/casl/pages";
 import { SessionUser } from "@/types/global";
 import { ReadableEntitiesSample } from "@/types/readable-ids.type";
+import { matchesPath } from "@/utils/path.util";
 
 export type MenuGroupId = "structures" | "parametres";
 
 export type MenuSubItem = {
   label: string;
   url: string;
+  activePath?: string;
 };
 
 export type MenuLink = {
@@ -27,6 +29,11 @@ export type MenuGroup = {
 };
 
 export type MenuItem = MenuLink | MenuGroup;
+
+export const isMenuSubItemActive = (
+  pathname: string | null,
+  subItem: MenuSubItem
+): boolean => matchesPath(pathname, subItem.activePath ?? subItem.url);
 
 export const resolveMenuItems = (
   user?: SessionUser | null,
@@ -91,7 +98,11 @@ const getStructuresSubItem = (
   const singleStructureId = getSingleId(structureIds);
   return singleStructureId === null
     ? { label: "Voir les structures", url: "/structures" }
-    : { label: "Voir la structure", url: `/structures/${singleStructureId}` };
+    : {
+        label: "Voir la structure",
+        url: `/structures/${singleStructureId}`,
+        activePath: "/structures",
+      };
 };
 
 const getCpomsSubItems = (cpomIds: number[] | undefined): MenuSubItem[] => {
@@ -101,7 +112,13 @@ const getCpomsSubItems = (cpomIds: number[] | undefined): MenuSubItem[] => {
   const singleCpomId = getSingleId(cpomIds);
   return singleCpomId === null
     ? [{ label: "Voir les CPOM", url: "/cpoms" }]
-    : [{ label: "Voir le CPOM", url: `/cpoms/${singleCpomId}` }];
+    : [
+        {
+          label: "Voir le CPOM",
+          url: `/cpoms/${singleCpomId}`,
+          activePath: "/cpoms",
+        },
+      ];
 };
 
 const getParametresGroup = (
