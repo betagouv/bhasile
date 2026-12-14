@@ -15,7 +15,11 @@ import {
   findApiTokens,
   upsertApiToken,
 } from "./api-token.repository";
-import { getApiTokenLabel, isApiTokenValid } from "./api-token.util";
+import {
+  getApiTokenLabel,
+  getApiTokenRefusalMessage,
+  isApiTokenValid,
+} from "./api-token.util";
 
 export const getApiTokenValue = async (
   name: ApiTokenName
@@ -84,10 +88,7 @@ export const saveApiToken = async (
     throw new DomainError("Utilisateur introuvable", 401);
   }
   if (!(await isApiTokenValid(name, value))) {
-    throw new DomainError(
-      `${getApiTokenLabel(name)} refuse ce token, ou le service est injoignable`,
-      400
-    );
+    throw new DomainError(getApiTokenRefusalMessage(name), 400);
   }
 
   await upsertApiToken(name, {

@@ -158,7 +158,10 @@ describe("api-token.service", () => {
           { value: "mauvais-token" },
           "admin@test.fr"
         )
-      ).rejects.toMatchObject({ status: 400 });
+      ).rejects.toMatchObject({
+        status: 400,
+        message: expect.stringContaining("réseaux autorisés du token"),
+      });
       expect(mockUpsertApiToken).not.toHaveBeenCalled();
     });
   });
