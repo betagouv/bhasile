@@ -34,5 +34,5 @@ export const StructuresContent = async ({
 
 type Props = {
   query: StructuresQuery;
-  user: SessionUser;
+  user?: SessionUser;
 };

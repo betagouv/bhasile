@@ -3,7 +3,7 @@ import { cache } from "react";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { paginateWithTotal, sortRows } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, READABLE_IDS_SAMPLE_SIZE } from "@/constants";
 import {
   canAbilityReadCpom,
   defineAbilityFor,
@@ -26,6 +26,7 @@ import { CpomDbDetails, CpomDbScope, CpomToSave } from "./cpom.db.type";
 import {
   createOrUpdateCpom,
   findAllCpoms,
+  findCpomIds,
   findCpomScope,
   findOne,
 } from "./cpom.repository";
@@ -91,6 +92,16 @@ export const getCpoms = cache(
     };
   }
 );
+
+export const getReadableCpomIdsSample = async (
+  user: SessionUser
+): Promise<number[]> => {
+  const cpoms = await findCpomIds(
+    getReadableCpomWhere(user),
+    READABLE_IDS_SAMPLE_SIZE
+  );
+  return cpoms.map((cpom) => cpom.id);
+};
 
 export const getCpomById = async (
   id: number,

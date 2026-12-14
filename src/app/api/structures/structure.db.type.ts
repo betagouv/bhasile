@@ -15,6 +15,22 @@ export const includedStructureWhere = {
   OR: [{ type: null }, { type: { notIn: [...EXCLUDED_STRUCTURE_TYPES] } }],
 } satisfies Prisma.StructureWhereInput;
 
+export const structureFinalisationStateSelect = {
+  id: true,
+  forms: {
+    where: { formDefinition: { slug: FINALISATION_FORM_SLUG } },
+    select: { status: true, formDefinition: { select: { slug: true } } },
+  },
+  structureVersions: {
+    select: {
+      effectiveDate: true,
+      structureVersionTransformation: {
+        select: { type: true, ...transformationStatusSelect },
+      },
+    },
+  },
+} satisfies Prisma.StructureSelect;
+
 export const structureListLightVersionSelect = {
   ...resolvableVersionSelect,
   nom: true,
@@ -205,6 +221,10 @@ export const structureDetailsInclude = {
 
 export type StructureListLight = Prisma.StructureGetPayload<{
   select: typeof structureListLightSelect;
+}>;
+
+export type StructureFinalisationState = Prisma.StructureGetPayload<{
+  select: typeof structureFinalisationStateSelect;
 }>;
 
 export type StructureListLightVersion =

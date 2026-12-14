@@ -13,7 +13,9 @@ const nextConfig: NextConfig = {
       [DSFR_HEAD_STYLESHEET]: "./src/lib/dsfr/emptyDsfrHeadStylesheet.ts",
     },
   },
+  agentRules: false,
   experimental: {
+    agentUpgrade: false,
     serverActions: {
       bodySizeLimit: "10mb",
     },

@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SessionUser } from "@/types/global";
-import { MenuGroup, MenuItem, resolveMenuItems } from "@/utils/menu.util";
+import {
+  isMenuSubItemActive,
+  MenuGroup,
+  MenuItem,
+  resolveMenuItems,
+} from "@/utils/menu.util";
 
 describe("menu.util", () => {
   describe("resolveMenuItems", () => {
@@ -80,6 +85,128 @@ describe("menu.util", () => {
       expect(urls).toEqual(["/structures"]);
     });
 
+    describe("selon les entités lisibles", () => {
+      const operateurUser: Partial<SessionUser> = {
+        operateurId: 42,
+        isAgent: false,
+      };
+
+      it("mène directement à la fiche quand une seule structure est lisible", () => {
+        const menuItems = resolveMenuItems(operateurUser as SessionUser, {
+          structureIds: [7],
+          cpomIds: [3, 4],
+        });
+
+        expect(findStructuresSubItems(menuItems)).toContainEqual({
+          label: "Voir la structure",
+          url: "/structures/7",
+          activePath: "/structures",
+        });
+      });
+
+      it("mène à la liste quand plusieurs structures sont lisibles", () => {
+        const menuItems = resolveMenuItems(operateurUser as SessionUser, {
+          structureIds: [7, 8],
+          cpomIds: [3, 4],
+        });
+
+        expect(findStructuresSubItems(menuItems)).toContainEqual({
+          label: "Voir les structures",
+          url: "/structures",
+        });
+      });
+
+      it("mène directement au CPOM quand un seul est lisible", () => {
+        const menuItems = resolveMenuItems(operateurUser as SessionUser, {
+          structureIds: [7, 8],
+          cpomIds: [3],
+        });
+
+        expect(findStructuresSubItems(menuItems)).toContainEqual({
+          label: "Voir le CPOM",
+          url: "/cpoms/3",
+          activePath: "/cpoms",
+        });
+      });
+
+      it("masque les CPOM quand aucun n'est lisible", () => {
+        const urls = listUrls(
+          resolveMenuItems(operateurUser as SessionUser, {
+            structureIds: [7, 8],
+            cpomIds: [],
+          })
+        );
+
+        expect(urls).toEqual([
+          "/structures",
+          "/operateurs/42",
+          "/statistiques",
+        ]);
+      });
+
+      it("garde les statistiques quand une seule structure est lisible", () => {
+        const urls = listUrls(
+          resolveMenuItems(operateurUser as SessionUser, {
+            structureIds: [7],
+            cpomIds: [3],
+          })
+        );
+
+        expect(urls).toEqual([
+          "/structures/7",
+          "/cpoms/3",
+          "/operateurs/42",
+          "/statistiques",
+        ]);
+      });
+
+      it("mène aux listes quand les entités lisibles sont inconnues", () => {
+        const urls = listUrls(resolveMenuItems(operateurUser as SessionUser));
+
+        expect(urls).toEqual([
+          "/structures",
+          "/cpoms",
+          "/operateurs/42",
+          "/statistiques",
+        ]);
+      });
+    });
+
+    describe("isMenuSubItemActive", () => {
+      const singleStructureSubItem = {
+        label: "Voir la structure",
+        url: "/structures/7",
+        activePath: "/structures",
+      };
+
+      it("active la structure unique sur la liste des structures", () => {
+        expect(isMenuSubItemActive("/structures", singleStructureSubItem)).toBe(
+          true
+        );
+      });
+
+      it("active la structure unique sur sa fiche", () => {
+        expect(
+          isMenuSubItemActive("/structures/7", singleStructureSubItem)
+        ).toBe(true);
+      });
+
+      it("se rabat sur l'url sans chemin d'activation", () => {
+        expect(
+          isMenuSubItemActive("/cpoms", {
+            label: "Voir les CPOM",
+            url: "/cpoms",
+          })
+        ).toBe(true);
+        expect(
+          isMenuSubItemActive("/structures", {
+            label: "Voir les CPOM",
+            url: "/cpoms",
+          })
+        ).toBe(false);
+      });
+    });
+
     it("ajoute la gestion des comptes avant le cockpit pour un super admin", () => {
       const superAdmin: Partial<SessionUser> = {
         isAgent: true,
@@ -110,6 +237,13 @@ describe("menu.util", () => {
     });
   });
 });
+
+const findStructuresSubItems = (menuItems: MenuItem[]) =>
+  (
+    menuItems.find(
+      (item) => "id" in item && item.id === "structures"
+    ) as MenuGroup
+  ).subItems;
 
 const listUrls = (menuItems: MenuItem[]): string[] =>
   menuItems.flatMap((item) =>

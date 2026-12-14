@@ -9,7 +9,7 @@ import {
   isStructureAutorisee,
   isStructureSubventionnee,
 } from "@/app/utils/structure.util";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, READABLE_IDS_SAMPLE_SIZE } from "@/constants";
 import { Prisma, Structure } from "@/generated/prisma/client";
 import {
   type AppAbility,
@@ -60,6 +60,7 @@ import {
   findOne,
   findStructureDepartement,
   findStructuresByIds,
+  findStructuresFinalisationState,
   findStructureVersionAdresses,
   findValidatedActualisationForm,
   updateOne,
@@ -188,6 +189,19 @@ const getSortedStructureRows = cache(
     );
   }
 );
+
+export const getReadableStructureIdsSample = async (
+  user: SessionUser
+): Promise<number[]> => {
+  const now = getRequestNow();
+  const structures = await findStructuresFinalisationState(
+    getReadableStructureWhere(user)
+  );
+  return structures
+    .filter((structure) => isStructureFinalised(structure, now))
+    .slice(0, READABLE_IDS_SAMPLE_SIZE)
+    .map((structure) => structure.id);
+};
 
 export const getStructuresTotal = async (props: SearchProps): Promise<number> =>
   (await getSortedStructureRows(props)).length;

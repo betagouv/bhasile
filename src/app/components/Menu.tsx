@@ -6,7 +6,9 @@ import { useSession } from "next-auth/react";
 import { ReactElement, useEffect, useMemo, useState } from "react";
 
 import { SessionUser } from "@/types/global";
+import { ReadableEntitiesSample } from "@/types/readable-ids.type";
 import {
+  isMenuSubItemActive,
   MenuGroup,
   MenuGroupId,
   MenuItem,
@@ -17,13 +19,13 @@ import { matchesPath } from "@/utils/path.util";
 import { Logo } from "./Logo";
 import { MenuFooter } from "./MenuFooter";
 
-export const Menu = (): ReactElement | null => {
+export const Menu = ({ readableEntities }: Props): ReactElement | null => {
   const pathname = usePathname();
   const { data: sessionData } = useSession();
 
   const menuItems = useMemo(
-    () => resolveMenuItems(sessionData?.user as SessionUser),
-    [sessionData?.user]
+    () => resolveMenuItems(sessionData?.user as SessionUser, readableEntities),
+    [sessionData?.user, readableEntities]
   );
 
   const [openGroup, setOpenGroup] = useState<MenuGroupId | null>(() =>
@@ -43,7 +45,9 @@ export const Menu = (): ReactElement | null => {
 
   const isMenuItemActive = (menuItem: MenuItem): boolean =>
     "subItems" in menuItem
-      ? menuItem.subItems.some((subItem) => matchesPath(pathname, subItem.url))
+      ? menuItem.subItems.some((subItem) =>
+          isMenuSubItemActive(pathname, subItem)
+        )
       : matchesPath(pathname, menuItem.url);
 
   return (
@@ -73,14 +77,16 @@ export const Menu = (): ReactElement | null => {
                   <ul className="fr-sidemenu__list">
                     {menuItem.subItems.map((subItem) => (
                       <li
-                        className={`fr-sidemenu__item ${matchesPath(pathname, subItem.url) ? "fr-sidemenu__item--active" : ""}`}
+                        className={`fr-sidemenu__item ${isMenuSubItemActive(pathname, subItem) ? "fr-sidemenu__item--active" : ""}`}
                         key={subItem.label}
                       >
                         <Link
                           className="fr-sidemenu__link"
                           href={subItem.url}
                           aria-current={
-                            matchesPath(pathname, subItem.url) ? "page" : false
+                            isMenuSubItemActive(pathname, subItem)
+                              ? "page"
+                              : false
                           }
                         >
                           {subItem.label}
@@ -108,6 +114,10 @@ export const Menu = (): ReactElement | null => {
   );
 };
 
+type Props = {
+  readableEntities?: ReadableEntitiesSample;
+};
+
 const getDefaultOpenGroup = (pathname: string | null): MenuGroupId =>
   pathname?.startsWith("/parametres") ? "parametres" : "structures";
 
@@ -118,7 +128,9 @@ const findActiveGroupId = (
   const activeGroup = menuItems.find(
     (menuItem): menuItem is MenuGroup =>
       "subItems" in menuItem &&
-      menuItem.subItems.some((subItem) => matchesPath(pathname, subItem.url))
+      menuItem.subItems.some((subItem) =>
+        isMenuSubItemActive(pathname, subItem)
+      )
   );
   return activeGroup?.id ?? null;
 };
