@@ -1,7 +1,6 @@
 "use client";
 
 import Input from "@codegouvfr/react-dsfr/Input";
-import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ReactElement, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -11,7 +10,13 @@ import {
   FaqCategoryFormValues,
 } from "@/schemas/forms/base/faq.schema";
 
+import {
+  CockpitModal,
+  CockpitModalInstance,
+} from "../../_components/CockpitModal";
+
 export const FaqCategoryRenameModal = ({
+  modal,
   category,
   openCount,
   isSaving,
@@ -33,23 +38,17 @@ export const FaqCategoryRenameModal = ({
 
   const submit = handleSubmit(async ({ newCategory }) => {
     if (category !== null && (await onSubmit(category, newCategory))) {
-      faqCategoryRenameModal.close();
+      modal.close();
     }
   });
 
   return (
-    <faqCategoryRenameModal.Component
+    <CockpitModal
+      modal={modal}
       title="Renommer la catégorie"
-      buttons={[
-        { doClosesModal: true, children: "Annuler", type: "button" },
-        {
-          doClosesModal: false,
-          children: "Renommer",
-          type: "button",
-          disabled: isSaving,
-          onClick: submit,
-        },
-      ]}
+      confirmLabel="Renommer"
+      isSaving={isSaving}
+      onConfirm={submit}
     >
       <Input
         label="Nom de la catégorie"
@@ -58,16 +57,12 @@ export const FaqCategoryRenameModal = ({
         state={errors.newCategory ? "error" : "default"}
         stateRelatedMessage={errors.newCategory?.message}
       />
-    </faqCategoryRenameModal.Component>
+    </CockpitModal>
   );
 };
 
-export const faqCategoryRenameModal = createModal({
-  id: "faq-category-rename-modal",
-  isOpenedByDefault: false,
-});
-
 type Props = {
+  modal: CockpitModalInstance;
   category: string | null;
   openCount: number;
   isSaving: boolean;

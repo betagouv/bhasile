@@ -18,6 +18,8 @@ model FileUpload {
   messageId            Int?
   sha256               String? // empreinte calculée à l'upload
   tarificationDocument TarificationDocument?
+  faqDocument          FaqDocument?          @relation(fields: [faqDocumentId], references: [id], onDelete: Cascade)
+  faqDocumentId        Int?                  @unique
 
   createdAt DateTime @default(now())
 

@@ -15,6 +15,7 @@ export const createFakeFileUpload = (): Omit<
   | "operateurId"
   | "messageId"
   | "sha256"
+  | "faqDocumentId"
 > => {
   const { mime, ext } = randomDocFile();
   const fileName = faker.system.commonFileName(ext);

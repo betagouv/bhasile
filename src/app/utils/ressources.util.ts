@@ -1,6 +1,46 @@
 import { normalizeWords } from "@/app/utils/string.util";
 import { FaqApiType } from "@/schemas/api/faq.schema";
-import { Block, FaqBlock, FilesTab } from "@/types/ressources.type";
+import {
+  Block,
+  FaqBlock,
+  FilesBlock,
+  FilesTab,
+  Link,
+  LinkedFaqDocument,
+} from "@/types/ressources.type";
+import { groupByAlphabetical } from "@/utils/group.util";
+
+export const buildFilesBlocks = (
+  faqDocuments: LinkedFaqDocument[]
+): FilesBlock[] =>
+  groupByAlphabetical(faqDocuments, ({ block }) => block).map(
+    ({ key: block, items: blockDocuments }) => {
+      const blockId = slugify(block);
+      return {
+        type: "fichiers",
+        id: blockId,
+        title: block,
+        icon: "fr-icon-file-text-line",
+        tabs: groupByAlphabetical(blockDocuments, ({ tab }) => tab).map(
+          ({ key: tab, items: tabDocuments }) => {
+            const tabId = `${blockId}--${slugify(tab)}`;
+            return {
+              id: tabId,
+              title: tab,
+              sections: groupByAlphabetical(
+                tabDocuments,
+                ({ section }) => section
+              ).map(({ key: section, items: sectionDocuments }) => ({
+                id: `${tabId}--${slugify(section ?? "sans-titre")}`,
+                title: section,
+                links: sectionDocuments.map(buildLink),
+              })),
+            };
+          }
+        ),
+      };
+    }
+  );
 
 export const filterBlocks = (blocks: Block[], search: string): Block[] => {
   const words = normalizeWords(search).split(" ").filter(Boolean);
@@ -53,6 +93,25 @@ export const filterFaqBlock = (
 
 export const countLinks = (tab: FilesTab): number =>
   tab.sections.reduce((total, section) => total + section.links.length, 0);
+
+export const buildLink = (faqDocument: LinkedFaqDocument): Link => {
+  const { block, tab, section, label, href, fileUpload } = faqDocument;
+  return {
+    label,
+    href,
+    file: fileUpload && {
+      extension: getExtension(fileUpload.originalName),
+      bytes: fileUpload.fileSize,
+    },
+    searchText: normalizeWords([block, tab, section, label].join(" ")),
+  };
+};
+
+const getExtension = (fileName: string): string =>
+  fileName.includes(".") ? fileName.split(".").pop()!.toUpperCase() : "";
+
+const slugify = (value: string): string =>
+  normalizeWords(value).replaceAll(" ", "-");
 
 const hasAllWords = (searchText: string, words: string[]): boolean =>
   words.every((word) => searchText.includes(word));

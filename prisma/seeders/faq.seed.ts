@@ -1,6 +1,8 @@
 import { fakerFR as faker } from "@faker-js/faker";
 
-import { Faq } from "@/generated/prisma/client";
+import { Faq, Prisma } from "@/generated/prisma/client";
+
+import { createFakeFileUpload } from "./file-upload.seed";
 
 const createFakeFaqItem = (category: string): Omit<Faq, "id"> => {
   const createdAt = faker.date.past();
@@ -24,3 +26,27 @@ export const getFakeFaqItems = () => {
     )
   );
 };
+
+export const getFakeFaqDocuments = (): Prisma.FaqDocumentCreateInput[] =>
+  Array.from({ length: 12 }, () => {
+    const isExternalLink = faker.datatype.boolean({ probability: 0.2 });
+
+    return {
+      block: faker.helpers.arrayElement(["Modèles", "Ressources"]),
+      tab: faker.helpers.arrayElement([
+        "Actes administratifs",
+        "Documents financiers",
+        "Campagne de tarification",
+      ]),
+      section: faker.helpers.arrayElement([
+        null,
+        "Structures autorisées",
+        "Structures subventionnées",
+      ]),
+      label: faker.lorem.words({ min: 2, max: 4 }),
+      url: isExternalLink ? faker.internet.url() : null,
+      fileUpload: isExternalLink
+        ? undefined
+        : { create: createFakeFileUpload() },
+    };
+  });

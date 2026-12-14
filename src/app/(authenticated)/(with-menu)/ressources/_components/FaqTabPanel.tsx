@@ -1,9 +1,9 @@
 import Accordion from "@codegouvfr/react-dsfr/Accordion";
 import { ReactElement } from "react";
 
+import { Markdown } from "@/components/Markdown";
 import { FaqApiType } from "@/schemas/api/faq.schema";
 import { FaqTab } from "@/types/ressources.type";
-import { renderFaqMarkdown } from "@/utils/faq.util";
 
 export const FaqTabPanel = ({ tab, faqItems }: Props): ReactElement | null => {
   const filteredFaqItems = faqItems.filter(
@@ -14,11 +14,7 @@ export const FaqTabPanel = ({ tab, faqItems }: Props): ReactElement | null => {
     <>
       {filteredFaqItems.map((faqItem: FaqApiType) => (
         <Accordion key={faqItem.id} label={faqItem.question}>
-          <div
-            dangerouslySetInnerHTML={{
-              __html: renderFaqMarkdown(faqItem.contentMarkdown),
-            }}
-          />
+          <Markdown content={faqItem.contentMarkdown} />
         </Accordion>
       ))}
     </>

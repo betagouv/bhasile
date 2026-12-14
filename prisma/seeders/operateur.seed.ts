@@ -35,6 +35,7 @@ type OperateurWithRelations = Operateur & {
     | "operateurId"
     | "messageId"
     | "sha256"
+    | "faqDocumentId"
   >;
 };
 

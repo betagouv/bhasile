@@ -55,4 +55,5 @@ export const wipeTables = async (prisma: PrismaClient) => {
   await prisma.departement.deleteMany({});
   await prisma.region.deleteMany({});
   await prisma.faq.deleteMany({});
+  await prisma.faqDocument.deleteMany({});
 };
