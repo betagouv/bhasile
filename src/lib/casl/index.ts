@@ -15,7 +15,9 @@ export {
 export { canDeleteFile } from "./file.ability";
 export {
   canAbilityReadOperateur,
+  canAbilityUpdateOperateurName,
   canUpdateOperateur,
+  keepUpdatableOperateurFields,
 } from "./operateur.ability";
 export {
   type AppAbility,

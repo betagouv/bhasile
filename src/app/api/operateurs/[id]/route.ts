@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { canUpdateOperateur } from "@/lib/casl";
+import { canUpdateOperateur, keepUpdatableOperateurFields } from "@/lib/casl";
 import { authOptions } from "@/lib/next-auth/auth";
 import { operateurWriteApiSchema } from "@/schemas/api/operateur.schema";
 import { SessionUser } from "@/types/global";
@@ -24,17 +24,17 @@ export async function PUT(
     const body = await request.json();
     const result = operateurWriteApiSchema.parse({ ...body, id: Number(id) });
 
-    if (
-      !result.id ||
-      !canUpdateOperateur(session.user as SessionUser, result.id)
-    ) {
+    const user = session.user as SessionUser;
+    if (!result.id || !canUpdateOperateur(user, result.id)) {
       return NextResponse.json(
         { error: "Droits insuffisants" },
         { status: 403 }
       );
     }
 
-    const operateur = await updateOperateur(result);
+    const operateur = await updateOperateur(
+      keepUpdatableOperateurFields(user, { ...result, id: result.id })
+    );
     createOperateurEvent(request.method, operateur.id);
     return NextResponse.json({ operateurId: operateur.id }, { status: 200 });
   } catch (error) {

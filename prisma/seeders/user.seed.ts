@@ -102,9 +102,14 @@ export const seedRolesAndAgents = async (
       ],
     },
     {
-      name: "Jack Opérateur Nation",
-      email: `operateur-national@${TEST_EMAIL_DOMAIN}`,
+      name: "Jack Opérateur Lecteur National",
+      email: `operateur-lecteur-national@${TEST_EMAIL_DOMAIN}`,
       grants: [{ role: AccessRole.LECTEUR, scope: GrantScope.NATIONAL }],
+    },
+    {
+      name: "Jack Opérateur Éditeur National",
+      email: `operateur-editeur-national@${TEST_EMAIL_DOMAIN}`,
+      grants: [{ role: AccessRole.EDITEUR, scope: GrantScope.NATIONAL }],
     },
     {
       name: "Jack Opérateur Idf",

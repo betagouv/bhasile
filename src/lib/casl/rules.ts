@@ -9,6 +9,7 @@ import type {
   User,
 } from "@/generated/prisma/client";
 import { AccessRole, CpomGranularity } from "@/generated/prisma/enums";
+import type { OperateurApiWrite } from "@/schemas/api/operateur.schema";
 import { SessionGrant, SessionPermissions } from "@/types/global";
 
 export type AppAbility = PureAbility<
@@ -124,6 +125,12 @@ const defineOperateurRules = (
       operateurId,
     });
   }
+
+  if (editingGrants.some((grant) => grant.isNational)) {
+    can("update", "Operateur", [...OPERATEUR_EDITABLE_FIELDS], {
+      id: operateurId,
+    });
+  }
 };
 
 export const isOperateurWriteEnabled = (): boolean =>
@@ -135,6 +142,15 @@ export const OPERATEUR_STRUCTURE_ACTIONS = [
   "updateTypePlaces",
   "updateDocumentsFinanciers",
 ] as const;
+
+export const OPERATEUR_EDITABLE_FIELDS = [
+  "directionGenerale",
+  "siret",
+  "siegeSocial",
+  "logo",
+  "contacts",
+  "actesAdministratifs",
+] as const satisfies readonly (keyof OperateurApiWrite)[];
 
 export type StructureAction =
   "update" | "readAdresses" | (typeof OPERATEUR_STRUCTURE_ACTIONS)[number];

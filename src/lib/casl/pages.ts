@@ -3,6 +3,7 @@ import { matchesPath } from "@/utils/path.util";
 
 import { canAccessCockpitAdmin, canManageAgents } from "./admin.ability";
 import { canAbilityUpdateSomeCpom } from "./cpom.ability";
+import { canUpdateOperateur } from "./operateur.ability";
 import { defineAbilityFor, isAgent, isOperateurUser } from "./rules";
 import { canAbilityUpdateSomeStructure } from "./structure.ability";
 
@@ -61,12 +62,24 @@ export const canAccessPage = (
 
   if (matchesPath(pathname, "/operateurs")) {
     if (!isUserAgent) {
-      return (
-        isOperateurUser(user) && pathname === `/operateurs/${user.operateurId}`
-      );
+      return isOperateurUser(user) && canAccessOwnOperateurPage(user, pathname);
     }
     return true;
   }
 
   return false;
+};
+
+const canAccessOwnOperateurPage = (
+  user: SessionUser & { operateurId: number },
+  pathname: string
+): boolean => {
+  const operateurPage = `/operateurs/${user.operateurId}`;
+  if (pathname === operateurPage) {
+    return true;
+  }
+  return (
+    matchesPath(pathname, `${operateurPage}/modification`) &&
+    canUpdateOperateur(user, user.operateurId)
+  );
 };
