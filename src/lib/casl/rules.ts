@@ -9,6 +9,7 @@ import type {
   User,
 } from "@/generated/prisma/client";
 import { AccessRole, CpomGranularity } from "@/generated/prisma/enums";
+import type { OperateurApiWrite } from "@/schemas/api/operateur.schema";
 import { SessionGrant, SessionPermissions } from "@/types/global";
 
 export type AppAbility = PureAbility<
@@ -149,7 +150,7 @@ export const OPERATEUR_EDITABLE_FIELDS = [
   "logo",
   "contacts",
   "actesAdministratifs",
-] as const;
+] as const satisfies readonly (keyof OperateurApiWrite)[];
 
 export type StructureAction =
   "update" | "readAdresses" | (typeof OPERATEUR_STRUCTURE_ACTIONS)[number];

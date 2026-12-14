@@ -26,23 +26,24 @@ Ouvrez [http://localhost:3000](http://localhost:3000) avec votre navigateur pour
 
 ### 🧑 Se connecter avec un rôle
 
-Le seed crée douze utilisateurs de test (un super admin, trois agents, trois opérateurs, trois utilisateurs en attente, deux contacts). Connectez-vous via ProConnect avec l'email voulu (n'importe quel mot de passe) :
+Le seed crée plusieurs utilisateurs de test (super admin, agents, opérateurs, utilisateurs en attente, contacts). Connectez-vous via ProConnect avec l'email voulu :
 
-| Rôle                    | Email                                              | Périmètre                                         |
-| ----------------------- | -------------------------------------------------- | ------------------------------------------------- |
-| Super admin             | `superadmin@test.proconnect.gouv.fr`               | Tout, en écriture + cockpit admin                 |
-| National                | `national@test.proconnect.gouv.fr`                 | Tout, en lecture                                  |
-| Régional                | `regional@test.proconnect.gouv.fr`                 | Île-de-France                                     |
-| Départemental           | `departemental@test.proconnect.gouv.fr`            | Paris (75)                                        |
-| En attente              | `regional-en-attente@test.proconnect.gouv.fr`      | Aucun : à affecter depuis l'onglet « En attente » |
-| En attente              | `departemental-en-attente@test.proconnect.gouv.fr` | Demande agent DDETS Finistère, à examiner         |
-| Opérateur national      | `operateur-national@test.proconnect.gouv.fr`       | Structures du 1er opérateur, en lecture           |
-| Opérateur régional      | `operateur-regional@test.proconnect.gouv.fr`       | Structures du 1er opérateur en IDF, en lecture    |
-| Opérateur départemental | `operateur-departemental@test.proconnect.gouv.fr`  | Structures du 1er opérateur à Paris, en lecture   |
-| Opérateur éditeur       | `operateur-editeur@test.proconnect.gouv.fr`        | Structures du 1er opérateur à Paris, en écriture  |
-| En attente              | `operateur-en-attente@test.proconnect.gouv.fr`     | Demande opérateur à Paris, à examiner             |
-| Contact 1               | `contact-operateur-1@test.proconnect.gouv.fr`      | 1 structure dont il est contact                   |
-| Contact 2               | `contact-operateur-2@test.proconnect.gouv.fr`      | 2 structures dont il est contact                  |
+| Rôle                       | Email                                                | Périmètre                                         |
+| -------------------------- | ---------------------------------------------------- | ------------------------------------------------- |
+| Super admin                | `superadmin@test.proconnect.gouv.fr`                 | Tout, en écriture + cockpit admin                 |
+| National                   | `national@test.proconnect.gouv.fr`                   | Tout, en lecture                                  |
+| Régional                   | `regional@test.proconnect.gouv.fr`                   | Île-de-France                                     |
+| Départemental              | `departemental@test.proconnect.gouv.fr`              | Paris (75)                                        |
+| En attente                 | `regional-en-attente@test.proconnect.gouv.fr`        | Aucun : à affecter depuis l'onglet « En attente » |
+| En attente                 | `departemental-en-attente@test.proconnect.gouv.fr`   | Demande agent DDETS Finistère, à examiner         |
+| Opérateur national         | `operateur-lecteur-national@test.proconnect.gouv.fr` | Structures du 1er opérateur, en lecture           |
+| Opérateur éditeur national | `operateur-editeur-national@test.proconnect.gouv.fr` | Structures et fiche du 1er opérateur, en écriture |
+| Opérateur régional         | `operateur-regional@test.proconnect.gouv.fr`         | Structures du 1er opérateur en IDF, en lecture    |
+| Opérateur départemental    | `operateur-departemental@test.proconnect.gouv.fr`    | Structures du 1er opérateur à Paris, en lecture   |
+| Opérateur éditeur          | `operateur-editeur@test.proconnect.gouv.fr`          | Structures du 1er opérateur à Paris, en écriture  |
+| En attente                 | `operateur-en-attente@test.proconnect.gouv.fr`       | Demande opérateur à Paris, à examiner             |
+| Contact 1                  | `contact-operateur-1@test.proconnect.gouv.fr`        | 1 structure dont il est contact                   |
+| Contact 2                  | `contact-operateur-2@test.proconnect.gouv.fr`        | 2 structures dont il est contact                  |
 
 Le 1er opérateur a toujours au moins trois structures finalisées à Paris : ce sont celles des contacts. Les contacts n'ont accès qu'avec `CONTACT_ACCESS_ENABLED=true`. L'opérateur éditeur n'écrit qu'avec `NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS=true`, sinon il reste en lecture.
 
