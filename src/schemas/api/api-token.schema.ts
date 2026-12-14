@@ -21,4 +21,4 @@ export type ApiTokenApiRead = {
   updatedByName: string | null;
 };
 
-export type ApiTokenSource = "database" | "environment" | "missing";
+export type ApiTokenSource = "database" | "missing";

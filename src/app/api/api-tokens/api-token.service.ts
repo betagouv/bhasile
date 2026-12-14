@@ -15,19 +15,14 @@ import {
   findApiTokens,
   upsertApiToken,
 } from "./api-token.repository";
-import {
-  getApiTokenLabel,
-  getEnvApiToken,
-  getLast4,
-  isApiTokenValid,
-} from "./api-token.util";
+import { getApiTokenLabel, getLast4, isApiTokenValid } from "./api-token.util";
 
 export const getApiTokenValue = async (
   name: ApiTokenName
 ): Promise<string | undefined> => {
   const apiToken = await findApiToken(name);
   if (!apiToken) {
-    return getEnvApiToken(name);
+    return undefined;
   }
   try {
     return decrypt(apiToken.encryptedValue);
@@ -57,12 +52,11 @@ export const getApiTokens = async (): Promise<ApiTokenApiRead[]> => {
           apiToken.updatedBy?.name || apiToken.updatedBy?.email || null,
       };
     }
-    const envValue = getEnvApiToken(name);
     return {
       name,
       label,
-      source: envValue ? "environment" : "missing",
-      last4: envValue ? getLast4(envValue) : null,
+      source: "missing",
+      last4: null,
       expiresAt: null,
       updatedAt: null,
       updatedByName: null,

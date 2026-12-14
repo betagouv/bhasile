@@ -34,8 +34,8 @@ export const ApiTokenDeleteModal = ({
       ]}
     >
       <p className="mb-0">
-        Les tâches automatiques utiliseront de nouveau la variable
-        d’environnement, si elle est définie.
+        Les tâches automatiques qui l’utilisent échoueront tant qu’un nouveau
+        token n’aura pas été saisi.
       </p>
       {errorMessage && <ErrorNotice message={errorMessage} />}
     </apiTokenDeleteModal.Component>

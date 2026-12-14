@@ -45,7 +45,7 @@ export const ApiTokenModal = ({
 
   return (
     <apiTokenModal.Component
-      title={`Remplacer le token ${apiToken?.label ?? ""}`}
+      title={`${apiToken?.source === "database" ? "Remplacer" : "Ajouter"} le token ${apiToken?.label ?? ""}`}
       buttons={[
         { doClosesModal: true, children: "Annuler", type: "button" },
         {

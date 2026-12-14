@@ -138,9 +138,7 @@ export const fetchAllDossiers = async <TNode extends DNDossierNode>(
 ): Promise<TNode[]> => {
   const token = await getApiTokenValue(ApiTokenName.DEMARCHES_NUMERIQUES);
   if (!token) {
-    throw new Error(
-      "❌ Token Démarche Numérique absent du cockpit admin et de DEMARCHES_NUMERIQUES_TOKEN"
-    );
+    throw new Error("❌ Token Démarche Numérique absent du cockpit admin");
   }
 
   let hasNextPage: boolean | null = null;

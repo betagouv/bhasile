@@ -58,6 +58,7 @@ const mockFindTarificationCampaign = vi.fn();
 const mockCreateTarificationDocumentOpening = vi.fn();
 const mockRunInTarificationTransaction = vi.fn();
 const mockFindStructureTarificationCampaigns = vi.fn();
+const mockGetApiTokenValue = vi.fn();
 
 // Les opérateurs n'ont pas encore de droit d'édition (feuille de route opérateurs) : on simule leur accès
 vi.mock("@/lib/casl", async (importOriginal) => {
@@ -90,7 +91,7 @@ vi.mock("@/app/api/files/file.service", () => ({
 }));
 
 vi.mock("@/app/api/api-tokens/api-token.service", () => ({
-  getApiTokenValue: async () => process.env.BREVO_API_KEY || undefined,
+  getApiTokenValue: (...args: unknown[]) => mockGetApiTokenValue(...args),
 }));
 
 vi.mock("@/app/api/tarifications/tarification-document.repository", () => ({
@@ -323,7 +324,7 @@ describe("notifyPendingTarificationMessages", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv("BREVO_API_KEY", "cle-brevo");
+    mockGetApiTokenValue.mockResolvedValue("cle-brevo");
     vi.stubEnv("BREVO_MESSAGE_TEMPLATE_ID", "12");
     vi.stubEnv("NEXT_URL", "https://bhasile.test");
     vi.stubEnv("MESSAGERIE_ENABLED", "true");
@@ -510,7 +511,7 @@ describe("notifyPendingTarificationMessages", () => {
 
   it("fait échouer l'envoi en production sans clé Brevo", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    vi.stubEnv("BREVO_API_KEY", "");
+    mockGetApiTokenValue.mockResolvedValue(undefined);
     vi.stubEnv("IS_PRODUCTION", "true");
 
     const summary = await notifyPendingTarificationMessages();

@@ -47,8 +47,6 @@ describe("api-token.service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv("SECRETS_ENCRYPTION_KEY", KEY);
-    vi.stubEnv("DEMARCHES_NUMERIQUES_TOKEN", "token-env");
-    vi.stubEnv("BREVO_API_KEY", "");
     mockFindUserIdByEmail.mockResolvedValue({ id: 7 });
     mockIsDemarchesNumeriquesTokenValid.mockResolvedValue(true);
   });
@@ -68,16 +66,13 @@ describe("api-token.service", () => {
       );
     });
 
-    it("se rabat sur la variable d'environnement sans token enregistré", async () => {
+    it("ne renvoie rien sans token enregistré", async () => {
       mockFindApiToken.mockResolvedValue(null);
 
-      expect(await getApiTokenValue(ApiTokenName.DEMARCHES_NUMERIQUES)).toBe(
-        "token-env"
-      );
       expect(await getApiTokenValue(ApiTokenName.BREVO)).toBeUndefined();
     });
 
-    it("échoue franchement, sans repli, sur un token illisible avec la clé courante", async () => {
+    it("échoue franchement sur un token illisible avec la clé courante", async () => {
       mockFindApiToken.mockResolvedValue({
         encryptedValue: encrypt("token-cockpit"),
       });
@@ -93,16 +88,26 @@ describe("api-token.service", () => {
   });
 
   describe("getApiTokens", () => {
-    it("décrit la source de chaque token sans jamais exposer sa valeur", async () => {
-      mockFindApiTokens.mockResolvedValue([]);
+    it("décrit chaque token sans jamais exposer sa valeur", async () => {
+      mockFindApiTokens.mockResolvedValue([
+        {
+          name: ApiTokenName.DEMARCHES_NUMERIQUES,
+          encryptedValue: encrypt("token-cockpit"),
+          last4: "kpit",
+          expiresAt: null,
+          updatedAt: new Date("2026-12-14T10:00:00.000Z"),
+          updatedBy: { name: "Admin", email: "admin@test.fr" },
+        },
+      ]);
 
       const apiTokens = await getApiTokens();
 
       expect(apiTokens).toEqual([
         expect.objectContaining({
           name: ApiTokenName.DEMARCHES_NUMERIQUES,
-          source: "environment",
-          last4: "-env",
+          source: "database",
+          last4: "kpit",
+          updatedByName: "Admin",
         }),
         expect.objectContaining({
           name: ApiTokenName.BREVO,
@@ -110,7 +115,8 @@ describe("api-token.service", () => {
           last4: null,
         }),
       ]);
-      expect(JSON.stringify(apiTokens)).not.toContain("token-env");
+      expect(JSON.stringify(apiTokens)).not.toContain("token-cockpit");
+      expect(JSON.stringify(apiTokens)).not.toContain("encryptedValue");
     });
   });
 

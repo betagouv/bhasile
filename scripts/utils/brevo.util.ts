@@ -51,9 +51,7 @@ export const pushContactsToBrevo = async (
 ): Promise<void> => {
   const apiKey = await getApiTokenValue(ApiTokenName.BREVO);
   if (!apiKey) {
-    throw new Error(
-      "❌ Clé API Brevo absente du cockpit admin et de BREVO_API_KEY"
-    );
+    throw new Error("❌ Clé API Brevo absente du cockpit admin");
   }
 
   const listId = Number(process.env.BREVO_USERS_LIST_ID);

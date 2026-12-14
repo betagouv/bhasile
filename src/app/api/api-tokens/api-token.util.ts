@@ -7,19 +7,13 @@ import { apiTokenNameSchema } from "@/schemas/api/api-token.schema";
 const API_TOKEN_SPECS: Record<ApiTokenName, ApiTokenSpec> = {
   DEMARCHES_NUMERIQUES: {
     label: "Démarche Numérique",
-    envVariable: "DEMARCHES_NUMERIQUES_TOKEN",
     isValid: isDemarchesNumeriquesTokenValid,
   },
   BREVO: {
     label: "Brevo",
-    envVariable: "BREVO_API_KEY",
     isValid: isBrevoApiKeyValid,
   },
 };
-
-// TODO : supprimer ce repli une fois les tokens saisis dans le cockpit en prod
-export const getEnvApiToken = (name: ApiTokenName): string | undefined =>
-  process.env[API_TOKEN_SPECS[name].envVariable] || undefined;
 
 export const isApiTokenValid = async (
   name: ApiTokenName,
@@ -49,6 +43,5 @@ export const parseApiTokenName = async (
 
 type ApiTokenSpec = {
   label: string;
-  envVariable: string;
   isValid: (value: string) => Promise<boolean>;
 };

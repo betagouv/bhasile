@@ -84,7 +84,7 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
                 iconId="fr-icon-edit-line"
                 onClick={() => openModal(editModal, apiToken)}
               >
-                Remplacer
+                {apiToken.source === "database" ? "Remplacer" : "Ajouter"}
               </Button>
               {apiToken.source === "database" && (
                 <Button
@@ -121,14 +121,12 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
 const API_TOKEN_KEY = "api-token";
 
 const SOURCE_LABELS: Record<ApiTokenSource, string> = {
-  database: "Cockpit",
-  environment: "Variable d’environnement",
+  database: "Configuré",
   missing: "Absent",
 };
 
 const SOURCE_SEVERITIES = {
   database: "success",
-  environment: "info",
   missing: "error",
 } as const satisfies Record<ApiTokenSource, string>;
 
