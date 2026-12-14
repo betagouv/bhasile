@@ -11,7 +11,7 @@ import { useOperateurStructures } from "./useOperateurStructures";
 export const useOperateurAccess = (
   initial: OperateurAccess,
   zones: ZoneOption[],
-  canHaveNoGrant = false
+  canRevertToContact = false
 ) => {
   const [operateur, setOperateur] = useState(initial.operateur);
   const [grants, setGrants] = useState(initial.grants);
@@ -61,7 +61,7 @@ export const useOperateurAccess = (
     setHasPendingGrant,
     hasRemovedStructureGrants,
     canSave:
-      (grants.length > 0 ? Boolean(operateur.id) : canHaveNoGrant) &&
+      (grants.length > 0 ? Boolean(operateur.id) : canRevertToContact) &&
       !conflict &&
       !hasPendingGrant,
     toApiAccess,

@@ -27,7 +27,7 @@ import {
 } from "@/types/operateur-user.type";
 import { ACCOUNT_STATUS_LABELS } from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
-import { canHaveNoGrant, findGrantConflict } from "@/utils/grant.util";
+import { canRevertToContact, findGrantConflict } from "@/utils/grant.util";
 
 import { OperateurUserDbRead } from "./operateur-user.db.type";
 import {
@@ -119,7 +119,7 @@ export const updateOperateurUserAccess = async (
     }
     await deactivateUser(id, getNow());
   } else if (input.grants.length === 0) {
-    if (!canHaveNoGrant(user)) {
+    if (!canRevertToContact(user)) {
       throw new DomainError(NO_GRANT_ERROR, 400);
     }
     await resetOperateurUserToContact(id);

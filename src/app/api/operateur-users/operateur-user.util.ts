@@ -2,9 +2,9 @@ import { getAccountStatus } from "@/app/api/users/user.util";
 import { SortKind, SortValue } from "@/app/utils/list.util";
 import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 import { ACCOUNT_STATUSES, AccountStatus } from "@/types/agent.type";
+import { ContactStructure } from "@/types/contact.type";
 import { OperateurUserColumn } from "@/types/ListColumn";
 import {
-  ContactStructure,
   OperateurGrantApiRead,
   OperateurUserApiRead,
 } from "@/types/operateur-user.type";

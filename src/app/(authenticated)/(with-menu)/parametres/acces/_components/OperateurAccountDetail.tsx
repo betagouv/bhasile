@@ -11,7 +11,7 @@ import { NO_GRANT_ERROR } from "@/schemas/api/operateur-user.schema";
 import { ZoneOption } from "@/types/agent.type";
 import { FetchState } from "@/types/fetch-state.type";
 import { OperateurUserApiRead } from "@/types/operateur-user.type";
-import { canHaveNoGrant, getGrantTargetKey } from "@/utils/grant.util";
+import { canRevertToContact, getGrantTargetKey } from "@/utils/grant.util";
 
 import { AccountAccessSection } from "./AccountAccessSection";
 import { AccountInfoSection } from "./AccountInfoSection";
@@ -22,13 +22,12 @@ export const OperateurAccountDetail = ({
   zones,
 }: Props): ReactElement => {
   const { updateOperateurUserAccess } = useOperateurUsers();
-  const isContactOnlyAllowed = canHaveNoGrant(operateurUser);
   const { getFetchState } = useFetchState();
   const { mutate: save } = useSaveMutation(SAVE_KEY, updateOperateurUserAccess);
   const access = useOperateurAccess(
     { operateur: operateurUser.operateur, grants: operateurUser.grants },
     zones,
-    isContactOnlyAllowed
+    canRevertToContact(operateurUser)
   );
   const isSaving = getFetchState(SAVE_KEY) === FetchState.LOADING;
 
@@ -56,7 +55,7 @@ export const OperateurAccountDetail = ({
           zones={zones}
           contactGrants={operateurUser.contactGrants}
           error={
-            access.grants.length === 0 && !isContactOnlyAllowed
+            access.grants.length === 0 && !canRevertToContact(operateurUser)
               ? NO_GRANT_ERROR
               : undefined
           }

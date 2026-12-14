@@ -1,5 +1,5 @@
 import { getNow } from "@/app/utils/now.util";
-import { ContactStructure } from "@/types/operateur-user.type";
+import { ContactStructure } from "@/types/contact.type";
 
 import { resolveDisplayVersion } from "../structure-versions/structure-version.util";
 import { isStructureFinalised } from "../structures/structure.util";

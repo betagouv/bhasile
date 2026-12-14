@@ -17,7 +17,7 @@ import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AgentApiCreate, AgentApiUpdate } from "@/schemas/api/agent.schema";
 import { AgentApiRead, AgentsList, AgentsQuery } from "@/types/agent.type";
-import { ACCOUNT_STATUS_LABELS,describeAgentAccess } from "@/utils/agent.util";
+import { ACCOUNT_STATUS_LABELS, describeAgentAccess } from "@/utils/agent.util";
 import { matchesFilters, parseFilters } from "@/utils/filters.util";
 
 import {

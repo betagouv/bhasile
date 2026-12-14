@@ -33,10 +33,3 @@ export type OperateurUsersList = {
   totalOperateurUsers: number;
   statusCounts: Record<AccountStatus, number>;
 };
-
-export type ContactStructure = {
-  id: number;
-  codeBhasile: string;
-  departementAdministratif: string;
-  operateur: { id: number; name: string } | null;
-};

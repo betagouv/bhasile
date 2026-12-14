@@ -90,7 +90,7 @@ export const formatRoles = (
     .map((role) => ACCESS_ROLE_NAMES[role])
     .join(", ") || "—";
 
-export const canHaveNoGrant = ({
+export const canRevertToContact = ({
   status,
   contactGrants,
 }: Pick<OperateurUserApiRead, "status" | "contactGrants">): boolean =>
