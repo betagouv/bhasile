@@ -326,9 +326,11 @@ async function seed(): Promise<void> {
         actualisationFormDefId: actualisationFormDefinition.id,
         actualisationStepDefinitions,
         // Campagne en cours : une minorité de structures a validé son actualisation.
-        hasValidatedActualisation: faker.datatype.boolean({
-          probability: ACTUALISATION_VALIDATED_RATIO,
-        }),
+        hasValidatedActualisation:
+          !isTestUserStructure &&
+          faker.datatype.boolean({
+            probability: ACTUALISATION_VALIDATED_RATIO,
+          }),
         coordinates: colocated ? COLOCATED_COORDINATES : undefined,
       });
     }
