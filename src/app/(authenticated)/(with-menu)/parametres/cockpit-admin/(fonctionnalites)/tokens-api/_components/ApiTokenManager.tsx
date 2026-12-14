@@ -57,8 +57,8 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
   return (
     <div className="flex flex-col gap-6">
       <p className="mb-0">
-        Les tokens saisis ici sont chiffrés et ne sont plus jamais affichés.
-        Chaque token est testé auprès du service avant d’être enregistré.
+        Les tokens saisis ici sont chiffrés, testés et ne sont plus affichés par
+        la suite.
       </p>
       <ul className="list-none p-0 m-0 bg-white border border-default-grey rounded-[10px]">
         {apiTokens.map((apiToken) => (

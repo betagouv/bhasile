@@ -1,9 +1,10 @@
 "use client";
 
+import Button from "@codegouvfr/react-dsfr/Button";
 import Input from "@codegouvfr/react-dsfr/Input";
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ReactElement, useEffect } from "react";
+import { ReactElement, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ApiTokenName } from "@/generated/prisma/enums";
@@ -29,7 +30,9 @@ export const ApiTokenModal = ({
     resolver: zodResolver(apiTokenFormSchema),
     defaultValues: EMPTY_API_TOKEN,
   });
+  const [isValueVisible, setIsValueVisible] = useState(false);
   useEffect(() => {
+    setIsValueVisible(false);
     reset({
       value: "",
       expiresAt: apiToken?.expiresAt?.slice(0, 10) ?? "",
@@ -62,9 +65,21 @@ export const ApiTokenModal = ({
         hintText="Le token actuel est remplacé dès l’enregistrement."
         nativeInputProps={{
           ...register("value"),
-          type: "password",
+          type: isValueVisible ? "text" : "password",
           autoComplete: "off",
+          spellCheck: false,
         }}
+        addon={
+          <Button
+            type="button"
+            priority="secondary"
+            iconId={
+              isValueVisible ? "fr-icon-eye-off-line" : "fr-icon-eye-line"
+            }
+            title={isValueVisible ? "Masquer le token" : "Afficher le token"}
+            onClick={() => setIsValueVisible((isVisible) => !isVisible)}
+          />
+        }
         state={errors.value || errorMessage ? "error" : "default"}
         stateRelatedMessage={errors.value?.message ?? errorMessage}
       />
