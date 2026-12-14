@@ -1,4 +1,4 @@
-import type { Range, WorkSheet } from "xlsx";
+import type { CellObject, Range, WorkSheet } from "xlsx";
 import * as XLSX from "xlsx";
 
 /* Normalise la valeur d'une cellule */
@@ -14,13 +14,32 @@ export function decodeSheetRange(sheet: WorkSheet): Range {
   return XLSX.utils.decode_range(sheet["!ref"] ?? "A1");
 }
 
+const getCell = (
+  sheet: WorkSheet,
+  row: number,
+  col: number
+): CellObject | undefined => sheet[XLSX.utils.encode_cell({ r: row, c: col })];
+
 /* Valeur brute d'une cellule (row/col en indices 0-based). */
 export function getCellValue(
   sheet: WorkSheet,
   row: number,
   col: number
 ): unknown {
-  return sheet[XLSX.utils.encode_cell({ r: row, c: col })]?.v;
+  return getCell(sheet, row, col)?.v;
+}
+
+/* Nombre d'une cellule numérique, sinon son texte affiché (« #DIV/0! », « TRUE »…). */
+export function getCellNumberOrText(
+  sheet: WorkSheet,
+  row: number,
+  col: number
+): number | string {
+  const cell = getCell(sheet, row, col);
+  if (!cell) {
+    return "";
+  }
+  return cell.t === "n" ? Number(cell.v) : XLSX.utils.format_cell(cell);
 }
 
 /* Convertit une valeur de cellule en nombre, ou null si vide/non numérique. */

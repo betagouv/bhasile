@@ -148,6 +148,7 @@ Quand un schéma `Api*` applique une transformation (coercition, `.transform()`,
 - [Permissions](docs/permissions.md) — activation des comptes, périmètres des agents, binômes des opérateurs, feuille de route
 - [Départements](docs/departements.md) — les deux départements d'une structure : autorisation vs affichage
 - [Référentiel OFII](docs/ofii_referential.md) — mise à jour mensuelle du référentiel OFII
+- [Import RMU](docs/import_rmu.md) — fichier régional de suivi des sorties administratives
 - [Tests](docs/tests.md) — outils, nommage des fichiers et des cas (`it` en français)
 
 <!-- BEGIN:nextjs-agent-rules -->

@@ -21,7 +21,7 @@ export const COCKPIT_SECTIONS: CockpitSection[] = [
           "Charger le fichier de suivi RMU pour mettre à jour les données par département.",
         icon: "fr-icon-upload-2-line",
         href: `${COCKPIT_ADMIN_URL}/import-rmu`,
-        isEnabled: false,
+        isEnabled: true,
       },
     ],
   },

@@ -90,6 +90,14 @@ export const SPREADSHEET_MIME_TYPES = [
   "application/vnd.ms-excel.sheet.macroenabled.12",
   "text/csv",
 ];
+export const SPREADSHEET_ACCEPT = [
+  ...SPREADSHEET_MIME_TYPES,
+  ".xls",
+  ".xlsx",
+  ".xlsm",
+  ".ods",
+  ".csv",
+].join(",");
 const TEXT_DOCUMENT_MIME_TYPES = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.oasis.opendocument.text",
@@ -128,7 +136,8 @@ export const VISIBILITY_LABELS: Record<Visibility, string> = {
 
 export const MODELE_DIFFUS_LINK = "/adresses-diffus.xlsx";
 export const MODELE_MIXTE_LINK = "/adresses-mixte.xlsx";
-export const MODELE_OFII_LINK = "/liste-donnees-par-centre-09.26-exemple.xlsx";
+export const MODELE_OFII_LINK = "/liste-donnees-par-centre-09.26-exemple.ods";
+export const MODELE_RMU_LINK = "/suivi-rmu-exemple.ods";
 
 export const BHASILE_USER_NAME = "BhasileBot";
 export const BHASILE_CONTACT_EMAIL =
