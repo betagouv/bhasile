@@ -14,6 +14,8 @@ import {
   ApiTokenFormValues,
 } from "@/schemas/forms/base/api-token.schema";
 
+import { ApiTokenTutorial } from "./ApiTokenTutorial";
+
 export const ApiTokenModal = ({
   apiToken,
   openCount,
@@ -64,6 +66,7 @@ export const ApiTokenModal = ({
         },
       ]}
     >
+      {apiToken && <ApiTokenTutorial name={apiToken.name} />}
       <Input
         label="Nouveau token"
         hintText="Le token actuel est remplacé dès l’enregistrement."
