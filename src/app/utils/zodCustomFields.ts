@@ -72,6 +72,12 @@ export const zSafeDecimalsNullish = () =>
 export const zSafePositiveDecimalsNullish = () =>
   z.preprocess(numberPreprocess, z.number().min(0).nullish());
 
+export const zSafeNumberNullish = (schema: z.ZodNumber) =>
+  z.preprocess((val) => {
+    const parsed = numberPreprocess(val);
+    return parsed === undefined ? val : parsed;
+  }, schema.nullish());
+
 export const zSafePositiveInteger = () =>
   z.preprocess(numberPreprocess, z.number().int().min(0));
 
