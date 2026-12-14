@@ -6,6 +6,7 @@ import * as Sentry from "@sentry/nextjs";
 
 Sentry.init({
   dsn: "https://3acdbeb9544bbe2ff17673b6c7db2b76@sentry.incubateur.net/251",
+  integrations: [Sentry.serveTunnelIntegration()],
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 1,

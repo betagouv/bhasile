@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 import { DSFR_HEAD_STYLESHEET } from "./src/lib/dsfr/dsfrHeadStylesheet";
@@ -29,18 +30,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  ...(shouldConfigureSentry && {
-    sentry: {
+};
+
+export default shouldConfigureSentry
+  ? withSentryConfig(nextConfig, {
       org: "betagouv",
       project: "bhasile",
       sentryUrl: "https://sentry.incubateur.net/",
       silent: !process.env.CI,
-      tunnelRoute: "/monitoring",
       bundleSizeOptimizations: {
         excludeDebugStatements: true,
       },
-    },
-  }),
-};
-
-export default nextConfig;
+      errorHandler: (error) => console.warn(error),
+    })
+  : nextConfig;
