@@ -1,6 +1,8 @@
+import { getApiTokenValue } from "@/app/api/api-tokens/api-token.service";
 import { PerimeterDb, UserWithGrants } from "@/app/api/users/user.db.type";
 import { getAccountStatus, toSessionGrant } from "@/app/api/users/user.util";
 import { toDayKey } from "@/app/utils/date.util";
+import { ApiTokenName } from "@/generated/prisma/enums";
 import { postToBrevo } from "@/lib/brevo";
 
 const BATCH_SIZE = 500;
@@ -47,8 +49,11 @@ export const toBrevoContact = (user: BrevoAgentUser): BrevoContact => {
 export const pushContactsToBrevo = async (
   contacts: BrevoContact[]
 ): Promise<void> => {
-  if (!process.env.BREVO_API_KEY) {
-    throw new Error("❌ BREVO_API_KEY n'est pas défini dans l'environnement");
+  const apiKey = await getApiTokenValue(ApiTokenName.BREVO);
+  if (!apiKey) {
+    throw new Error(
+      "❌ Clé API Brevo absente du cockpit admin et de BREVO_API_KEY"
+    );
   }
 
   const listId = Number(process.env.BREVO_USERS_LIST_ID);
@@ -61,7 +66,7 @@ export const pushContactsToBrevo = async (
   for (let start = 0; start < contacts.length; start += BATCH_SIZE) {
     const batch = contacts.slice(start, start + BATCH_SIZE);
 
-    await postToBrevo("/contacts/import", {
+    await postToBrevo(apiKey, "/contacts/import", {
       listIds: [listId],
       updateExistingContacts: true,
       emptyContactsAttributes: false,

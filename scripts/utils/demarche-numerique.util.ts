@@ -1,4 +1,7 @@
-const DN_API_URL = "https://demarche.numerique.gouv.fr/api/v2/graphql";
+import { getApiTokenValue } from "@/app/api/api-tokens/api-token.service";
+import { ApiTokenName } from "@/generated/prisma/enums";
+import { postToDemarchesNumeriques } from "@/lib/demarches-numeriques";
+
 const PAGE_SIZE = 100;
 
 const getDaysAgo = (days: number): Date =>
@@ -112,26 +115,14 @@ const getQuery = (options: FetchAllDossiersOptions, after?: string) => {
 };
 
 const fetchDossiersPage = async <TNode extends DNDossierNode>(
+  token: string,
   options: FetchAllDossiersOptions,
   after?: string
 ): Promise<DNResponse<TNode>> => {
-  const token = process.env.DEMARCHES_NUMERIQUES_TOKEN;
-  if (!token) {
-    throw new Error(
-      "❌ DEMARCHES_NUMERIQUES_TOKEN n'est pas défini dans l'environnement"
-    );
-  }
-
-  const result = await fetch(DN_API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      query: getQuery(options, after),
-    }),
-  });
+  const result = await postToDemarchesNumeriques(
+    token,
+    getQuery(options, after)
+  );
 
   if (!result.ok) {
     throw new Error(
@@ -145,6 +136,13 @@ const fetchDossiersPage = async <TNode extends DNDossierNode>(
 export const fetchAllDossiers = async <TNode extends DNDossierNode>(
   options: FetchAllDossiersOptions
 ): Promise<TNode[]> => {
+  const token = await getApiTokenValue(ApiTokenName.DEMARCHES_NUMERIQUES);
+  if (!token) {
+    throw new Error(
+      "❌ Token Démarche Numérique absent du cockpit admin et de DEMARCHES_NUMERIQUES_TOKEN"
+    );
+  }
+
   let hasNextPage: boolean | null = null;
   let endCursor: string | undefined = undefined;
   const nodes: TNode[] = [];
@@ -164,6 +162,7 @@ export const fetchAllDossiers = async <TNode extends DNDossierNode>(
       `des ${options.label} depuis Démarche Numérique`
     );
     const response: DNResponse<TNode> = await fetchDossiersPage<TNode>(
+      token,
       options,
       endCursor
     );

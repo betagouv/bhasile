@@ -1,8 +1,10 @@
 export {
   assertAgentsManagementAccess,
+  assertApiTokenAccess,
   assertCockpitAdminAccess,
   canAccessCockpitAdmin,
   canManageAgents,
+  canManageApiTokens,
   isManageableAccount,
   manageableAccountWhere,
 } from "./admin.ability";

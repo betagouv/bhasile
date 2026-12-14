@@ -197,3 +197,18 @@ type PerimeterCreationEventDetails = {
   perimeterId: string;
   name: string;
 };
+
+export const createApiTokenEvent = async (
+  method: string,
+  details: ApiTokenEventDetails
+) => {
+  await createUserAction({
+    action: getActionFromMethod(method),
+    type: UserActionType.API_TOKEN,
+    details,
+  });
+};
+
+type ApiTokenEventDetails = {
+  name: string;
+};

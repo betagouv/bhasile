@@ -11,7 +11,8 @@ import { parseInteger } from "@/app/utils/number.util";
 import { TRANSFORMATION_TYPE_SPECS } from "@/config/transformation.config";
 import { TRANSFORMATION_START_YEAR } from "@/constants";
 import { StepStatus as DbStepStatus } from "@/generated/prisma/client";
-import { createPrismaClient } from "@/prisma-client";
+import { HUDA_CADA_DEMARCHE_NUMBER } from "@/lib/demarches-numeriques";
+import prisma from "@/lib/prisma";
 import { StructureVersionTransformationApiCreate } from "@/schemas/api/transformation.schema";
 import { StepStatus } from "@/types/form.type";
 import { StructureType } from "@/types/structure.type";
@@ -47,10 +48,6 @@ import {
   resolveHudaCadaTransformationType,
   resolveHudaDepartureType,
 } from "../utils/transfo-huda-cada.util";
-
-const prisma = createPrismaClient();
-
-const HUDA_CADA_DEMARCHE_NUMBER = 128242;
 
 /* Seuls les dossiers réellement soumis par la DDETS (on omet les brouillons) */
 const STATES_TO_IMPORT: DNDossierState[] = ["accepte", "en_instruction"];

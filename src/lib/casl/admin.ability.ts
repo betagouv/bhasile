@@ -10,6 +10,9 @@ export const canAccessCockpitAdmin = (user?: SessionPermissions): boolean =>
 export const canManageAgents = (user?: SessionPermissions): boolean =>
   defineAbilityFor(user).can("manage", "User");
 
+export const canManageApiTokens = (user?: SessionPermissions): boolean =>
+  defineAbilityFor(user).can("manage", "ApiToken");
+
 export const manageableAccountWhere = {
   isSuperAdmin: false,
 } satisfies Prisma.UserWhereInput;
@@ -23,6 +26,9 @@ export const assertCockpitAdminAccess = (user?: SessionPermissions): void =>
 
 export const assertAgentsManagementAccess = (user?: SessionPermissions): void =>
   assertAllowed(user, canManageAgents);
+
+export const assertApiTokenAccess = (user?: SessionPermissions): void =>
+  assertAllowed(user, canManageApiTokens);
 
 const assertAllowed = (
   user: SessionPermissions | undefined,

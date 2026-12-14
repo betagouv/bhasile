@@ -4,13 +4,14 @@ const BREVO_API_URL = "https://api.brevo.com/v3";
 const BREVO_TIMEOUT_MS = 10_000;
 
 export const postToBrevo = async (
+  apiKey: string,
   path: string,
   body: unknown
 ): Promise<Response> => {
   const response = await fetch(`${BREVO_API_URL}${path}`, {
     method: "POST",
     headers: {
-      "api-key": process.env.BREVO_API_KEY!,
+      "api-key": apiKey,
       "content-type": "application/json",
       accept: "application/json",
     },
@@ -25,15 +26,22 @@ export const postToBrevo = async (
   return response;
 };
 
-export const sendTemplateEmail = async ({
-  to,
-  templateId,
-  params,
-}: TemplateEmail): Promise<string> => {
-  if (!process.env.BREVO_API_KEY || templateId === null) {
+export const isBrevoApiKeyValid = async (apiKey: string): Promise<boolean> => {
+  const response = await fetch(`${BREVO_API_URL}/account`, {
+    headers: { "api-key": apiKey, accept: "application/json" },
+    signal: AbortSignal.timeout(BREVO_TIMEOUT_MS),
+  });
+  return response.ok;
+};
+
+export const sendTemplateEmail = async (
+  apiKey: string | undefined,
+  { to, templateId, params }: TemplateEmail
+): Promise<string> => {
+  if (!apiKey || templateId === null) {
     return logTemplateEmail({ to, templateId, params });
   }
-  const response = await postToBrevo("/smtp/email", {
+  const response = await postToBrevo(apiKey, "/smtp/email", {
     templateId,
     to: [{ email: to }],
     params,
@@ -46,7 +54,7 @@ export const sendTemplateEmail = async ({
 const logTemplateEmail = (email: TemplateEmail): string => {
   if (process.env.IS_PRODUCTION === "true") {
     throw new Error(
-      "Envoi Brevo impossible : BREVO_API_KEY ou identifiant du template manquant"
+      "Envoi Brevo impossible : clé API Brevo ou identifiant du template manquant"
     );
   }
   console.log("✉️ Mail journalisé, non envoyé :", JSON.stringify(email));

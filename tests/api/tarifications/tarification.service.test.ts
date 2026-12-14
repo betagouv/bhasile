@@ -89,6 +89,10 @@ vi.mock("@/app/api/files/file.service", () => ({
   copyStoredFile: vi.fn(),
 }));
 
+vi.mock("@/app/api/api-tokens/api-token.service", () => ({
+  getApiTokenValue: async () => process.env.BREVO_API_KEY || undefined,
+}));
+
 vi.mock("@/app/api/tarifications/tarification-document.repository", () => ({
   createTarificationDocumentOpening: (...args: unknown[]) =>
     mockCreateTarificationDocumentOpening(...args),

@@ -1,7 +1,12 @@
 import dayjs from "dayjs";
 
+import { getApiTokenValue } from "@/app/api/api-tokens/api-token.service";
 import { getNow } from "@/app/utils/now.util";
-import { AuthorLevel, Visibility } from "@/generated/prisma/enums";
+import {
+  ApiTokenName,
+  AuthorLevel,
+  Visibility,
+} from "@/generated/prisma/enums";
 import { sendTemplateEmail } from "@/lib/brevo";
 import type {
   ConversationTag,
@@ -141,6 +146,7 @@ export const sendMessageDigests = async (
   pendingMessages: PendingMessageNotification[]
 ): Promise<{ sentCount: number; failedCount: number }> => {
   const templateId = getMessageTemplateId();
+  const apiKey = await getApiTokenValue(ApiTokenName.BREVO);
   const messageIds = pendingMessages.map((message) => message.messageId);
   const [notifiedPairs, readPairs] = await Promise.all([
     findNotifiedPairs(messageIds),
@@ -153,7 +159,7 @@ export const sendMessageDigests = async (
   const failedUserIds = new Set<number>();
   for (const digest of digests) {
     try {
-      const brevoMessageId = await sendTemplateEmail({
+      const brevoMessageId = await sendTemplateEmail(apiKey, {
         to: digest.email,
         templateId,
         params: {
