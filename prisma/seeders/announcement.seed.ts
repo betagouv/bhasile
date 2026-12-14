@@ -5,7 +5,7 @@ const addDaysToNow = (days: number): Date =>
 
 export const createAnnouncementsList = (): Omit<Announcement, "id">[] => [
   {
-    content: `La date limite pour l’initialisation des structures dans l’outil Bhasile est prévue au 31/08/2026. Passé cette date, ce sont les agents qui seront responsables de la saisie de l’ensemble des données des structures non initialisées.`,
+    content: `La date limite pour l’initialisation des structures dans l’outil Bhasile est prévue au **31/08/2026**. Passé cette date, ce sont les agents qui seront responsables de la saisie de l’ensemble des données des structures non initialisées.`,
     startDate: addDaysToNow(-2),
     endDate: addDaysToNow(20),
     createdAt: addDaysToNow(-2),
