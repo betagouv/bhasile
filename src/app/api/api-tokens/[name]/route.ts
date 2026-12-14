@@ -6,7 +6,7 @@ import {
 } from "@/app/api/api-tokens/api-token.service";
 import { parseApiTokenName } from "@/app/api/api-tokens/api-token.util";
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { assertApiTokenAccess } from "@/lib/casl";
+import { assertCockpitAdminAccess } from "@/lib/casl";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { apiTokenApiWriteSchema } from "@/schemas/api/api-token.schema";
 
@@ -16,7 +16,7 @@ export async function PUT(
 ) {
   try {
     const user = await getSessionUser();
-    assertApiTokenAccess(user);
+    assertCockpitAdminAccess(user);
     const name = await parseApiTokenName(params);
     const input = apiTokenApiWriteSchema.parse(await request.json());
 
@@ -33,7 +33,7 @@ export async function DELETE(
   { params }: { params: Promise<{ name: string }> }
 ) {
   try {
-    assertApiTokenAccess(await getSessionUser());
+    assertCockpitAdminAccess(await getSessionUser());
     const name = await parseApiTokenName(params);
 
     await removeApiToken(name);

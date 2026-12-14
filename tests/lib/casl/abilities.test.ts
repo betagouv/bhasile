@@ -15,7 +15,6 @@ import {
 } from "@/generated/prisma/client";
 import {
   assertAgentsManagementAccess,
-  assertApiTokenAccess,
   assertCockpitAdminAccess,
   canAbilityReadCpom,
   canAbilityReadOperateur,
@@ -688,7 +687,6 @@ describe("Permissions : canAccessApp", () => {
 describe.each([
   ["assertCockpitAdminAccess", assertCockpitAdminAccess],
   ["assertAgentsManagementAccess", assertAgentsManagementAccess],
-  ["assertApiTokenAccess", assertApiTokenAccess],
 ])("Permissions : %s", (_, assertAccess) => {
   it("laisse passer un superadmin", () => {
     expect(() =>

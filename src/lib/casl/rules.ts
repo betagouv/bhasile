@@ -17,7 +17,6 @@ export type AppAbility = PureAbility<
     (
       | "all"
       | "CockpitAdmin"
-      | "ApiToken"
       | Subjects<{
           User: User;
           Structure: Structure;

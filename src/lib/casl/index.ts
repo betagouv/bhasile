@@ -1,6 +1,5 @@
 export {
   assertAgentsManagementAccess,
-  assertApiTokenAccess,
   assertCockpitAdminAccess,
   canAccessCockpitAdmin,
   canManageAgents,
