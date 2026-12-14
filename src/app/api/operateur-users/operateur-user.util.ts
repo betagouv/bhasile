@@ -12,6 +12,7 @@ import { ACCOUNT_STATUS_LABELS } from "@/utils/agent.util";
 import {
   ACCESS_ROLE_LABELS,
   formatGrantTargets,
+  getAllGrants,
   getStrongestRole,
   getWidestScopeRank,
   ROLE_RANKS,
@@ -39,14 +40,6 @@ export const toOperateurUserApiRead = (
     lastConnection: user.lastConnection?.toISOString() ?? null,
   };
 };
-
-export const getAllGrants = ({
-  contactGrants,
-  grants,
-}: Pick<
-  OperateurUserApiRead,
-  "contactGrants" | "grants"
->): OperateurGrantApiRead[] => [...contactGrants, ...grants];
 
 export const describeOperateurAccess = (
   status: AccountStatus,

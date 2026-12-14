@@ -7,10 +7,10 @@ import { paginateWithTotal, sortRows } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import {
+  AttachableAccount,
   PendingAccountApiRead,
   PendingAccountsList,
   PendingAccountsQuery,
-  UnassignedAccountStatus,
 } from "@/types/pending-account.type";
 import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
 
@@ -41,10 +41,7 @@ export const createOrUpdateUser = async ({
 
 export const getAttachableAccount = async (
   email: string
-): Promise<{
-  id: number;
-  status: UnassignedAccountStatus | "CONTACT";
-} | null> => {
+): Promise<AttachableAccount | null> => {
   const account = await findUserAccountByEmail(email);
   if (!account) {
     return null;

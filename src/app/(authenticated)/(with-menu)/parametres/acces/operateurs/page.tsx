@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { ReactElement } from "react";
 
 import { getOperateurUsersList } from "@/app/api/operateur-users/operateur-user.service";
-import { getAllGrants } from "@/app/api/operateur-users/operateur-user.util";
 import { countPending } from "@/app/api/users/user.service";
 import {
   getAccountsQueryParams,
@@ -16,7 +15,11 @@ import { getSessionUser } from "@/lib/next-auth/session";
 import { ListColumn } from "@/types/ListColumn";
 import { OperateurUsersQuery } from "@/types/operateur-user.type";
 import { ACCOUNT_STATUS_LABELS } from "@/utils/agent.util";
-import { formatGrantTargets, formatRoles } from "@/utils/grant.util";
+import {
+  formatGrantTargets,
+  formatRoles,
+  getAllGrants,
+} from "@/utils/grant.util";
 
 import { AccountRow } from "../_components/AccountRow";
 import { AccountsList } from "../_components/AccountsList";

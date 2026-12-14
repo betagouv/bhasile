@@ -23,6 +23,11 @@ export type PendingAccountsList = {
   statusCounts: Record<AccountStatus, number>;
 };
 
+export type AttachableAccount = {
+  id: number;
+  status: UnassignedAccountStatus | "CONTACT";
+};
+
 export type UnassignedAccountStatus = Exclude<
   AccountStatus,
   "ACTIVATED" | "CONTACT"

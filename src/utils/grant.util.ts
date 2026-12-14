@@ -90,6 +90,14 @@ export const formatRoles = (
     .map((role) => ACCESS_ROLE_NAMES[role])
     .join(", ") || "—";
 
+export const getAllGrants = ({
+  contactGrants,
+  grants,
+}: Pick<
+  OperateurUserApiRead,
+  "contactGrants" | "grants"
+>): OperateurGrantApiRead[] => [...contactGrants, ...grants];
+
 export const canRevertToContact = ({
   status,
   contactGrants,

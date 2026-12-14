@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  PropsWithChildren,
-  ReactElement,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { ReactElement, useEffect, useRef, useState } from "react";
 
 import { DeleteButton } from "@/app/components/common/DeleteButton";
 import { cn } from "@/app/utils/classname.util";
@@ -22,13 +16,13 @@ import {
 } from "@/utils/grant.util";
 import { formatZoneLabel } from "@/utils/perimeter.util";
 
-import { GrantDescription } from "./GrantDescription";
 import {
   GRANT_ROW_GRID,
   GrantDraft,
   GrantDraftRow,
   GrantTarget,
 } from "./GrantDraftRow";
+import { GrantLabel } from "./GrantLabel";
 import { LockedRole } from "./LockedRole";
 import { RoleSelect } from "./RoleSelect";
 
@@ -164,26 +158,6 @@ export const GrantsEditor = ({
     </div>
   );
 };
-
-const GrantLabel = ({
-  grant,
-  structures,
-  children,
-}: PropsWithChildren<{
-  grant: OperateurGrantApiRead;
-  structures: StructureMinimalApiType[];
-}>): ReactElement => (
-  <span className="flex items-center gap-4">
-    <span
-      className={`${grant.scope === GrantScope.STRUCTURE ? "fr-icon-building-line" : "fr-icon-focus-3-line"} text-title-blue-france`}
-      aria-hidden="true"
-    />
-    <span>
-      <GrantDescription grant={grant} structures={structures} />
-      {children}
-    </span>
-  </span>
-);
 
 const promoteCompleteDrafts = (
   grants: OperateurGrantApiRead[],
