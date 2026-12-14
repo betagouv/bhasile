@@ -1,33 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import {
-  editSupportContact,
-  supportContactNotFound,
-} from "@/app/api/reporting/reporting.service";
-import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { parseId } from "@/app/utils/string.util";
-import { assertCockpitAdminAccess } from "@/lib/casl";
-import { getSessionUser } from "@/lib/next-auth/session";
+import { editSupportContact } from "@/app/api/reporting/reporting.service";
+import { supportContactNotFound } from "@/app/api/reporting/reporting.util";
 import { supportContactApiWriteSchema } from "@/schemas/api/reporting.schema";
+import {
+  cockpitAdminRoute,
+  IdRouteContext,
+  parseIdParam,
+} from "@/utils-server/cockpit-route.server.util";
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    assertCockpitAdminAccess(await getSessionUser());
-    const id = parseId((await params).id);
-    if (id === null) {
-      throw supportContactNotFound();
-    }
-    const input = supportContactApiWriteSchema.parse(await request.json());
-
-    await editSupportContact(id, input);
-
-    return NextResponse.json("Mois de support mis à jour avec succès", {
-      status: 200,
-    });
-  } catch (error) {
-    return apiErrorResponse(error);
+export const PUT = cockpitAdminRoute(
+  async (request: NextRequest, { params }: IdRouteContext) => {
+    const id = await parseIdParam(params, supportContactNotFound);
+    await editSupportContact(
+      id,
+      supportContactApiWriteSchema.parse(await request.json())
+    );
+    return NextResponse.json("Mois de support mis à jour avec succès");
   }
-}
+);

@@ -9,10 +9,10 @@ import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { formatMonthLabel } from "@/app/utils/date.util";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useModalTarget } from "@/hooks/useModalTarget";
-import { useReporting } from "@/hooks/useReporting";
 import { SupportContactApiRead } from "@/schemas/api/reporting.schema";
 import { SupportContactFormValues } from "@/schemas/forms/base/reporting.schema";
 import { FetchState } from "@/types/fetch-state.type";
+import { sendCockpitRequest } from "@/utils/cockpit-admin.util";
 
 import {
   SupportContactModal,
@@ -22,12 +22,12 @@ import {
 export const SupportContactsTable = ({
   supportContacts,
 }: Props): ReactElement => {
-  const { updateSupportContact } = useReporting();
   const { getFetchState } = useFetchState();
   const modal = useModalTarget<SupportContactApiRead>(supportContactModal);
   const { mutate: saveSupportContact } = useSaveMutation(
     SUPPORT_CONTACT_SAVE_KEY,
-    updateSupportContact
+    (id: number, values: SupportContactFormValues) =>
+      sendCockpitRequest(`/api/reporting/support-contacts/${id}`, "PUT", values)
   );
 
   const submitSupportContact = async (

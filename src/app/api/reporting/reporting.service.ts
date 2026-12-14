@@ -1,5 +1,4 @@
 import { decimalToNumber } from "@/app/utils/decimal.util";
-import { DomainError } from "@/app/utils/domain-error.util";
 import { Prisma } from "@/generated/prisma/client";
 import {
   GlobalIndicatorsApiRead,
@@ -16,6 +15,7 @@ import {
   updateGlobalIndicators,
   updateSupportContact,
 } from "./reporting.repository";
+import { supportContactNotFound } from "./reporting.util";
 
 export const getGlobalIndicators =
   async (): Promise<GlobalIndicatorsApiRead> => {
@@ -86,6 +86,3 @@ export const editSupportContact = async (
     notes: input.notes,
   });
 };
-
-export const supportContactNotFound = (): DomainError =>
-  new DomainError("Mois de support introuvable", 404);

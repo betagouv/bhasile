@@ -8,7 +8,6 @@ import { useForm } from "react-hook-form";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { useFetchState } from "@/contexts/FetchStateContext";
-import { useReporting } from "@/hooks/useReporting";
 import {
   GlobalIndicatorsApiRead,
   NOTE_MAX,
@@ -18,16 +17,17 @@ import {
   GlobalIndicatorsFormValues,
 } from "@/schemas/forms/base/reporting.schema";
 import { FetchState } from "@/types/fetch-state.type";
+import { sendCockpitRequest } from "@/utils/cockpit-admin.util";
 
 export const GlobalIndicatorsForm = ({
   globalIndicators,
 }: Props): ReactElement => {
-  const { updateGlobalIndicators } = useReporting();
   const { getFetchState } = useFetchState();
   const [isSaved, setIsSaved] = useState(false);
   const { mutate: saveGlobalIndicators } = useSaveMutation(
     GLOBAL_INDICATORS_SAVE_KEY,
-    updateGlobalIndicators
+    (values: GlobalIndicatorsFormValues) =>
+      sendCockpitRequest("/api/reporting/global-indicators", "PUT", values)
   );
   const {
     register,

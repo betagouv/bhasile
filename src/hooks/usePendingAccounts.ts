@@ -1,12 +1,13 @@
 import { PendingAccountApiUpdate } from "@/schemas/api/pending-account.schema";
-import { sendJsonRequest } from "@/utils/api-request.util";
+
+import { sendAccountsRequest } from "./useAgents";
 
 export const usePendingAccounts = () => {
   const updatePendingAccount = async (
     id: number,
     update: PendingAccountApiUpdate
   ): Promise<void> => {
-    await sendJsonRequest(`/api/users/${id}`, "PUT", update);
+    await sendAccountsRequest(`/api/users/${id}`, "PUT", update);
   };
 
   return { updatePendingAccount };
