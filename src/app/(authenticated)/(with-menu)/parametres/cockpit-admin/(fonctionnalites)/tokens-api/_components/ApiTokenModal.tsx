@@ -17,6 +17,7 @@ export const ApiTokenModal = ({
   apiToken,
   openCount,
   isSaving,
+  errorMessage,
   onSubmit,
 }: Props): ReactElement => {
   const {
@@ -64,8 +65,8 @@ export const ApiTokenModal = ({
           type: "password",
           autoComplete: "off",
         }}
-        state={errors.value ? "error" : "default"}
-        stateRelatedMessage={errors.value?.message}
+        state={errors.value || errorMessage ? "error" : "default"}
+        stateRelatedMessage={errors.value?.message ?? errorMessage}
       />
       <Input
         label="Date d’expiration (facultatif)"
@@ -92,6 +93,7 @@ type Props = {
   apiToken: ApiTokenApiRead | null;
   openCount: number;
   isSaving: boolean;
+  errorMessage?: string;
   onSubmit: (
     name: ApiTokenName,
     values: ApiTokenFormValues

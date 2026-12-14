@@ -3,12 +3,14 @@
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { ReactElement } from "react";
 
+import { ErrorNotice } from "@/app/components/ErrorNotice";
 import { ApiTokenName } from "@/generated/prisma/enums";
 import { ApiTokenApiRead } from "@/schemas/api/api-token.schema";
 
 export const ApiTokenDeleteModal = ({
   apiToken,
   isSaving,
+  errorMessage,
   onConfirm,
 }: Props): ReactElement => {
   const confirm = async (): Promise<void> => {
@@ -35,6 +37,7 @@ export const ApiTokenDeleteModal = ({
         Les tâches automatiques utiliseront de nouveau la variable
         d’environnement, si elle est définie.
       </p>
+      {errorMessage && <ErrorNotice message={errorMessage} />}
     </apiTokenDeleteModal.Component>
   );
 };
@@ -47,5 +50,6 @@ export const apiTokenDeleteModal = createModal({
 type Props = {
   apiToken: ApiTokenApiRead | null;
   isSaving: boolean;
+  errorMessage?: string;
   onConfirm: (name: ApiTokenName) => Promise<boolean>;
 };

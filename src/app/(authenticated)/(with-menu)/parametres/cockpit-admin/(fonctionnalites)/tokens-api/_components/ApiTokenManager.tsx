@@ -25,16 +25,26 @@ import { ApiTokenModal, apiTokenModal } from "./ApiTokenModal";
 
 export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
   const { saveApiToken, deleteApiToken } = useApiTokens();
-  const { getFetchState } = useFetchState();
+  const { getFetchState, getErrorMessage, setFetchState } = useFetchState();
   const editModal = useModalTarget<ApiTokenApiRead>(apiTokenModal);
   const deleteModal = useModalTarget<ApiTokenApiRead>(apiTokenDeleteModal);
 
-  const { mutate: save } = useSaveMutation(API_TOKEN_SAVE_KEY, saveApiToken);
-  const { mutate: remove } = useSaveMutation(
-    API_TOKEN_SAVE_KEY,
-    deleteApiToken
-  );
-  const isSaving = getFetchState(API_TOKEN_SAVE_KEY) === FetchState.LOADING;
+  const { mutate: save } = useSaveMutation(API_TOKEN_KEY, saveApiToken);
+  const { mutate: remove } = useSaveMutation(API_TOKEN_KEY, deleteApiToken);
+  const fetchState = getFetchState(API_TOKEN_KEY);
+  const isSaving = fetchState === FetchState.LOADING;
+  const errorMessage =
+    fetchState === FetchState.ERROR
+      ? (getErrorMessage(API_TOKEN_KEY) ?? "Une erreur s’est produite")
+      : undefined;
+
+  const openModal = (
+    modal: { open: (apiToken: ApiTokenApiRead) => void },
+    apiToken: ApiTokenApiRead
+  ): void => {
+    setFetchState(API_TOKEN_KEY, FetchState.IDLE);
+    modal.open(apiToken);
+  };
 
   const submitApiToken = async (
     name: ApiTokenName,
@@ -72,7 +82,7 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
                 priority="tertiary no outline"
                 size="small"
                 iconId="fr-icon-edit-line"
-                onClick={() => editModal.open(apiToken)}
+                onClick={() => openModal(editModal, apiToken)}
               >
                 Remplacer
               </Button>
@@ -81,7 +91,7 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
                   priority="tertiary no outline"
                   size="small"
                   iconId="fr-icon-delete-line"
-                  onClick={() => deleteModal.open(apiToken)}
+                  onClick={() => openModal(deleteModal, apiToken)}
                 >
                   Supprimer
                 </Button>
@@ -95,18 +105,20 @@ export const ApiTokenManager = ({ apiTokens }: Props): ReactElement => {
         apiToken={editModal.target}
         openCount={editModal.openCount}
         isSaving={isSaving}
+        errorMessage={errorMessage}
         onSubmit={submitApiToken}
       />
       <ApiTokenDeleteModal
         apiToken={deleteModal.target}
         isSaving={isSaving}
+        errorMessage={errorMessage}
         onConfirm={confirmDelete}
       />
     </div>
   );
 };
 
-const API_TOKEN_SAVE_KEY = "api-token-save";
+const API_TOKEN_KEY = "api-token";
 
 const SOURCE_LABELS: Record<ApiTokenSource, string> = {
   database: "Cockpit",
