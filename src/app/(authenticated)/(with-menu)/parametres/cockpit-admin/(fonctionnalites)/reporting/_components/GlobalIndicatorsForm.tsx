@@ -3,7 +3,7 @@
 import Button from "@codegouvfr/react-dsfr/Button";
 import Input from "@codegouvfr/react-dsfr/Input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ReactElement } from "react";
+import { ReactElement, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { useSaveMutation } from "@/app/hooks/useSaveMutation";
@@ -24,6 +24,7 @@ export const GlobalIndicatorsForm = ({
 }: Props): ReactElement => {
   const { updateGlobalIndicators } = useReporting();
   const { getFetchState } = useFetchState();
+  const [isSaved, setIsSaved] = useState(false);
   const { mutate: saveGlobalIndicators } = useSaveMutation(
     GLOBAL_INDICATORS_SAVE_KEY,
     updateGlobalIndicators
@@ -41,6 +42,7 @@ export const GlobalIndicatorsForm = ({
   const submit = handleSubmit(async (values) => {
     if ((await saveGlobalIndicators(values)) !== null) {
       reset(values);
+      setIsSaved(true);
     }
   });
 
@@ -74,6 +76,11 @@ export const GlobalIndicatorsForm = ({
         >
           Enregistrer
         </Button>
+        {isSaved && !isDirty && (
+          <p role="status" className="fr-message fr-message--valid mt-2">
+            Indicateurs enregistrés
+          </p>
+        )}
       </form>
     </section>
   );

@@ -46,11 +46,12 @@ describe("GlobalIndicatorsForm", () => {
     expect(saveButton).toBeEnabled();
   });
 
-  it("enregistre les indicateurs en nombres, champ vidé compris", async () => {
+  it("enregistre les indicateurs en nombres, champ vidé compris, et le confirme jusqu'à la modification suivante", async () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.clear(screen.getByLabelText(/Gain de temps/));
+    const note = screen.getByLabelText(/Gain de temps/);
+    await user.clear(note);
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await expectJsonRequest(
@@ -59,6 +60,15 @@ describe("GlobalIndicatorsForm", () => {
       createGlobalIndicatorsValues({ noteGainTemps: null })
     );
     expect(mockRefresh).toHaveBeenCalled();
+    expect(
+      await screen.findByText("Indicateurs enregistrés")
+    ).toBeInTheDocument();
+
+    await user.type(note, "8");
+
+    expect(
+      screen.queryByText("Indicateurs enregistrés")
+    ).not.toBeInTheDocument();
   });
 
   it("affiche l'erreur de validation sans enregistrer", async () => {
