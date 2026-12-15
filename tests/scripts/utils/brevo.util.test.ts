@@ -5,6 +5,10 @@ import {
   createRegionPerimeter,
 } from "tests/test-utils/factories/user-with-grants.factory";
 
+vi.mock("@/app/api/api-tokens/api-token.service", () => ({
+  getRequiredApiTokenValue: vi.fn(),
+}));
+
 const baseUser = {
   email: "agent@dreets.gouv.fr",
   lastConnection: new Date("2026-09-15T08:30:00.000Z"),

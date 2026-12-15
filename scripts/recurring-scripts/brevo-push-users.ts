@@ -6,9 +6,7 @@ import "dotenv/config";
 import { pushContactsToBrevo, toBrevoContact } from "scripts/utils/brevo.util";
 
 import { perimeterSelect } from "@/app/api/users/user.db.type";
-import { createPrismaClient } from "@/prisma-client";
-
-const prisma = createPrismaClient();
+import prisma from "@/lib/prisma";
 
 const run = async () => {
   try {

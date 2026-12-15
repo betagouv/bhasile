@@ -83,6 +83,19 @@ export const COCKPIT_SECTIONS: CockpitSection[] = [
     ],
   },
   {
+    title: "Intégrations",
+    features: [
+      {
+        title: "Tokens d’API",
+        description:
+          "Remplacer les tokens des services externes utilisés par les tâches automatiques : Démarche Numérique, Brevo.",
+        icon: "fr-icon-lock-line",
+        href: `${COCKPIT_ADMIN_URL}/tokens-api`,
+        isEnabled: true,
+      },
+    ],
+  },
+  {
     title: "Utilisateurs",
     features: [
       {

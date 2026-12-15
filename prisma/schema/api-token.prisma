@@ -1,0 +1,21 @@
+model ApiToken {
+  id             Int          @id @default(autoincrement())
+  name           ApiTokenName @unique
+  encryptedValue String
+  last4          String
+  expiresAt      DateTime?
+  updatedBy      User?        @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedById    Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@schema("public")
+}
+
+enum ApiTokenName {
+  DEMARCHES_NUMERIQUES
+  BREVO
+
+  @@schema("public")
+}

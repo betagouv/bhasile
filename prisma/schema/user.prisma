@@ -19,6 +19,7 @@ model User {
   emailNotifications   EmailNotificationRecipient[]
   tarificationEvents   TarificationEvent[]
   tarificationOpenings TarificationDocumentOpening[]
+  apiTokens            ApiToken[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -68,6 +69,7 @@ enum UserActionType {
   AGENT_ACCESS
   PERIMETER_CREATION
   OPERATEUR_ACCESS
+  API_TOKEN
 
   @@schema("public")
 }

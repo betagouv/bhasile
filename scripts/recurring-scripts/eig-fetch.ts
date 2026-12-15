@@ -4,7 +4,8 @@
 
 import "dotenv/config";
 
-import { createPrismaClient } from "@/prisma-client";
+import { EIG_DEMARCHE_NUMBER } from "@/lib/demarches-numeriques";
+import prisma from "@/lib/prisma";
 
 import {
   cleanDate,
@@ -16,10 +17,6 @@ import {
   FIELD_FRAGMENT,
   getFieldValue,
 } from "../utils/demarche-numerique.util";
-
-const prisma = createPrismaClient();
-
-const EIG_DEMARCHE_NUMBER = 98768;
 
 const shouldFetchAll = process.argv[2] === "all";
 
