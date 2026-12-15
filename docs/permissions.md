@@ -83,14 +83,14 @@ Un contact a les droits d'un user opérateur lecteur sur les structures où il f
 
 `update Structure` reste réservé aux agents. Les opérateurs reçoivent des actions dédiées, que les agents éditeurs reçoivent aussi : seuls les écrans et les routes qui testent ces actions s'ouvrent à eux (liste blanche). Tout contrôle qui ne teste que `update Structure` (`canUpdateStructure`, `useCanUpdateStructure`, le bouton « Modifier » par défaut de `Block`) reste fermé aux opérateurs. Un nouvel écran d'écriture leur est donc fermé tant qu'il ne teste pas explicitement l'une des actions ci-dessous.
 
-| Action CASL                 | Ce qu'elle ouvre                                                                                                             |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `updateDescription`         | public, adresse administrative (même département), antennes, DNA, FINESS (page `modification/description`)                   |
-| `updateAdresses`            | adresses d'hébergement (page `modification/adresses`)                                                                        |
-| `updateTypePlaces`          | types de places (page `modification/type-places`, étape 1 de l'actualisation)                                                |
-| `updateDocumentsFinanciers` | documents financiers et suppression de leurs fichiers (page `modification/documents-financiers`, étape 2 de l'actualisation) |
+| Action CASL                 | Ce qu'elle ouvre                                                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `updateDescription`         | public, adresse administrative (même département), antennes, DNA, FINESS (page `modification/description`)                                                       |
+| `updateAdresses`            | adresses d'hébergement (page `modification/adresses`)                                                                                                            |
+| `updateTypePlaces`          | types de places (page `modification/type-places`, étape 1 de l'actualisation)                                                                                    |
+| `updateDocumentsFinanciers` | documents financiers et suppression de leurs fichiers (page `modification/documents-financiers`, étape 2 de l'actualisation) : réservé aux agents pour l'instant |
 
-Restent réservés aux agents : contacts (un contact donne un droit de lecture à son email, voir (\*) plus haut : la page de description les masque aux opérateurs), budgets et indicateurs, contrôle qualité, actes administratifs, notes, historique, finalisation, étapes 3 et 4 et validation de l'actualisation, transformations, justification des anomalies, tarification et messagerie.
+Restent réservés aux agents : contacts (un contact donne un droit de lecture à son email, voir (\*) plus haut : la page de description les masque aux opérateurs), budgets, indicateurs et documents financiers, contrôle qualité, actes administratifs, notes, historique, finalisation, étapes 3 et 4 et validation de l'actualisation, transformations, justification des anomalies, tarification et messagerie.
 
 - **Règle** : un binôme opérateur `EDITEUR` ou `ADMIN` donne ces actions sur les structures de sa zone qui appartiennent à son opérateur (`operateurId`). Le sujet CASL doit donc porter `operateurId` (`toStructureScope`, `findStructureScope`) : sans lui, l'accès est refusé en silence.
 - **Flag** : `NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS=true` ouvre ces actions ; absent ou à `false`, tout opérateur est en lecture seule. Il est lu dans `rules.ts`, côté serveur comme côté client, d'où le préfixe `NEXT_PUBLIC_`.
