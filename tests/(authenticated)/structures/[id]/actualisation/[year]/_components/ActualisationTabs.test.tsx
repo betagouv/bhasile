@@ -32,13 +32,9 @@ describe("ActualisationTabs", () => {
       "href",
       "/structures/42/actualisation/2026/01-places"
     );
-    expect(getTabLink("Documents")).toHaveAttribute(
-      "href",
-      "/structures/42/actualisation/2026/02-documents-financiers"
-    );
   });
 
-  it.each(["Analyse", "Actes"])(
+  it.each(["Documents", "Analyse", "Actes"])(
     "grise pour un opérateur éditeur l'étape %s",
     (title) => {
       renderTabs(operateurEditeur);

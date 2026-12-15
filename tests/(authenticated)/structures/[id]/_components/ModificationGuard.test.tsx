@@ -38,7 +38,6 @@ describe("ModificationGuard", () => {
 
   it.each([
     ["modification", "adresses"],
-    ["modification", "documents-financiers"],
     ["actualisation", "01-places"],
   ] as [StructureForm, string][])(
     "ouvre à un opérateur éditeur la page %s/%s",
@@ -53,6 +52,8 @@ describe("ModificationGuard", () => {
   it.each([
     ["modification", "notes"],
     ["modification", "finances"],
+    ["modification", "documents-financiers"],
+    ["actualisation", "02-documents-financiers"],
     ["actualisation", "03-analyse-financiere"],
     ["finalisation", "02-documents-financiers"],
   ] as [StructureForm, string][])(
