@@ -44,7 +44,7 @@ const defineRulesFor = (user?: SessionPermissions) => {
     builder.can("manage", "all");
   } else if (isAgent(user)) {
     defineAgentRules(builder, user);
-  } else if (user.operateurId !== null && isOperateurWriteEnabled()) {
+  } else if (user.operateurId !== null) {
     defineOperateurRules(builder, user, user.operateurId);
   }
 
@@ -132,9 +132,6 @@ const defineOperateurRules = (
     });
   }
 };
-
-export const isOperateurWriteEnabled = (): boolean =>
-  process.env.NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS === "true";
 
 export const OPERATEUR_STRUCTURE_ACTIONS = [
   "updateDescription",

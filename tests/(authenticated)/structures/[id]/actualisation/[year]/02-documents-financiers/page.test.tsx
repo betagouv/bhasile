@@ -9,7 +9,7 @@ import {
   clickButtonByName,
   renderWithStructurePageProviders,
 } from "tests/test-utils/structure-page-test.helpers";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ActualisationDocumentsFinanciers from "@/app/(authenticated)/(with-menu)/structures/[id]/actualisation/[year]/02-documents-financiers/page";
 import { StructureApiRead } from "@/schemas/api/structure.schema";
@@ -108,14 +108,6 @@ describe("Page actualisation 02-documents-financiers", () => {
   });
 
   describe("pour un opérateur éditeur", () => {
-    beforeEach(() => {
-      vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
-    });
-
-    afterEach(() => {
-      vi.unstubAllEnvs();
-    });
-
     it("explique que la DDETS complète la suite et ramène à la fiche de la structure", async () => {
       // GIVEN
       const fetchMock = global.fetch as ReturnType<typeof vi.fn>;

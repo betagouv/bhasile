@@ -45,7 +45,7 @@ Le seed crée plusieurs utilisateurs de test (super admin, agents, opérateurs, 
 | Contact 1                  | `contact-operateur-1@test.proconnect.gouv.fr`        | 1 structure dont il est contact                   |
 | Contact 2                  | `contact-operateur-2@test.proconnect.gouv.fr`        | 2 structures dont il est contact                  |
 
-Le 1er opérateur a toujours au moins trois structures finalisées à Paris : ce sont celles des contacts. L'opérateur éditeur n'écrit qu'avec `NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS=true`, sinon il reste en lecture.
+Le 1er opérateur a toujours au moins trois structures finalisées à Paris : ce sont celles des contacts.
 
 Sur la page intermédiaire, choisissez `eidas1-mfa` et cliquez sur "Se connecter" : l'application exige la double authentification. `eidas2` et `eidas3` passent aussi ; `eidas1` et `eidas0` sont refusés.
 

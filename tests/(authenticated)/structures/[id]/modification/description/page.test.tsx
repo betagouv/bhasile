@@ -3,7 +3,7 @@ import {
   createSessionGrant,
   createSessionUser,
 } from "tests/test-utils/factories/session-user.factory";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ModificationDescriptionPage from "@/app/(authenticated)/(with-menu)/structures/[id]/modification/description/page";
 import { StructureType } from "@/types/structure.type";
@@ -101,14 +101,6 @@ describe("ModificationDescription page integration", () => {
   });
 
   describe("pour un opérateur éditeur", () => {
-    beforeEach(() => {
-      vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
-    });
-
-    afterEach(() => {
-      vi.unstubAllEnvs();
-    });
-
     it("masque les contacts et ne les envoie pas", async () => {
       // GIVEN
       const structure = createStructure({ id: 77, type: StructureType.CADA });
