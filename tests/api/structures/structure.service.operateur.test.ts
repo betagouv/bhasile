@@ -105,11 +105,6 @@ describe("updateActualisationByOperateur", () => {
           expect.objectContaining({
             stepDefinition: expect.objectContaining({ slug: "01-places" }),
           }),
-          expect.objectContaining({
-            stepDefinition: expect.objectContaining({
-              slug: "02-documents-financiers",
-            }),
-          }),
         ],
       }),
     ]);

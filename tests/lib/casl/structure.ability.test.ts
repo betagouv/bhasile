@@ -41,7 +41,6 @@ const BLOCK_ACTIONS: StructureAction[] = [
   "updateDescription",
   "updateAdresses",
   "updateTypePlaces",
-  "updateDocumentsFinanciers",
 ];
 
 describe("Permissions : écriture opérateur", () => {
@@ -70,6 +69,16 @@ describe("Permissions : écriture opérateur", () => {
         canDoOnStructure(admin, action, ownStructure)
       )
     ).toBe(true);
+  });
+
+  it("refuse les documents financiers à un opérateur, même ADMIN", () => {
+    expect(
+      canDoOnStructure(
+        createOperateurUser(AccessRole.ADMIN),
+        "updateDocumentsFinanciers",
+        ownStructure
+      )
+    ).toBe(false);
   });
 
   it("refuse à un opérateur éditeur la modification générique d'une structure", () => {
@@ -112,7 +121,7 @@ describe("Permissions : écriture opérateur", () => {
     const agent = createDepartementalAgent(["29"]);
 
     expect(
-      BLOCK_ACTIONS.every((action) =>
+      [...BLOCK_ACTIONS, "updateDocumentsFinanciers" as const].every((action) =>
         canDoOnStructure(agent, action, otherOperateurStructure)
       )
     ).toBe(true);
@@ -128,7 +137,7 @@ describe("Permissions : canUpdateStructureFields", () => {
     vi.unstubAllEnvs();
   });
 
-  it("autorise un opérateur éditeur à modifier les champs de la description, des adresses, des places et des documents financiers", () => {
+  it("autorise un opérateur éditeur à modifier les champs de la description, des adresses et des places", () => {
     expect(
       canUpdateStructureFields(createOperateurUser(), ownStructure, [
         "public",
@@ -136,9 +145,16 @@ describe("Permissions : canUpdateStructureFields", () => {
         "antennes",
         "adresses",
         "structureTypologies",
-        "documentsFinanciers",
       ])
     ).toBe(true);
+  });
+
+  it("refuse les documents financiers", () => {
+    expect(
+      canUpdateStructureFields(createOperateurUser(), ownStructure, [
+        "documentsFinanciers",
+      ])
+    ).toBe(false);
   });
 
   it("refuse les contacts, qui donnent un droit de lecture à leurs emails", () => {
@@ -234,20 +250,11 @@ describe("Permissions : suppression d'un document financier par un opérateur", 
       operateur: null,
     }) as unknown as FileWithParents;
 
-  it("autorise un opérateur éditeur à supprimer un document financier de sa structure", () => {
+  it("refuse à un opérateur éditeur de supprimer un document financier de sa structure", () => {
     expect(
       canDeleteFile(
         createOperateurUser(),
         buildDocumentFinancierFile(ownStructure)
-      )
-    ).toBe(true);
-  });
-
-  it("refuse à un opérateur éditeur un document financier d'un autre opérateur", () => {
-    expect(
-      canDeleteFile(
-        createOperateurUser(),
-        buildDocumentFinancierFile(otherOperateurStructure)
       )
     ).toBe(false);
   });

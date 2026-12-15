@@ -140,7 +140,6 @@ export const OPERATEUR_STRUCTURE_ACTIONS = [
   "updateDescription",
   "updateAdresses",
   "updateTypePlaces",
-  "updateDocumentsFinanciers",
 ] as const;
 
 export const OPERATEUR_EDITABLE_FIELDS = [
@@ -153,11 +152,15 @@ export const OPERATEUR_EDITABLE_FIELDS = [
 ] as const satisfies readonly (keyof OperateurApiWrite)[];
 
 export type StructureAction =
-  "update" | "readAdresses" | (typeof OPERATEUR_STRUCTURE_ACTIONS)[number];
+  | "update"
+  | "readAdresses"
+  | "updateDocumentsFinanciers"
+  | (typeof OPERATEUR_STRUCTURE_ACTIONS)[number];
 
 const AGENT_STRUCTURE_ACTIONS: StructureAction[] = [
   "update",
   "readAdresses",
+  "updateDocumentsFinanciers",
   ...OPERATEUR_STRUCTURE_ACTIONS,
 ];
 
