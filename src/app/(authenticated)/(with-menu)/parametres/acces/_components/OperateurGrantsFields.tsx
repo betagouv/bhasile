@@ -32,6 +32,12 @@ export const OperateurGrantsFields = ({
       conflict={access.conflict}
       onPendingChange={access.setHasPendingGrant}
     />
+    {access.isNationalGrantSuggested && (
+      <p className="fr-message fr-message--info mt-4">
+        Ces accès couvrent toutes les structures de l’opérateur. Vérifiez qu’un
+        accès national ne conviendrait pas mieux.
+      </p>
+    )}
     {access.hasPendingGrant && (
       <p className="fr-message fr-message--info mt-4">
         Complétez ou retirez l’accès en cours avant d’enregistrer.

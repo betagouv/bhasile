@@ -4,7 +4,11 @@ import { GrantScope } from "@/generated/prisma/enums";
 import { operateurGrantApiSchema } from "@/schemas/api/operateur-user.schema";
 import { ZoneOption } from "@/types/agent.type";
 import { OperateurGrantApiRead } from "@/types/operateur-user.type";
-import { buildGrantZoneResolver, findGrantConflict } from "@/utils/grant.util";
+import {
+  buildGrantZoneResolver,
+  findGrantConflict,
+  shouldSuggestNationalGrant,
+} from "@/utils/grant.util";
 
 import { useOperateurStructures } from "./useOperateurStructures";
 
@@ -20,9 +24,12 @@ export const useOperateurAccess = (
     useState(false);
   const lastOperateurId = useRef(initial.operateur.id);
   const structures = useOperateurStructures(operateur.id);
-  const conflict = findGrantConflict(
+  const zoneResolver = buildGrantZoneResolver(zones, structures);
+  const conflict = findGrantConflict(grants, zoneResolver);
+  const isNationalGrantSuggested = shouldSuggestNationalGrant(
     grants,
-    buildGrantZoneResolver(zones, structures)
+    structures.map(({ id }) => id),
+    zoneResolver
   );
 
   useEffect(() => {
@@ -57,6 +64,7 @@ export const useOperateurAccess = (
     setGrants,
     structures,
     conflict,
+    isNationalGrantSuggested,
     hasPendingGrant,
     setHasPendingGrant,
     hasRemovedStructureGrants,

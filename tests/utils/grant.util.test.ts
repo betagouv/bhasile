@@ -5,6 +5,7 @@ import {
   findGrantConflict,
   formatGrantTargets,
   formatRoles,
+  shouldSuggestNationalGrant,
 } from "@/utils/grant.util";
 
 const zones = {
@@ -56,6 +57,32 @@ describe("findGrantConflict", () => {
     expect(
       findGrantConflict([finistere("LECTEUR"), finistere("ADMIN")], zones)
     ).toEqual({ index: 0, message: "Deux accès portent sur la même cible." });
+  });
+});
+
+describe("shouldSuggestNationalGrant", () => {
+  it.each([
+    ["une région", [bretagne("LECTEUR")]],
+    ["un département", [finistere("ADMIN")]],
+    ["une structure", [structure("EDITEUR")]],
+  ])(
+    "suggère le national quand %s couvre toutes les structures",
+    (_, grants) => {
+      expect(shouldSuggestNationalGrant(grants, [7], zones)).toBe(true);
+    }
+  );
+
+  it.each([
+    [
+      "un accès national existe",
+      [{ scope: "NATIONAL", role: "ADMIN" } as const],
+      [7],
+    ],
+    ["une structure reste hors zone", [finistere("ADMIN")], [7, 8]],
+    ["l’opérateur n’a aucune structure", [finistere("ADMIN")], []],
+    ["aucun accès n’est donné", [], [7]],
+  ])("ne suggère rien quand %s", (_, grants, structureIds) => {
+    expect(shouldSuggestNationalGrant(grants, structureIds, zones)).toBe(false);
   });
 });
 
