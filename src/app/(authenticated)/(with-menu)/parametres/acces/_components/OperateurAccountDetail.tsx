@@ -7,10 +7,11 @@ import { useSaveMutation } from "@/app/hooks/useSaveMutation";
 import { useFetchState } from "@/contexts/FetchStateContext";
 import { useOperateurAccess } from "@/hooks/useOperateurAccess";
 import { useOperateurUsers } from "@/hooks/useOperateurUsers";
+import { NO_GRANT_ERROR } from "@/schemas/api/operateur-user.schema";
 import { ZoneOption } from "@/types/agent.type";
 import { FetchState } from "@/types/fetch-state.type";
 import { OperateurUserApiRead } from "@/types/operateur-user.type";
-import { getGrantTargetKey } from "@/utils/grant.util";
+import { canRevertToContact, getGrantTargetKey } from "@/utils/grant.util";
 
 import { AccountAccessSection } from "./AccountAccessSection";
 import { AccountInfoSection } from "./AccountInfoSection";
@@ -25,10 +26,10 @@ export const OperateurAccountDetail = ({
   const { mutate: save } = useSaveMutation(SAVE_KEY, updateOperateurUserAccess);
   const access = useOperateurAccess(
     { operateur: operateurUser.operateur, grants: operateurUser.grants },
-    zones
+    zones,
+    canRevertToContact(operateurUser)
   );
   const isSaving = getFetchState(SAVE_KEY) === FetchState.LOADING;
-  const apiAccess = access.toApiAccess();
 
   return (
     <>
@@ -42,17 +43,20 @@ export const OperateurAccountDetail = ({
         }
         canSave={!isSaving && access.canSave}
         onSave={() =>
-          apiAccess &&
-          save(operateurUser.id, { status: "ACTIVATED", ...apiAccess })
+          save(operateurUser.id, {
+            status: "ACTIVATED",
+            ...access.toApiAccess(),
+          })
         }
       >
         <h3 className="fr-h6 text-title-blue-france">Gestion des accès</h3>
         <OperateurGrantsFields
           access={access}
           zones={zones}
+          contactGrants={operateurUser.contactGrants}
           error={
-            access.grants.length === 0
-              ? "Au moins un accès est requis"
+            access.grants.length === 0 && !canRevertToContact(operateurUser)
+              ? NO_GRANT_ERROR
               : undefined
           }
         />

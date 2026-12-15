@@ -16,7 +16,9 @@ export const operateurGrantApiSchema = z.discriminatedUnion("scope", [
   z.object({
     scope: z.literal(GrantScope.DEPARTEMENT),
     role,
-    departementNumero: z.string().min(1, { error: "Le département est requis" }),
+    departementNumero: z
+      .string()
+      .min(1, { error: "Le département est requis" }),
   }),
   z.object({
     scope: z.literal(GrantScope.STRUCTURE),
@@ -30,14 +32,18 @@ export const operateurGrantApiSchema = z.discriminatedUnion("scope", [
 
 export type OperateurGrantApiWrite = z.infer<typeof operateurGrantApiSchema>;
 
+export const NO_GRANT_ERROR = "Au moins un accès est requis";
+
+export const NO_OPERATEUR_ERROR = "L’opérateur est requis";
+
 const operateurIdSchema = z
-  .number({ error: "L’opérateur est requis" })
+  .number({ error: NO_OPERATEUR_ERROR })
   .int()
-  .positive({ error: "L’opérateur est requis" });
+  .positive({ error: NO_OPERATEUR_ERROR });
 
 const grantsSchema = z
   .array(operateurGrantApiSchema)
-  .min(1, { error: "Au moins un accès est requis" });
+  .min(1, { error: NO_GRANT_ERROR });
 
 export const operateurUserApiCreateSchema = z.object({
   email: accountEmailSchema,
@@ -52,8 +58,8 @@ export type OperateurUserApiCreate = z.infer<
 export const operateurUserApiUpdateSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("ACTIVATED"),
-    operateurId: operateurIdSchema,
-    grants: grantsSchema,
+    operateurId: operateurIdSchema.optional(),
+    grants: z.array(operateurGrantApiSchema),
   }),
   z.object({ status: z.literal("DEACTIVATED") }),
 ]);

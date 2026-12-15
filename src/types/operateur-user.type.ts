@@ -13,6 +13,7 @@ export type OperateurUserApiRead = {
   status: AccountStatus;
   operateur: { id: number; name: string };
   grants: OperateurGrantApiRead[];
+  contactGrants: OperateurGrantApiRead[];
   departementNumeros: string[] | null;
   lastConnection: string | null;
 };

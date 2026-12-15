@@ -39,7 +39,14 @@ const buildStructure = (
   id: number,
   structureVersions: ReturnType<typeof buildVersion>[],
   forms = finalisedForms
-) => ({ id, codeBhasile: `PAR-${id}`, forms, structureVersions });
+) => ({
+  id,
+  codeBhasile: `PAR-${id}`,
+  departementAdministratif: "75",
+  operateur: { id: 4, name: "Adoma" },
+  forms,
+  structureVersions,
+});
 
 const contact = "contact@coallia.org";
 
@@ -108,9 +115,16 @@ describe("contact.service", () => {
         "lea@adoma.fr",
       ]);
 
-      expect(Object.fromEntries(structures)).toEqual({
-        "jules@adoma.fr": ["PAR-1 – CADA", "PAR-2"],
-        "lea@adoma.fr": ["PAR-1 – CADA"],
+      expect(
+        Object.fromEntries(
+          [...structures].map(([email, list]) => [
+            email,
+            list.map(({ codeBhasile }) => codeBhasile),
+          ])
+        )
+      ).toEqual({
+        "jules@adoma.fr": ["PAR-1", "PAR-2"],
+        "lea@adoma.fr": ["PAR-1"],
       });
     });
   });

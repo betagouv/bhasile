@@ -39,7 +39,7 @@ export const OperateurAccountCreateForm = ({
     event.preventDefault();
     const parsed = operateurUserApiCreateSchema.safeParse({
       email,
-      ...(access.toApiAccess() ?? { operateurId: undefined, grants: [] }),
+      ...access.toApiAccess(),
     });
     if (!parsed.success) {
       setErrors(toErrors(parsed.error.issues));

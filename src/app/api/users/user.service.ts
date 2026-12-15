@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
 import { createAgentAccessEvent } from "@/app/api/user-actions/user-action.service";
 import { DomainError } from "@/app/utils/domain-error.util";
@@ -5,16 +7,16 @@ import { paginateWithTotal, sortRows } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import {
+  AttachableAccount,
+  PendingAccountApiRead,
   PendingAccountsList,
   PendingAccountsQuery,
-  UnassignedAccountStatus,
 } from "@/types/pending-account.type";
 import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";
 
 import {
-  countPendingAccounts,
   deactivateUser,
-  findPendingAccounts,
+  findUnassignedAccounts,
   findUnassignedPendingAccountById,
   findUserAccountByEmail,
   upsertUser,
@@ -39,7 +41,7 @@ export const createOrUpdateUser = async ({
 
 export const getAttachableAccount = async (
   email: string
-): Promise<{ id: number; status: UnassignedAccountStatus } | null> => {
+): Promise<AttachableAccount | null> => {
   const account = await findUserAccountByEmail(email);
   if (!account) {
     return null;
@@ -51,7 +53,10 @@ export const getAttachableAccount = async (
       409
     );
   }
-  return { id: account.id, status };
+  const isContact =
+    status === "PENDING" &&
+    (await getContactStructuresByEmail([email])).size > 0;
+  return { id: account.id, status: isContact ? "CONTACT" : status };
 };
 
 export const refusePendingAccount = async (
@@ -77,18 +82,9 @@ export const getPendingAccountsList = async ({
   column,
   direction,
 }: PendingAccountsQuery): Promise<PendingAccountsList> => {
-  const accounts = await findPendingAccounts();
-  const contactStructures = await getContactStructuresByEmail(
-    accounts.map(({ email }) => email)
+  const matchingAccounts = (await getUnqualifiedAccounts()).filter((account) =>
+    matchesAccountSearch(account, search)
   );
-  const matchingAccounts = accounts
-    .map((account) =>
-      toPendingAccountApiRead(
-        account,
-        contactStructures.get(account.email) ?? []
-      )
-    )
-    .filter((account) => matchesAccountSearch(account, search));
   const sorted = sortRows(
     matchingAccounts.filter((account) => !status || account.status === status),
     (account) =>
@@ -109,7 +105,21 @@ export const getPendingAccountsList = async ({
   };
 };
 
-export const countPending = countPendingAccounts;
+export const countPending = async (): Promise<number> =>
+  (await getUnqualifiedAccounts()).filter(({ status }) => status === "PENDING")
+    .length;
+
+const getUnqualifiedAccounts = cache(
+  async (): Promise<PendingAccountApiRead[]> => {
+    const accounts = await findUnassignedAccounts();
+    const contactStructures = await getContactStructuresByEmail(
+      accounts.map(({ email }) => email)
+    );
+    return accounts
+      .filter(({ email }) => !contactStructures.has(email))
+      .map(toPendingAccountApiRead);
+  }
+);
 
 type CreateOrUpdateUserArgs = {
   name: string;

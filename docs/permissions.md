@@ -28,7 +28,7 @@ Plusieurs périmètres peuvent couvrir la même zone.
 - **Opérateur** : binômes « rôle × zone » attribués un à un, limités à son opérateur, plus ses droits de contact (\*). Il lit les structures finalisées et les CPOM de son opérateur ; certains champs lui sont masqués, et les RMU ne lui sont pas montrés (voir plus bas). Un binôme `EDITEUR` ou `ADMIN` lui ouvre en plus une partie de l'écriture sur ces structures, derrière le flag `NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS` (voir « Écriture opérateur »).
 - **Activé sans périmètre ni opérateur** : droits de contact seulement (\*).
 
-(\*) Droits de contact : un user non-agent qui figure comme contact (même email) dans la version affichée d'une structure finalisée lit cette structure, sans validation préalable. Avant la finalisation, les contacts n'ont été saisis que par l'opérateur et ne donnent rien. Seulement si `CONTACT_ACCESS_ENABLED=true`.
+(\*) Droits de contact : un user non-agent qui figure comme contact (même email) dans la version affichée d'une structure finalisée lit cette structure, sans validation préalable. Avant la finalisation, les contacts n'ont été saisis que par l'opérateur et ne donnent rien.
 
 À noter pour les **emails** : users et contacts écrits sans espaces et en minuscules (`normalizeEmail`, `contactApiSchema`), puis comparés tels quels.
 
@@ -119,10 +119,6 @@ Le layout `(with-menu)` demande au plus deux structures et deux CPOM lisibles (`
 
 Le menu est calculé au chargement de la page : une structure finalisée ou un binôme ajouté n'y apparaît qu'au chargement suivant. Le tableau de bord et la liste des opérateurs n'ont pas d'API, leurs pages appellent les services directement.
 
-## Avant d'activer les contacts
-
-`CONTACT_ACCESS_ENABLED=true` ouvre l'application à des non-agents, sans validation préalable. Ouverture prévue après #1742, qui limite ce qu'un non-agent voit sur la fiche structure et ferme aux non-agents les pages réservées aux agents et l'API des statistiques. Avant, fermer aussi ce qui reste ouvert à toute session : fichiers et suggestions d'opérateurs.
-
 ## Reprise et mise en prod
 
 Mise en prod du basculement :
@@ -137,10 +133,11 @@ Un superadmin gère les comptes dans **Paramètres → Gérer les comptes et acc
 
 - **Périmètre** : départemental ou régional, un binôme `ADMIN` sur sa zone, nom unique (« DDETS Finistère »). Deux périmètres peuvent couvrir la même zone : c'est signalé, pas interdit.
 - **Agent** : toujours rattaché à un périmètre, à la validation comme à la réactivation.
-- **Opérateur** : un opérateur et ses binômes. Un binôme déjà couvert par un droit égal ou supérieur sur une zone plus large est refusé, il n'ajouterait rien.
-- **En attente** : tout user connecté sans accès. Avec un périmètre ou un opérateur, c'est une demande, validée ou refusée sur sa fiche ; sans, il est affecté comme agent ou opérateur. Un contact de structure garde ses droits de contact tant qu'il n'est pas refusé.
-- **Refuser ou désactiver** : même effet (`isActivated = false`, `deactivatedAt`). Rien n'est supprimé : l'historique reste rattaché, le périmètre ou l'opérateur est conservé pour une réactivation, et un utilisateur refusé reste affectable.
-- **Ajout par email** : compte créé activé, droits dès la première connexion. Un utilisateur en attente ou refusé est rattaché plutôt que dupliqué (`getAttachableAccount`) ; tout autre compte existant est refusé (409).
+- **Opérateur** : un opérateur et ses binômes. Un binôme déjà couvert par un droit égal ou supérieur sur une zone plus large est refusé, il n'ajouterait rien. Une demande (opérateur choisi, compte non activé) se valide ou se refuse sur sa fiche, comme une demande agent.
+- **Contact** : un user connecté sans opérateur ni périmètre, contact d'une structure (\*), est listé parmi les opérateurs avec le statut « Contact ». Ses droits de contact sont affichés, non modifiables ; lui ajouter un accès en fait un compte opérateur, rattaché par défaut à l'opérateur de ses structures ; lui retirer tous ses accès le refait simple contact. Désactivé, il n'a plus accès à rien.
+- **À affecter** : les users connectés sans aucun accès, ni demande ni contact. Ils sont affectés comme agent ou opérateur, ou désactivés. Un formulaire de demande d'accès remplacera la page d'attente actuelle.
+- **Désactiver** : `isActivated = false`, `deactivatedAt`. Rien n'est supprimé : l'historique reste rattaché, le périmètre ou l'opérateur est conservé pour une réactivation, et un utilisateur désactivé reste affectable.
+- **Ajout par email** : compte créé activé, droits dès la première connexion. Un utilisateur sans accès, en attente ou désactivé, est rattaché plutôt que dupliqué (`getAttachableAccount`) ; tout autre compte existant est refusé (409).
 - **Traçabilité** : chaque changement d'accès est tracé dans `UserAction` (`AGENT_ACCESS` ou `OPERATEUR_ACCESS`, `details` : `targetUserId`, `from`, `to`), chaque création de périmètre aussi (`PERIMETER_CREATION`, `details` : `perimeterId`, `name`).
 
 ## Reste à faire
@@ -156,6 +153,7 @@ Un superadmin gère les comptes dans **Paramètres → Gérer les comptes et acc
    - authentification via ProConnect, seul accès depuis la suppression du formulaire opérateur par mot de passe ;
    - initialisation des structures sans formulaire de finalisation ni transformation `CREATION` (36 au 27/11/2026, hors PRAHDA et NH) : invisibles et `A_INITIALISER` depuis la suppression du formulaire opérateur, il faut un point d'entrée qui crée leur formulaire de finalisation ;
    - fiche opérateur (#1742), écriture comprise pour les binômes nationaux ;
+   - suggestions d'opérateurs (`/api/operateurs/suggestions`) ouvertes à toute session, contacts compris : à revoir si les noms d'opérateurs deviennent sensibles ;
    - tableau de bord opérateur (annonces ciblées, actualisations, anomalies) ;
    - filtrage des anomalies par champ éditable (`targetFields`) une fois la matrice opérateur stabilisée ;
 3. **Périmètres en écriture seule** (`EDITEUR`), si le besoin se présente : un binôme `EDITEUR` sur le périmètre suffit.

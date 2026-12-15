@@ -14,7 +14,12 @@ import { OPERATEUR_ACCESS_PAGE } from "@/lib/casl/pages";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { ListColumn } from "@/types/ListColumn";
 import { OperateurUsersQuery } from "@/types/operateur-user.type";
-import { formatGrantTargets, formatRoles } from "@/utils/grant.util";
+import { ACCOUNT_STATUS_LABELS } from "@/utils/agent.util";
+import {
+  formatGrantTargets,
+  formatRoles,
+  getAllGrants,
+} from "@/utils/grant.util";
 
 import { AccountRow } from "../_components/AccountRow";
 import { AccountsList } from "../_components/AccountsList";
@@ -43,6 +48,7 @@ export default async function AccesOperateurs({
       pendingCount={pendingCount}
       status={query.status}
       statusCounts={statusCounts}
+      statusLabels={ACCOUNT_STATUS_LABELS}
       totalAccounts={totalOperateurUsers}
       columns={COLUMNS}
       subTabs={<OperateurAccountTabs />}
@@ -54,8 +60,8 @@ export default async function AccesOperateurs({
           href={`${OPERATEUR_ACCESS_PAGE}/${operateurUser.id}`}
           cells={[
             operateurUser.operateur.name,
-            formatRoles(operateurUser.grants),
-            formatGrantTargets(operateurUser.grants),
+            formatRoles(getAllGrants(operateurUser)),
+            formatGrantTargets(getAllGrants(operateurUser)),
           ]}
         />
       ))}

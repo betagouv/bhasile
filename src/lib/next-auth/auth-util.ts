@@ -52,6 +52,4 @@ export const getPermissionsFromSession = async (
 };
 
 const getContactGrants = async (email: string): Promise<SessionGrant[]> =>
-  process.env.CONTACT_ACCESS_ENABLED === "true"
-    ? (await getContactStructureIds(email)).map(toContactGrant)
-    : [];
+  (await getContactStructureIds(email)).map(toContactGrant);

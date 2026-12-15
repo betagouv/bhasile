@@ -6,8 +6,6 @@ export type PendingAccountApiRead = {
   email: string;
   name: string | null;
   status: AccountStatus;
-  request: AccessRequest | null;
-  contactStructures: string[];
   lastConnection: string | null;
 };
 
@@ -25,9 +23,12 @@ export type PendingAccountsList = {
   statusCounts: Record<AccountStatus, number>;
 };
 
-export type AccessRequest = {
-  kind: "agent" | "operateur";
-  targetName: string;
+export type AttachableAccount = {
+  id: number;
+  status: UnassignedAccountStatus | "CONTACT";
 };
 
-export type UnassignedAccountStatus = Exclude<AccountStatus, "ACTIVATED">;
+export type UnassignedAccountStatus = Exclude<
+  AccountStatus,
+  "ACTIVATED" | "CONTACT"
+>;

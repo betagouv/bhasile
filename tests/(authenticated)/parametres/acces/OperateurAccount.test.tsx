@@ -46,6 +46,7 @@ const operateurUser: OperateurUserApiRead = {
       targetName: "Paris",
     },
   ],
+  contactGrants: [],
   departementNumeros: ["75"],
   lastConnection: null,
 };
@@ -80,10 +81,13 @@ describe("comptes opérateur", () => {
   });
 
   describe("fiche", () => {
-    const renderDetail = () =>
+    const renderDetail = (overrides: Partial<OperateurUserApiRead> = {}) =>
       render(
         <FetchStateProvider>
-          <OperateurAccountDetail operateurUser={operateurUser} zones={zones} />
+          <OperateurAccountDetail
+            operateurUser={{ ...operateurUser, ...overrides }}
+            zones={zones}
+          />
         </FetchStateProvider>
       );
 
@@ -108,6 +112,127 @@ describe("comptes opérateur", () => {
         grants: [
           { scope: "DEPARTEMENT", role: "EDITEUR", departementNumero: "75" },
         ],
+      });
+    });
+
+    it("montre les structures d'un contact sans les rendre modifiables, et en fait un compte opérateur à l'ajout d'un accès", async () => {
+      const user = userEvent.setup();
+      renderDetail({
+        status: "CONTACT",
+        grants: [],
+        contactGrants: [
+          {
+            scope: "STRUCTURE",
+            role: "LECTEUR",
+            structureId: 7,
+            targetName: "PAR-0123",
+          },
+        ],
+      });
+
+      expect(screen.getByText("PAR-0123")).toBeInTheDocument();
+      expect(
+        screen.getByText("En tant que contact de la structure")
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByLabelText("Permission sur PAR-0123")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Au moins un accès est requis")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Enregistrer les accès" })
+      ).not.toBeInTheDocument();
+
+      await addGrant(user, "DEPARTEMENT", "75", "LECTEUR");
+      await user.click(
+        screen.getByRole("button", { name: "Enregistrer les accès" })
+      );
+
+      await expectJsonRequest("/api/operateur-users/30", "PUT", {
+        status: "ACTIVATED",
+        operateurId: 4,
+        grants: [
+          { scope: "DEPARTEMENT", role: "LECTEUR", departementNumero: "75" },
+        ],
+      });
+    });
+
+    it("refait simple contact un opérateur contact privé de tous ses accès", async () => {
+      const user = userEvent.setup();
+      renderDetail({
+        contactGrants: [
+          {
+            scope: "STRUCTURE",
+            role: "LECTEUR",
+            structureId: 7,
+            targetName: "PAR-0123",
+          },
+        ],
+      });
+
+      await user.click(
+        screen.getByRole("button", { name: "Retirer cet accès" })
+      );
+      expect(
+        screen.queryByText("Au moins un accès est requis")
+      ).not.toBeInTheDocument();
+      await user.click(
+        screen.getByRole("button", { name: "Enregistrer les accès" })
+      );
+
+      await expectJsonRequest("/api/operateur-users/30", "PUT", {
+        status: "ACTIVATED",
+        operateurId: 4,
+        grants: [],
+      });
+    });
+
+    it("ne valide pas sans accès la demande opérateur d'un contact", () => {
+      renderDetail({
+        status: "PENDING",
+        grants: [],
+        contactGrants: [
+          {
+            scope: "STRUCTURE",
+            role: "LECTEUR",
+            structureId: 7,
+            targetName: "PAR-0123",
+          },
+        ],
+      });
+
+      expect(
+        screen.getByText("Au moins un accès est requis")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Valider le compte" })
+      ).toBeDisabled();
+    });
+
+    it("réactive un contact désactivé sans lui ajouter d'accès", async () => {
+      const user = userEvent.setup();
+      renderDetail({
+        status: "DEACTIVATED",
+        grants: [],
+        contactGrants: [
+          {
+            scope: "STRUCTURE",
+            role: "LECTEUR",
+            structureId: 7,
+            targetName: "PAR-0123",
+          },
+        ],
+      });
+
+      await user.click(
+        screen.getByRole("button", { name: "Réactiver le compte" })
+      );
+
+      await expectJsonRequest("/api/operateur-users/30", "PUT", {
+        status: "ACTIVATED",
+        operateurId: 4,
+        grants: [],
       });
     });
 
