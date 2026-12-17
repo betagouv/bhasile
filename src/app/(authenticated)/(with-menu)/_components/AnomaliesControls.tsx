@@ -9,6 +9,7 @@ import { AnomalieGroupBy } from "@/types/dashboard.type";
 export const AnomaliesControls = ({
   groupBy,
   shouldShowIgnored,
+  canChooseGroup,
 }: Props): ReactElement => {
   const { isPending, setParams } = useDashboardParams();
 
@@ -33,7 +34,8 @@ export const AnomaliesControls = ({
         {shouldShowIgnored ? "Masquer" : "Voir"} les anomalies ignorées
       </button>
 
-      <Select
+      {canChooseGroup && (
+        <Select
         label="Groupé par"
         nativeSelectProps={{
           value: groupBy,
@@ -50,7 +52,8 @@ export const AnomaliesControls = ({
             {option.label}
           </option>
         ))}
-      </Select>
+        </Select>
+      )}
     </div>
   );
 };
@@ -63,4 +66,5 @@ const ANOMALIE_GROUP_BY_OPTIONS: { value: AnomalieGroupBy; label: string }[] = [
 type Props = {
   groupBy: AnomalieGroupBy;
   shouldShowIgnored: boolean;
+  canChooseGroup: boolean;
 };

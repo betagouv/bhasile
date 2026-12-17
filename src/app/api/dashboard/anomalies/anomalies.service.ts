@@ -2,6 +2,7 @@ import { resolveFilters } from "@/app/api/filters/filters.service";
 import { paginateWithTotal } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
 import { MIDDLE_PAGE_SIZE } from "@/constants";
+import { getReadableStructureWhere } from "@/lib/casl";
 import { AnomalieGroupBy, AnomalieGroupNode } from "@/types/dashboard.type";
 import { Filters } from "@/types/filters.type";
 import { SessionUser } from "@/types/global";
@@ -31,7 +32,9 @@ export const getDashboardAnomalies = async (
     return { activeCount: 0, totalNodes: 0, nodes: [] };
   }
 
-  const structures = await findAnomalieStructures();
+  const structures = await findAnomalieStructures(
+    getReadableStructureWhere(user)
+  );
 
   const anomalies = buildDashboardAnomalies(structures, {
     user,

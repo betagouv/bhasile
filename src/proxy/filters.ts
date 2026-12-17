@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { FILTERS_COOKIE } from "../constants";
+import { isOperateurDashboardUser } from "../lib/casl/dashboard.ability";
 import { FILTER_KEYS } from "../types/filters.type";
+import { SessionUser } from "../types/global";
 import { pickFilters } from "../utils/filters.util";
 
 export const filtersPages = [
@@ -14,6 +16,9 @@ export const filtersPages = [
   "/parametres/acces",
   "/parametres/acces/operateurs",
 ];
+
+export const usesFilters = (user: SessionUser, pathname: string): boolean =>
+  !(pathname === "/" && isOperateurDashboardUser(user));
 
 export const filtersProxy = (request: NextRequest): NextResponse => {
   const { pathname, searchParams } = request.nextUrl;

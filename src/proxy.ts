@@ -10,7 +10,7 @@ import {
   protectedPages,
   publicApiRoutes,
 } from "./proxy/auth-config";
-import { filtersProxy } from "./proxy/filters";
+import { filtersProxy, usesFilters } from "./proxy/filters";
 import { SessionUser } from "./types/global";
 import { matchesPath } from "./utils/path.util";
 
@@ -39,6 +39,10 @@ const protectPage = async (request: NextRequest): Promise<NextResponse> => {
     if (!canAccessPage(user, pathname)) {
       const target = pathname === "/" ? "/structures" : "/404";
       return NextResponse.redirect(new URL(target, request.url));
+    }
+
+    if (!usesFilters(user, pathname)) {
+      return NextResponse.next();
     }
   }
 

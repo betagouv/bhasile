@@ -3,32 +3,35 @@ import {
   AnnouncementApiRead,
   AnnouncementApiWrite,
 } from "@/schemas/api/announcement.schema";
+import { SessionPermissions } from "@/types/global";
 
 import {
   createAnnouncement,
   deleteAnnouncement,
   findAnnouncement,
   findAnnouncements,
+  findAnnouncementsForAudiences,
   updateAnnouncement,
 } from "./announcement.repository";
 import {
   announcementNotFound,
+  getAnnouncementAudiences,
   getAnnouncementStatus,
 } from "./announcement.util";
 
-export const getAnnouncements = async (): Promise<AnnouncementApiRead[]> => {
-  const now = getNow();
-  const announcements = await findAnnouncements();
+export const getAnnouncements = async (): Promise<AnnouncementApiRead[]> =>
+  withStatus(await findAnnouncements());
 
-  return announcements.map((announcement) => ({
-    ...announcement,
-    status: getAnnouncementStatus(announcement, now),
-  }));
+export const getActiveAnnouncements = async (
+  user: SessionPermissions | undefined
+): Promise<AnnouncementApiRead[]> => {
+  const announcements = await findAnnouncementsForAudiences(
+    getAnnouncementAudiences(user)
+  );
+  return withStatus(announcements).filter(
+    ({ status }) => status === "EN_COURS"
+  );
 };
-
-export const getActiveAnnouncements = async (): Promise<
-  AnnouncementApiRead[]
-> => (await getAnnouncements()).filter(({ status }) => status === "EN_COURS");
 
 export const addAnnouncement = async (
   input: AnnouncementApiWrite
@@ -47,6 +50,16 @@ export const editAnnouncement = async (
 export const removeAnnouncement = async (id: number): Promise<void> => {
   await assertAnnouncementExists(id);
   await deleteAnnouncement(id);
+};
+
+const withStatus = (
+  announcements: Omit<AnnouncementApiRead, "status">[]
+): AnnouncementApiRead[] => {
+  const now = getNow();
+  return announcements.map((announcement) => ({
+    ...announcement,
+    status: getAnnouncementStatus(announcement, now),
+  }));
 };
 
 const assertAnnouncementExists = async (id: number): Promise<void> => {

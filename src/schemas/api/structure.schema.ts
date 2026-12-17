@@ -129,15 +129,6 @@ export const structureByOperateurUpdateApiSchema =
     ...toPickMask(OPERATEUR_UPDATABLE_STRUCTURE_FIELDS),
   });
 
-export const structureByOperateurActualisationApiSchema =
-  partialStructureBaseApiSchema
-    .pick({
-      id: true,
-      structureTypologies: true,
-      documentsFinanciers: true,
-    })
-    .extend({ forms: z.array(formApiSchema).optional() });
-
 export const structureApiSchema = structureBaseApiSchema.and(
   remainingStructureAgentUpdateApiSchema.extend({
     id: z.number(),
@@ -156,10 +147,6 @@ export type StructureAgentUpdateApiClient = z.input<
 
 export type StructureByOperateurUpdateApiType = z.infer<
   typeof structureByOperateurUpdateApiSchema
->;
-
-export type StructureByOperateurActualisationApiType = z.infer<
-  typeof structureByOperateurActualisationApiSchema
 >;
 
 export type StructureApiWrite = z.infer<typeof structureApiSchema>;

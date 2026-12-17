@@ -199,6 +199,12 @@ describe("Permissions : getStructurePageAction", () => {
     ).toBe("update");
   });
 
+  it("réserve aux agents l'étape des places de l'actualisation", () => {
+    expect(getStructurePageAction("actualisation", "01-places")).toBe(
+      "update"
+    );
+  });
+
   it("réserve aux agents les étapes de finalisation, même homonymes d'une étape d'actualisation ouverte", () => {
     expect(
       getStructurePageAction("finalisation", "02-documents-financiers")

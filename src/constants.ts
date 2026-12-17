@@ -1,4 +1,8 @@
-import type { AuthorLevel, Visibility } from "./generated/prisma/enums";
+import type {
+  AnnouncementAudience,
+  AuthorLevel,
+  Visibility,
+} from "./generated/prisma/enums";
 import { Departement, Region } from "./types/departement.type";
 
 export type LatLngTuple = [number, number];
@@ -134,6 +138,15 @@ export const AUTHOR_LEVEL_LABELS: Record<AuthorLevel, string> = {
 export const VISIBILITY_LABELS: Record<Visibility, string> = {
   SHARED: "Tout le monde",
   AGENTS: "Services de l’État seulement",
+};
+
+export const ANNOUNCEMENT_AUDIENCE_LABELS: Record<
+  AnnouncementAudience,
+  string
+> = {
+  AGENTS: "Agents",
+  OPERATEURS: "Opérateurs",
+  TOUS: "Tous",
 };
 
 export const MODELE_DIFFUS_LINK = "/adresses-diffus.xlsx";

@@ -1,4 +1,8 @@
 import { createAnnouncementValues } from "tests/test-utils/factories/announcement.factory";
+import {
+  createNationalAgent,
+  createOperateurUser,
+} from "tests/test-utils/factories/session-user.factory";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -6,15 +10,19 @@ import {
   getActiveAnnouncements,
   removeAnnouncement,
 } from "@/app/api/announcements/announcement.service";
+import { AnnouncementAudience } from "@/generated/prisma/enums";
 
 const mockFindAnnouncement = vi.fn();
 const mockFindAnnouncements = vi.fn();
+const mockFindAnnouncementsForAudiences = vi.fn();
 const mockUpdateAnnouncement = vi.fn();
 const mockDeleteAnnouncement = vi.fn();
 
 vi.mock("@/app/api/announcements/announcement.repository", () => ({
   findAnnouncement: (...args: unknown[]) => mockFindAnnouncement(...args),
   findAnnouncements: (...args: unknown[]) => mockFindAnnouncements(...args),
+  findAnnouncementsForAudiences: (...args: unknown[]) =>
+    mockFindAnnouncementsForAudiences(...args),
   updateAnnouncement: (...args: unknown[]) => mockUpdateAnnouncement(...args),
   deleteAnnouncement: (...args: unknown[]) => mockDeleteAnnouncement(...args),
 }));
@@ -44,7 +52,7 @@ describe("announcement.service", () => {
 
   it("ne garde que les annonces en cours pour le tableau de bord", async () => {
     vi.stubEnv("NEXT_PUBLIC_EMULATED_NOW", "2026-12-07T08:00:00.000Z");
-    mockFindAnnouncements.mockResolvedValue([
+    mockFindAnnouncementsForAudiences.mockResolvedValue([
       {
         id: 1,
         content: "En cours",
@@ -59,8 +67,25 @@ describe("announcement.service", () => {
       },
     ]);
 
-    expect(await getActiveAnnouncements()).toEqual([
+    expect(await getActiveAnnouncements(createNationalAgent())).toEqual([
       expect.objectContaining({ id: 1, status: "EN_COURS" }),
     ]);
   });
+
+  it.each([
+    ["un agent", createNationalAgent(), AnnouncementAudience.AGENTS],
+    ["un opérateur", createOperateurUser(), AnnouncementAudience.OPERATEURS],
+  ])(
+    "ne cherche que les annonces destinées à %s ou à tous",
+    async (_, user, audience) => {
+      mockFindAnnouncementsForAudiences.mockResolvedValue([]);
+
+      await getActiveAnnouncements(user);
+
+      expect(mockFindAnnouncementsForAudiences).toHaveBeenCalledWith([
+        audience,
+        AnnouncementAudience.TOUS,
+      ]);
+    }
+  );
 });

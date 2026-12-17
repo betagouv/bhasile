@@ -17,16 +17,7 @@ const operateurEditeur = createSessionUser({
 });
 
 describe("ActualisationTabs", () => {
-  it("rend cliquables à un opérateur éditeur les étapes qui lui sont ouvertes", () => {
-    renderTabs(operateurEditeur);
-
-    expect(getTabLink("Places")).toHaveAttribute(
-      "href",
-      "/structures/42/actualisation/2026/01-places"
-    );
-  });
-
-  it.each(["Documents", "Analyse", "Actes"])(
+  it.each(["Places", "Documents", "Analyse", "Actes"])(
     "grise pour un opérateur éditeur l'étape %s",
     (title) => {
       renderTabs(operateurEditeur);

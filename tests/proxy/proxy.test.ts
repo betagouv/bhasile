@@ -9,6 +9,8 @@ import {
 } from "tests/test-utils/factories/session-user.factory";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { FILTERS_COOKIE } from "@/constants";
+import { AccessRole } from "@/generated/prisma/enums";
 import { config, proxy } from "@/proxy";
 import {
   pendingAccessPage,
@@ -84,12 +86,30 @@ describe("proxy", () => {
     expect(response.status).toBe(200);
   });
 
-  it("redirige un utilisateur opérateur du tableau de bord vers les structures", async () => {
+  it("ouvre le tableau de bord à un opérateur sans y reporter les filtres mémorisés", async () => {
     mockGetServerSession.mockResolvedValue({
       user: createSessionUser({
         operateurId: 42,
         isAgent: false,
         grants: [createSessionGrant({ isNational: true })],
+      }),
+    });
+
+    const response = await proxy(
+      new NextRequest("http://localhost/", {
+        headers: { cookie: `${FILTERS_COOKIE}=departements%3D75` },
+      })
+    );
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.cookies.get(FILTERS_COOKIE)).toBeUndefined();
+  });
+
+  it("redirige un contact sans opérateur du tableau de bord vers les structures", async () => {
+    mockGetServerSession.mockResolvedValue({
+      user: createSessionUser({
+        isAgent: false,
+        grants: [createSessionGrant({ role: AccessRole.LECTEUR, structureIds: [7] })],
       }),
     });
 

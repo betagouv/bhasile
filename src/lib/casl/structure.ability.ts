@@ -158,7 +158,6 @@ const STRUCTURE_PAGE_ACTIONS = {
     "documents-financiers": "updateDocumentsFinanciers",
   },
   actualisation: {
-    "01-places": "updateTypePlaces",
     "02-documents-financiers": "updateDocumentsFinanciers",
   },
   finalisation: {},

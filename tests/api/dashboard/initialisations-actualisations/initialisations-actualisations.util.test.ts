@@ -1,9 +1,13 @@
-import { createDepartementalAgent } from "tests/test-utils/factories/session-user.factory";
+import {
+  createDepartementalAgent,
+  createOperateurUser,
+} from "tests/test-utils/factories/session-user.factory";
 import { describe, expect, it } from "vitest";
 
 import { DashboardStructure } from "@/app/api/dashboard/initialisations-actualisations/initialisations-actualisations.db.type";
 import {
   buildDashboardRows,
+  buildOperateurActualisationRows,
   getActualisationStatus,
   getInitialisationStatus,
   getMostUrgentActionUrl,
@@ -13,7 +17,10 @@ import {
   FINALISATION_FORM_SLUG,
   getActualisationFormSlug,
 } from "@/app/api/forms/form.constants";
-import { StructureVersionTransformationType } from "@/generated/prisma/enums";
+import {
+  AccessRole,
+  StructureVersionTransformationType,
+} from "@/generated/prisma/enums";
 import { StepStatus } from "@/types/form.type";
 import { SessionUser } from "@/types/global";
 import { StructureType } from "@/types/structure.type";
@@ -425,5 +432,65 @@ describe("buildDashboardRows", () => {
       "BHA-002",
       "BHA-003",
     ]);
+  });
+});
+
+describe("buildOperateurActualisationRows", () => {
+  const operateurOptions = { ...baseOptions, user: createOperateurUser() };
+  const structureInCampaign = makeStructure({
+    forms: [finalisationForm(true), actualisationForm(false)],
+  });
+
+  it("mène un opérateur éditeur vers les types de places d'une structure à actualiser", () => {
+    const rows = buildOperateurActualisationRows(
+      [structureInCampaign],
+      operateurOptions
+    );
+
+    expect(rows).toEqual([
+      {
+        id: 1,
+        codeBhasile: "BHA-001",
+        type: StructureType.CADA,
+        operateurName: "Adoma",
+        communeAdministrative: "Paris",
+        departementAdministratif: "75",
+        actionUrl: "/structures/1/modification/type-places",
+      },
+    ]);
+  });
+
+  it("écarte une structure à initialiser ou à finaliser", () => {
+    const rows = buildOperateurActualisationRows(
+      [
+        makeStructure({ id: 2 }),
+        makeStructure({ id: 3, forms: [finalisationForm(false)] }),
+      ],
+      operateurOptions
+    );
+
+    expect(rows).toEqual([]);
+  });
+
+  it("écarte une structure dont l'agent a validé l'actualisation", () => {
+    const rows = buildOperateurActualisationRows(
+      [
+        makeStructure({
+          forms: [finalisationForm(true), actualisationForm(true)],
+        }),
+      ],
+      operateurOptions
+    );
+
+    expect(rows).toEqual([]);
+  });
+
+  it("ne remonte rien à un opérateur lecteur", () => {
+    const rows = buildOperateurActualisationRows([structureInCampaign], {
+      ...baseOptions,
+      user: createOperateurUser(AccessRole.LECTEUR),
+    });
+
+    expect(rows).toEqual([]);
   });
 });
