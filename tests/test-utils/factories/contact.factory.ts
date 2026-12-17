@@ -1,4 +1,5 @@
 import { ContactApiType } from "@/schemas/api/contact.schema";
+import { ContactStructure } from "@/types/contact.type";
 
 export const createContact = ({
   id,
@@ -17,6 +18,16 @@ export const createContact = ({
     role: role ?? "Directeur",
   };
 };
+
+export const createContactStructure = (
+  overrides: Partial<ContactStructure> = {}
+): ContactStructure => ({
+  id: 1,
+  codeBhasile: "C-75-01",
+  departementAdministratif: "75",
+  operateur: { id: 7, name: "Coallia" },
+  ...overrides,
+});
 
 type CreateContactArgs = {
   id?: number;
