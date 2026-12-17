@@ -1,25 +1,39 @@
-// Pousse les agents et les opérateurs déjà connectés dans la liste Brevo
+// Pousse les agents, et les opérateurs et contacts déjà connectés, dans la liste Brevo
 // Usage: yarn script brevo-push-users
 
 import "dotenv/config";
 
 import { pushContactsToBrevo, toBrevoContact } from "scripts/utils/brevo.util";
 
-import { grantSelect, perimeterSelect } from "@/app/api/users/user.db.type";
+import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
+import {
+  grantSelect,
+  perimeterSelect,
+  unassignedPendingAccountWhere,
+} from "@/app/api/users/user.db.type";
+import { Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
+
+const hasBeenActivatedWhere = {
+  OR: [{ isActivated: true }, { deactivatedAt: { not: null } }],
+} satisfies Prisma.UserWhereInput;
 
 const run = async () => {
   try {
     const users = await prisma.user.findMany({
       where: {
-        AND: [
-          { OR: [{ isActivated: true }, { deactivatedAt: { not: null } }] },
+        OR: [
           {
-            OR: [
-              { operateurId: null, perimeterId: { not: null } },
-              { operateurId: { not: null }, lastConnection: { not: null } },
-            ],
+            ...hasBeenActivatedWhere,
+            operateurId: null,
+            perimeterId: { not: null },
           },
+          {
+            ...hasBeenActivatedWhere,
+            operateurId: { not: null },
+            lastConnection: { not: null },
+          },
+          { ...unassignedPendingAccountWhere, lastConnection: { not: null } },
         ],
       },
       select: {
@@ -35,9 +49,19 @@ const run = async () => {
       },
     });
 
-    console.log(`👥 ${users.length} utilisateurs à synchroniser vers Brevo`);
+    const contactStructures = await getContactStructuresByEmail(
+      users.filter(isUnassigned).map(({ email }) => email)
+    );
+    const contacts = users.flatMap((user) => {
+      const structures = contactStructures.get(user.email) ?? [];
+      return isUnassigned(user) && structures.length === 0
+        ? []
+        : [toBrevoContact(user, structures)];
+    });
 
-    await pushContactsToBrevo(users.map(toBrevoContact));
+    console.log(`👥 ${contacts.length} utilisateurs à synchroniser vers Brevo`);
+
+    await pushContactsToBrevo(contacts);
   } catch (error) {
     console.error(
       "❌ Erreur lors de la synchronisation des utilisateurs vers Brevo",
@@ -48,5 +72,10 @@ const run = async () => {
     await prisma.$disconnect();
   }
 };
+
+const isUnassigned = (user: {
+  operateurId: number | null;
+  perimeter: unknown;
+}): boolean => user.operateurId === null && user.perimeter === null;
 
 run();

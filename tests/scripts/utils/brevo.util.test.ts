@@ -137,4 +137,34 @@ describe("brevo util", () => {
     expect(contact.attributes.PERIMETRE).toBe("National");
     expect(contact.attributes.DEPARTEMENT).toBe("");
   });
+
+  it("mappe un contact sur les structures dont il est contact, même sans activation", () => {
+    // WHEN
+    const contact = toBrevoContact(
+      { ...baseUser, isActivated: false, perimeter: null },
+      [
+        {
+          id: 1,
+          codeBhasile: "C-75-02",
+          departementAdministratif: "75",
+          operateur: { id: 7, name: "Coallia" },
+        },
+        {
+          id: 2,
+          codeBhasile: "C-75-01",
+          departementAdministratif: "75",
+          operateur: { id: 7, name: "Coallia" },
+        },
+      ]
+    );
+
+    // THEN
+    expect(contact.attributes).toMatchObject({
+      STATUT: "Contact",
+      ACTIVE_USER: true,
+      PERIMETRE: "C-75-01, C-75-02",
+      DEPARTEMENT: "75",
+      NOM_OPERATEUR: "Coallia",
+    });
+  });
 });

@@ -4,10 +4,12 @@ import { getAccountStatus, toSessionGrant } from "@/app/api/users/user.util";
 import { toDayKey } from "@/app/utils/date.util";
 import { ApiTokenName, GrantScope } from "@/generated/prisma/enums";
 import { postToBrevo } from "@/lib/brevo";
+import { ContactStructure } from "@/types/contact.type";
 
 const BATCH_SIZE = 500;
 const AGENT_STATUT = "Agent";
 const OPERATEUR_STATUT = "Opérateur";
+const CONTACT_STATUT = "Contact";
 
 export type BrevoContact = {
   email: string;
@@ -32,22 +34,26 @@ export type BrevoUser = Pick<
   operateur: { name: string } | null;
 };
 
-export const toBrevoContact = (user: BrevoUser): BrevoContact => {
-  const isActivated = getAccountStatus(user) === "ACTIVATED";
-  const isOperateur = user.operateurId !== null;
-  const grants = isOperateur ? user.grants : user.perimeter?.grants;
-  const activeGrants = isActivated ? grants : undefined;
+export const toBrevoContact = (
+  user: BrevoUser,
+  contactStructures: ContactStructure[] = []
+): BrevoContact => {
+  const isContact = contactStructures.length > 0;
+  const isActive = isContact || getAccountStatus(user) === "ACTIVATED";
 
   return {
     email: user.email,
     attributes: {
-      DEPARTEMENT: activeGrants ? formatDepartements(activeGrants) : "",
-      STATUT: isOperateur ? OPERATEUR_STATUT : AGENT_STATUT,
-      PERIMETRE: activeGrants ? getPerimeterLabel(activeGrants) : "",
+      ...(isActive ? getScopeAttributes(user, contactStructures) : NO_SCOPE),
+      STATUT: getStatut(user, isContact),
       LAST_LOGIN: user.lastConnection ? toDayKey(user.lastConnection) : "",
       CREATION_COMPTE: toDayKey(user.createdAt),
-      ACTIVE_USER: isActivated,
-      NOM_OPERATEUR: user.operateur?.name ?? "",
+      ACTIVE_USER: isActive,
+      NOM_OPERATEUR:
+        user.operateur?.name ??
+        joinUnique(
+          contactStructures.flatMap(({ operateur }) => operateur?.name ?? [])
+        ),
     },
   };
 };
@@ -80,11 +86,46 @@ export const pushContactsToBrevo = async (
   }
 };
 
-const formatDepartements = (grants: GrantDb[]): string =>
-  grants
-    .flatMap((grant) => toSessionGrant(grant).departementNumeros)
-    .sort()
-    .join(", ");
+const NO_SCOPE = { DEPARTEMENT: "", PERIMETRE: "" };
+
+const getStatut = (user: BrevoUser, isContact: boolean): string => {
+  if (isContact) {
+    return CONTACT_STATUT;
+  }
+  return user.operateurId !== null ? OPERATEUR_STATUT : AGENT_STATUT;
+};
+
+const getScopeAttributes = (
+  user: BrevoUser,
+  contactStructures: ContactStructure[]
+): typeof NO_SCOPE => {
+  if (contactStructures.length > 0) {
+    return {
+      DEPARTEMENT: joinUnique(
+        contactStructures.map(
+          ({ departementAdministratif }) => departementAdministratif
+        )
+      ),
+      PERIMETRE: joinUnique(
+        contactStructures.map(({ codeBhasile }) => codeBhasile)
+      ),
+    };
+  }
+  const grants =
+    user.operateurId !== null ? user.grants : user.perimeter?.grants;
+  if (!grants) {
+    return NO_SCOPE;
+  }
+  return {
+    DEPARTEMENT: joinUnique(
+      grants.flatMap((grant) => toSessionGrant(grant).departementNumeros)
+    ),
+    PERIMETRE: getPerimeterLabel(grants),
+  };
+};
+
+const joinUnique = (values: string[]): string =>
+  [...new Set(values)].sort().join(", ");
 
 const getPerimeterLabel = (grants: GrantDb[]): string =>
   grants.length === 0 ? "National" : grants.map(getGrantLabel).join(", ");
