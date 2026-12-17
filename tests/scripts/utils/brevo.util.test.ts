@@ -1,9 +1,12 @@
 import { toBrevoContact } from "scripts/utils/brevo.util";
 import {
   createDepartementPerimeter,
+  createGrantDb,
   createNationalPerimeter,
   createRegionPerimeter,
 } from "tests/test-utils/factories/user-with-grants.factory";
+
+import { AccessRole, GrantScope } from "@/generated/prisma/enums";
 
 vi.mock("@/app/api/api-tokens/api-token.service", () => ({
   getRequiredApiTokenValue: vi.fn(),
@@ -15,7 +18,25 @@ const baseUser = {
   createdAt: new Date("2025-01-20T10:00:00.000Z"),
   isActivated: true,
   deactivatedAt: null,
+  operateurId: null,
+  operateur: null,
+  grants: [],
   perimeter: createDepartementPerimeter("13", "Bouches-du-Rhône"),
+};
+
+const operateurUser = {
+  ...baseUser,
+  email: "contact@operateur.fr",
+  operateurId: 7,
+  operateur: { name: "Coallia" },
+  perimeter: null,
+  grants: [
+    createGrantDb({
+      role: AccessRole.LECTEUR,
+      scope: GrantScope.DEPARTEMENT,
+      departement: { numero: "75", name: "Paris", regionId: 11 },
+    }),
+  ],
 };
 
 describe("brevo util", () => {
@@ -33,6 +54,7 @@ describe("brevo util", () => {
         LAST_LOGIN: "2026-09-15",
         CREATION_COMPTE: "2025-01-20",
         ACTIVE_USER: true,
+        NOM_OPERATEUR: "",
       },
     });
   });
@@ -89,5 +111,30 @@ describe("brevo util", () => {
     // THEN
     expect(contact.attributes.ACTIVE_USER).toBe(false);
     expect(contact.attributes.STATUT).toBe("Agent");
+  });
+
+  it("mappe un opérateur sur ses propres grants", () => {
+    // WHEN
+    const contact = toBrevoContact(operateurUser);
+
+    // THEN
+    expect(contact.attributes).toMatchObject({
+      STATUT: "Opérateur",
+      PERIMETRE: "Paris",
+      DEPARTEMENT: "75",
+      NOM_OPERATEUR: "Coallia",
+    });
+  });
+
+  it("marque national un opérateur au grant national", () => {
+    // WHEN
+    const contact = toBrevoContact({
+      ...operateurUser,
+      grants: [createGrantDb({ scope: GrantScope.NATIONAL })],
+    });
+
+    // THEN
+    expect(contact.attributes.PERIMETRE).toBe("National");
+    expect(contact.attributes.DEPARTEMENT).toBe("");
   });
 });

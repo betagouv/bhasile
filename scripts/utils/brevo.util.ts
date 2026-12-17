@@ -1,12 +1,13 @@
 import { getRequiredApiTokenValue } from "@/app/api/api-tokens/api-token.service";
-import { PerimeterDb, UserWithGrants } from "@/app/api/users/user.db.type";
+import { GrantDb, UserWithGrants } from "@/app/api/users/user.db.type";
 import { getAccountStatus, toSessionGrant } from "@/app/api/users/user.util";
 import { toDayKey } from "@/app/utils/date.util";
-import { ApiTokenName } from "@/generated/prisma/enums";
+import { ApiTokenName, GrantScope } from "@/generated/prisma/enums";
 import { postToBrevo } from "@/lib/brevo";
 
 const BATCH_SIZE = 500;
 const AGENT_STATUT = "Agent";
+const OPERATEUR_STATUT = "Opérateur";
 
 export type BrevoContact = {
   email: string;
@@ -17,31 +18,36 @@ export type BrevoContact = {
     LAST_LOGIN: string;
     CREATION_COMPTE: string;
     ACTIVE_USER: boolean;
+    NOM_OPERATEUR: string;
   };
 };
 
-export type BrevoAgentUser = Pick<
+export type BrevoUser = Pick<
   UserWithGrants,
-  "isActivated" | "deactivatedAt" | "perimeter"
+  "isActivated" | "deactivatedAt" | "perimeter" | "operateurId" | "grants"
 > & {
   email: string;
   lastConnection: Date | null;
   createdAt: Date;
+  operateur: { name: string } | null;
 };
 
-export const toBrevoContact = (user: BrevoAgentUser): BrevoContact => {
+export const toBrevoContact = (user: BrevoUser): BrevoContact => {
   const isActivated = getAccountStatus(user) === "ACTIVATED";
-  const perimeter = isActivated ? user.perimeter : null;
+  const isOperateur = user.operateurId !== null;
+  const grants = isOperateur ? user.grants : user.perimeter?.grants;
+  const activeGrants = isActivated ? grants : undefined;
 
   return {
     email: user.email,
     attributes: {
-      DEPARTEMENT: perimeter ? formatDepartements(perimeter) : "",
-      STATUT: AGENT_STATUT,
-      PERIMETRE: perimeter ? getPerimeterLabel(perimeter) : "",
+      DEPARTEMENT: activeGrants ? formatDepartements(activeGrants) : "",
+      STATUT: isOperateur ? OPERATEUR_STATUT : AGENT_STATUT,
+      PERIMETRE: activeGrants ? getPerimeterLabel(activeGrants) : "",
       LAST_LOGIN: user.lastConnection ? toDayKey(user.lastConnection) : "",
       CREATION_COMPTE: toDayKey(user.createdAt),
       ACTIVE_USER: isActivated,
+      NOM_OPERATEUR: user.operateur?.name ?? "",
     },
   };
 };
@@ -74,15 +80,21 @@ export const pushContactsToBrevo = async (
   }
 };
 
-const formatDepartements = (perimeter: PerimeterDb): string =>
-  perimeter.grants
+const formatDepartements = (grants: GrantDb[]): string =>
+  grants
     .flatMap((grant) => toSessionGrant(grant).departementNumeros)
     .sort()
     .join(", ");
 
-const getPerimeterLabel = (perimeter: PerimeterDb): string =>
-  perimeter.grants.length === 0
+const getPerimeterLabel = (grants: GrantDb[]): string =>
+  grants.length === 0 ? "National" : grants.map(getGrantLabel).join(", ");
+
+const getGrantLabel = ({
+  scope,
+  region,
+  departement,
+  structure,
+}: GrantDb): string =>
+  scope === GrantScope.NATIONAL
     ? "National"
-    : perimeter.grants
-        .map(({ region, departement }) => region?.name ?? departement?.name)
-        .join(", ");
+    : (region?.name ?? departement?.name ?? structure?.codeBhasile ?? "");
