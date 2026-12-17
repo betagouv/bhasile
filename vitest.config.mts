@@ -7,7 +7,38 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    environment: "jsdom",
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["**/*.test.ts"],
+          exclude: [
+            "**/*.repository.test.ts",
+            "tests/hooks/**",
+            "**/tests/e2e/**",
+            "**/node_modules/**",
+          ],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "jsdom",
+          environment: "jsdom",
+          include: ["**/*.test.tsx", "tests/hooks/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "repository",
+          environment: "node",
+          include: ["**/*.repository.test.ts"],
+        },
+      },
+    ],
     globals: true,
     env: {
       DOCS_BUCKET_NAME: process.env.DOCS_BUCKET_NAME,
