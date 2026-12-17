@@ -20,9 +20,10 @@ export const AnomaliesBlock = async ({
   filters,
   user,
   searchParams,
+  canChooseGroup,
 }: Props): Promise<ReactElement> => {
   const groupBy =
-    getFirstParam(searchParams.anomaliesGroupe) === "CODE"
+    canChooseGroup && getFirstParam(searchParams.anomaliesGroupe) === "CODE"
       ? "CODE"
       : "STRUCTURE";
   const shouldShowIgnored =
@@ -46,6 +47,7 @@ export const AnomaliesBlock = async ({
         <AnomaliesControls
           groupBy={groupBy}
           shouldShowIgnored={shouldShowIgnored}
+          canChooseGroup={canChooseGroup}
         />
       </div>
 
@@ -66,4 +68,5 @@ type Props = {
   filters: Filters;
   user: SessionUser | undefined;
   searchParams: SearchParams;
+  canChooseGroup: boolean;
 };

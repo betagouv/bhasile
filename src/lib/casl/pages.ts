@@ -7,11 +7,11 @@ import { canUpdateOperateur } from "./operateur.ability";
 import { defineAbilityFor, isAgent, isOperateurUser } from "./rules";
 import { canAbilityUpdateSomeStructure } from "./structure.ability";
 
-export const commonPages = ["/structures"];
+const allUsersPages = ["/structures"];
 
-export const operateurPages = ["/cpoms", "/statistiques"];
+const agentAndOperateurPages = ["/", "/cpoms", "/statistiques"];
 
-export const agentOnlyPages = ["/", "/ressources"];
+const agentOnlyPages = ["/ressources"];
 
 export const COCKPIT_ADMIN_PAGE = "/parametres/cockpit-admin";
 const CPOM_EDITION_PATH = /^\/cpoms\/(ajout|[^/]+\/(ajout|modification))(\/|$)/;
@@ -48,11 +48,11 @@ export const canAccessPage = (
 
   const isUserAgent = isAgent(user);
 
-  if (commonPages.some((base) => matchesPath(pathname, base))) {
+  if (allUsersPages.some((base) => matchesPath(pathname, base))) {
     return true;
   }
 
-  if (operateurPages.some((base) => matchesPath(pathname, base))) {
+  if (agentAndOperateurPages.some((base) => matchesPath(pathname, base))) {
     return isUserAgent || isOperateurUser(user);
   }
 

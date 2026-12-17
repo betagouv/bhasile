@@ -6,6 +6,7 @@ import { ReactElement } from "react";
 
 import { formatDate } from "@/app/utils/date.util";
 import { Markdown } from "@/components/Markdown";
+import { ANNOUNCEMENT_AUDIENCE_LABELS } from "@/constants";
 import { useCockpitCrud } from "@/hooks/useCockpitCrud";
 import {
   AnnouncementApiRead,
@@ -49,6 +50,7 @@ export const AnnouncementManager = ({ announcements }: Props): ReactElement => {
                 renderLabel={(announcement) => (
                   <>
                     <span className="block text-sm text-mention-grey">
+                      {ANNOUNCEMENT_AUDIENCE_LABELS[announcement.audience]} ·{" "}
                       {formatAnnouncementPeriod(announcement)}
                     </span>
                     <Markdown

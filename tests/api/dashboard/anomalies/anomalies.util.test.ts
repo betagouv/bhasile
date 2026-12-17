@@ -1,4 +1,7 @@
-import { createDepartementalAgent } from "tests/test-utils/factories/session-user.factory";
+import {
+  createDepartementalAgent,
+  createOperateurUser,
+} from "tests/test-utils/factories/session-user.factory";
 import { describe, expect, it } from "vitest";
 
 import { AnomalieStructure } from "@/app/api/dashboard/anomalies/anomalies.db.type";
@@ -7,7 +10,10 @@ import {
   groupDashboardAnomalies,
 } from "@/app/api/dashboard/anomalies/anomalies.util";
 import { FINALISATION_FORM_SLUG } from "@/app/api/forms/form.constants";
-import { StructureVersionTransformationType } from "@/generated/prisma/enums";
+import {
+  AccessRole,
+  StructureVersionTransformationType,
+} from "@/generated/prisma/enums";
 import { SessionUser } from "@/types/global";
 import { StructureType } from "@/types/structure.type";
 
@@ -223,6 +229,57 @@ describe("buildDashboardAnomalies", () => {
       "/structures/42/modification/finances",
       "/structures/42/modification/adresses",
     ]);
+  });
+});
+
+describe("buildDashboardAnomalies pour un opérateur", () => {
+  const structure = makeStructure({
+    anomalies: [
+      makeAnomalie({ id: 1, code: "PLACES_PMR_GT_AUTORISEES" }),
+      makeAnomalie({ id: 2, code: "RESULTAT_NET_EQ_0" }),
+    ],
+  });
+
+  it("ne remonte à un opérateur éditeur que les anomalies d'une page qu'il peut modifier", () => {
+    const anomalies = buildDashboardAnomalies([structure], {
+      ...baseOptions,
+      user: createOperateurUser(),
+    });
+
+    expect(anomalies.map(({ id }) => id)).toEqual([1]);
+  });
+
+  it("ne propose pas à un opérateur de justifier une anomalie", () => {
+    const [anomalie] = buildDashboardAnomalies([structure], {
+      ...baseOptions,
+      user: createOperateurUser(),
+    });
+
+    expect(anomalie?.canJustify).toBe(false);
+  });
+
+  it("propose à un agent éditeur de justifier une anomalie", () => {
+    const [anomalie] = buildDashboardAnomalies([structure], baseOptions);
+
+    expect(anomalie?.canJustify).toBe(true);
+  });
+
+  it("ne remonte rien à un opérateur lecteur", () => {
+    const anomalies = buildDashboardAnomalies([structure], {
+      ...baseOptions,
+      user: createOperateurUser(AccessRole.LECTEUR),
+    });
+
+    expect(anomalies).toEqual([]);
+  });
+
+  it("ne remonte rien à un opérateur pour la structure d'un autre opérateur", () => {
+    const anomalies = buildDashboardAnomalies([structure], {
+      ...baseOptions,
+      user: createOperateurUser(AccessRole.EDITEUR, 2),
+    });
+
+    expect(anomalies).toEqual([]);
   });
 });
 

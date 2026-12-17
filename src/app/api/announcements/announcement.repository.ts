@@ -1,10 +1,34 @@
+import { Prisma } from "@/generated/prisma/client";
+import { AnnouncementAudience } from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 import { AnnouncementApiWrite } from "@/schemas/api/announcement.schema";
 
+const announcementSelect = {
+  id: true,
+  content: true,
+  audience: true,
+  startDate: true,
+  endDate: true,
+} satisfies Prisma.AnnouncementSelect;
+
+const announcementOrderBy = [
+  { createdAt: "desc" },
+  { id: "desc" },
+] satisfies Prisma.AnnouncementOrderByWithRelationInput[];
+
 export const findAnnouncements = () =>
   prisma.announcement.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, content: true, startDate: true, endDate: true },
+    orderBy: announcementOrderBy,
+    select: announcementSelect,
+  });
+
+export const findAnnouncementsForAudiences = (
+  audiences: AnnouncementAudience[]
+) =>
+  prisma.announcement.findMany({
+    where: { audience: { in: audiences } },
+    orderBy: announcementOrderBy,
+    select: announcementSelect,
   });
 
 export const findAnnouncement = (id: number) =>

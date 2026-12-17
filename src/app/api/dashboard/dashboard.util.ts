@@ -1,5 +1,5 @@
-import { canUpdateStructure } from "@/lib/casl";
-import { SessionUser } from "@/types/global";
+import { AppAbility, toStructureScope } from "@/lib/casl";
+import { canAbilitySeeStructureInDashboard } from "@/lib/casl/dashboard.ability";
 import {
   matchesStructureFilters,
   ParsedFilters,
@@ -12,16 +12,12 @@ type ScopedStructure = {
   type: string | null;
 };
 
-type ScopeFilters = ParsedFilters & {
-  user: SessionUser | undefined;
-};
-
 export const isStructureInDashboardScope = (
   structure: ScopedStructure,
-  { user, ...filters }: ScopeFilters
+  ability: AppAbility,
+  filters: ParsedFilters
 ): boolean =>
-  !!user &&
-  canUpdateStructure(user, structure) &&
+  canAbilitySeeStructureInDashboard(ability, toStructureScope(structure)) &&
   matchesStructureFilters(
     {
       departement: structure.departementAdministratif,

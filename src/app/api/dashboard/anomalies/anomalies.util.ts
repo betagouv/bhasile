@@ -2,6 +2,13 @@ import { resolveCurrentVersion } from "@/app/api/structure-versions/structure-ve
 import { isStructureFinalisedAndOpen } from "@/app/api/structures/structure.util";
 import { compareSortValues, SortKind, SortValue } from "@/app/utils/list.util";
 import { ANOMALIE_DEFINITIONS } from "@/lib/anomalies/anomalie.definition";
+import {
+  AppAbility,
+  canAbilityUpdateStructure,
+  defineAbilityFor,
+  toStructureScope,
+} from "@/lib/casl";
+import { canAbilityExamineAnomalie } from "@/lib/casl/dashboard.ability";
 import { AnomalieCode } from "@/types/anomalie.type";
 import {
   AnomalieGroupBy,
@@ -28,12 +35,16 @@ export const buildDashboardAnomalies = (
   structures: AnomalieStructure[],
   options: BuildDashboardAnomaliesOptions
 ): DashboardAnomalie[] => {
+  const ability = defineAbilityFor(options.user);
   const anomalies: DashboardAnomalie[] = [];
 
   for (const structure of structures) {
-    if (!isEligibleStructure(structure, options)) {
+    if (!isEligibleStructure(structure, ability, options)) {
       continue;
     }
+
+    const structureScope = toStructureScope(structure);
+    const canJustify = canAbilityUpdateStructure(ability, structureScope);
 
     const currentVersion = resolveCurrentVersion(
       structure.structureVersions,
@@ -46,6 +57,16 @@ export const buildDashboardAnomalies = (
       }
 
       const definition = ANOMALIE_DEFINITIONS[anomalie.code];
+      if (
+        !canAbilityExamineAnomalie(
+          ability,
+          structureScope,
+          definition.modificationSection
+        )
+      ) {
+        continue;
+      }
+
       anomalies.push({
         id: anomalie.id,
         code: anomalie.code,
@@ -56,6 +77,7 @@ export const buildDashboardAnomalies = (
         actionUrl: definition.modificationSection
           ? `/structures/${structure.id}/modification/${definition.modificationSection}`
           : null,
+        canJustify,
         structureId: structure.id,
         structureCodeBhasile: structure.codeBhasile,
         structureType: structure.type,
@@ -105,6 +127,7 @@ const CODE_ORDER = new Map(
 
 const isEligibleStructure = (
   structure: AnomalieStructure,
+  ability: AppAbility,
   options: BuildDashboardAnomaliesOptions
 ): boolean => {
   if (structure.anomalies.length === 0) {
@@ -115,7 +138,7 @@ const isEligibleStructure = (
     return false;
   }
 
-  if (!isStructureInDashboardScope(structure, options)) {
+  if (!isStructureInDashboardScope(structure, ability, options)) {
     return false;
   }
 

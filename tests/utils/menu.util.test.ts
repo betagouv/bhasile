@@ -58,7 +58,7 @@ describe("menu.util", () => {
       expect(operateurSubItem?.url).toBe("/operateurs/42");
     });
 
-    it("n'affiche à un opérateur que les pages qui lui sont ouvertes", () => {
+    it("affiche à un opérateur le tableau de bord et les pages qui lui sont ouvertes", () => {
       const operateurUser: Partial<SessionUser> = {
         operateurId: 42,
         isAgent: false,
@@ -67,6 +67,7 @@ describe("menu.util", () => {
       const urls = listUrls(resolveMenuItems(operateurUser as SessionUser));
 
       expect(urls).toEqual([
+        "/",
         "/structures",
         "/cpoms",
         "/operateurs/42",
@@ -138,6 +139,7 @@ describe("menu.util", () => {
         );
 
         expect(urls).toEqual([
+          "/",
           "/structures",
           "/operateurs/42",
           "/statistiques",
@@ -153,6 +155,7 @@ describe("menu.util", () => {
         );
 
         expect(urls).toEqual([
+          "/",
           "/structures/7",
           "/cpoms/3",
           "/operateurs/42",
@@ -164,6 +167,7 @@ describe("menu.util", () => {
         const urls = listUrls(resolveMenuItems(operateurUser as SessionUser));
 
         expect(urls).toEqual([
+          "/",
           "/structures",
           "/cpoms",
           "/operateurs/42",

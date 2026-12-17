@@ -1,11 +1,14 @@
 "use client";
 
 import Input from "@codegouvfr/react-dsfr/Input";
+import { RadioButtons } from "@codegouvfr/react-dsfr/RadioButtons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ReactElement, useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { toCivilDate } from "@/app/utils/date.util";
+import { ANNOUNCEMENT_AUDIENCE_LABELS } from "@/constants";
+import { AnnouncementAudience } from "@/generated/prisma/enums";
 import {
   AnnouncementApiRead,
   AnnouncementApiWrite,
@@ -55,6 +58,16 @@ export const AnnouncementModal = ({
         label="Message"
         rows={4}
       />
+      <RadioButtons
+        legend="Destinataires"
+        orientation="horizontal"
+        options={AUDIENCE_OPTIONS.map(({ value, label }) => ({
+          label,
+          nativeInputProps: { value, ...register("audience") },
+        }))}
+        state={errors.audience ? "error" : "default"}
+        stateRelatedMessage={errors.audience?.message}
+      />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Input
           label="Date de début"
@@ -79,9 +92,15 @@ const toFormValues = (
   announcement: AnnouncementApiRead | null
 ): AnnouncementApiWriteClient => ({
   content: announcement?.content ?? "",
+  audience: announcement?.audience ?? AnnouncementAudience.AGENTS,
   startDate: announcement?.startDate ? toCivilDate(announcement.startDate) : "",
   endDate: announcement?.endDate ? toCivilDate(announcement.endDate) : "",
 });
+
+const AUDIENCE_OPTIONS = Object.values(AnnouncementAudience).map((value) => ({
+  value,
+  label: ANNOUNCEMENT_AUDIENCE_LABELS[value],
+}));
 
 type Props = {
   modal: CockpitModalInstance;

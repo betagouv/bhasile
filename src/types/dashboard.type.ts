@@ -36,6 +36,18 @@ export type InitialisationsActualisationsApiRead = {
   rows: DashboardStructureRow[];
 };
 
+export type OperateurActualisationRow = Omit<
+  DashboardStructureRow,
+  "initialisationStatus" | "actualisationStatus" | "actionUrl"
+> & { actionUrl: string };
+
+export type OperateurActualisationsApiRead = {
+  deadline: string | null;
+  isDeadlinePassed: boolean;
+  total: number;
+  rows: OperateurActualisationRow[];
+};
+
 export type DashboardTransformationStatus = "A_INITIALISER" | "A_FINALISER";
 
 export type DashboardTransformationRow = {
@@ -115,6 +127,7 @@ export type DashboardAnomalie = {
   isJustified: boolean | null;
   commentaire: string | null;
   actionUrl: string | null;
+  canJustify: boolean;
 
   structureId: number;
   structureCodeBhasile: string | null;

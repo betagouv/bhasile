@@ -10,10 +10,12 @@ import {
   isInActualisationCampaign,
 } from "@/app/utils/actualisation-form.util";
 import { sortRows } from "@/app/utils/list.util";
+import { defineAbilityFor } from "@/lib/casl";
 import {
   ActualisationStatus,
   DashboardStructureRow,
   InitialisationStatus,
+  OperateurActualisationRow,
 } from "@/types/dashboard.type";
 import { SessionUser } from "@/types/global";
 import { ParsedFilters } from "@/utils/filters.util";
@@ -103,6 +105,7 @@ export const buildDashboardRows = (
   structures: DashboardStructure[],
   options: BuildDashboardRowsOptions
 ): DashboardStructureRow[] => {
+  const ability = defineAbilityFor(options.user);
   const rows: DashboardStructureRow[] = [];
 
   for (const structure of structures) {
@@ -118,7 +121,7 @@ export const buildDashboardRows = (
       continue;
     }
 
-    if (!isStructureInDashboardScope(structure, options)) {
+    if (!isStructureInDashboardScope(structure, ability, options)) {
       continue;
     }
 
@@ -166,3 +169,19 @@ export const buildDashboardRows = (
     "asc"
   );
 };
+
+export const buildOperateurActualisationRows = (
+  structures: DashboardStructure[],
+  options: BuildDashboardRowsOptions
+): OperateurActualisationRow[] =>
+  buildDashboardRows(structures, options)
+    .filter((row) => row.initialisationStatus === "FINALISEE")
+    .map((row) => ({
+      id: row.id,
+      codeBhasile: row.codeBhasile,
+      type: row.type,
+      operateurName: row.operateurName,
+      communeAdministrative: row.communeAdministrative,
+      departementAdministratif: row.departementAdministratif,
+      actionUrl: `/structures/${row.id}/modification/type-places`,
+    }));

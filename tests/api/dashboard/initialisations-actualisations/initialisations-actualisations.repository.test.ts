@@ -68,7 +68,7 @@ describe("initialisations-actualisations.repository db integration", () => {
     });
     createdStructureIds.push(structure.id);
 
-    const structures = await findDashboardStructures();
+    const structures = await findDashboardStructures({});
     const found = structures.find((candidate) => candidate.id === structure.id);
 
     expect(found).toBeDefined();
