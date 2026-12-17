@@ -2,7 +2,6 @@
 
 import { ReactElement, useState } from "react";
 
-import { Table } from "@/app/components/common/Table";
 import { BudgetTableCommentLine } from "@/app/components/forms/finance/budget-tables/BudgetTableCommentLine";
 import { BudgetTableLines } from "@/app/components/forms/finance/budget-tables/BudgetTableLines";
 import { getBudgetTableHeading } from "@/app/components/forms/finance/budget-tables/getBudgetTableHeading";
@@ -10,6 +9,7 @@ import { getTransformationMarkers } from "@/app/components/transformation-marker
 import { TransformationMarkers } from "@/app/components/transformation-markers/TransformationMarkers";
 import { computeResultatNet } from "@/app/utils/budget.util";
 import { getYearRange } from "@/app/utils/date.util";
+import { Table } from "@/components/table/Table";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStructureContext } from "@/contexts/StructureContext";
 
@@ -74,7 +74,6 @@ export const StructureStaticTable = ({
       <Table
         ariaLabelledBy="gestionBudgetaire"
         headings={getBudgetTableHeading({ years, structure })}
-        enableBorders
         stickFirstColumn
         overlay={
           markers.length > 0 && (

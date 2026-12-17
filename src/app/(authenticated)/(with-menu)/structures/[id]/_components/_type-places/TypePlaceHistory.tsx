@@ -5,10 +5,10 @@ import { ReactElement, ReactNode } from "react";
 import { CustomAccordion } from "@/app/components/common/CustomAccordion";
 import { NumberDisplay } from "@/app/components/common/NumberDisplay";
 import { PlacesWithPercentage } from "@/app/components/common/PlacesWithPercentage";
-import { Table } from "@/app/components/common/Table";
 import { getTransformationMarkers } from "@/app/components/transformation-markers/getTransformationMarkers";
 import { TransformationMarkers } from "@/app/components/transformation-markers/TransformationMarkers";
 import { getTypePlacesYearRange, getYearRange } from "@/app/utils/date.util";
+import { Table } from "@/components/table/Table";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStructureContext } from "@/contexts/StructureContext";
 
@@ -85,7 +85,6 @@ export const TypePlaceHistory = ({
         ariaLabelledBy="type-places-historique-title"
         headings={getTypePlaceHistoryHeadings(years)}
         className="text-mention-grey [&_thead_tr]:bg-transparent!"
-        enableBorders
         stickFirstColumn
         overlay={
           markers.length > 0 && (

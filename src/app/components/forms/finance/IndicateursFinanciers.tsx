@@ -2,11 +2,11 @@
 
 import { useForm, useFormContext } from "react-hook-form";
 
-import { Table } from "@/app/components/common/Table";
 import { AnomalieMessage } from "@/app/components/forms/AnomalieMessage";
 import { getYearRange } from "@/app/utils/date.util";
 import { getErrorMessages } from "@/app/utils/get-error-messages.util";
 import { getRealCreationYear } from "@/app/utils/structure.util";
+import { Table } from "@/components/table/Table";
 import { useStructureContext } from "@/contexts/StructureContext";
 
 import { CustomNotice } from "../../common/CustomNotice";
@@ -57,7 +57,6 @@ export const IndicateursFinanciers = () => {
           years: yearsToDisplay,
         })}
         hasErrors={errorMessages.length > 0}
-        enableBorders
         stickFirstColumn
         firstColumnWidth="17rem"
       >

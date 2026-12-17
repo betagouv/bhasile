@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { ReactElement, ReactNode } from "react";
 
 import { Badge, BadgeType } from "@/app/components/common/Badge";
-import { Table } from "@/app/components/common/Table";
+import { Table } from "@/components/table/Table";
 import { ActiviteApiType } from "@/schemas/api/activite.schema";
 import { ActiviteByMonthStat } from "@/schemas/api/statistique.schema";
 
@@ -128,7 +128,6 @@ export const ActiviteHistoriqueTable = ({
       headings={getHeadings()}
       ariaLabelledBy="activite-historique-title"
       className="text-mention-grey [&_thead_tr]:bg-transparent! [&_thead_tr]:h-12! w-full"
-      enableBorders
       stickFirstColumn
       defaultScrollRight
     >

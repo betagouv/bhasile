@@ -1,12 +1,12 @@
 import { Fragment, ReactElement } from "react";
 
 import { NumberDisplay } from "@/app/components/common/NumberDisplay";
-import { Table } from "@/app/components/common/Table";
 import {
   filterDisplayedYears,
   isYearIncomplete,
   shouldShowYearAsterisk,
 } from "@/app/utils/statistiques-period.util";
+import { Table } from "@/components/table/Table";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { StructuresByYearStat } from "@/schemas/api/statistique.schema";
 import { Repartition, RepartitionLabel } from "@/types/adresse.type";
@@ -81,7 +81,6 @@ export const StructuresStatsTable = (): ReactElement => {
         headings={getHeadings(structureYears, isExporting)}
         ariaLabelledBy="structure-stats-table"
         className="text-mention-grey [&_thead_tr]:bg-transparent! [&_thead_tr]:h-12! w-full"
-        enableBorders
         stickFirstColumn
         defaultScrollRight
       >

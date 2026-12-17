@@ -4,7 +4,6 @@ import { Badge } from "@codegouvfr/react-dsfr/Badge";
 import { ComponentProps, Fragment, ReactElement } from "react";
 
 import { NumberDisplay } from "@/app/components/common/NumberDisplay";
-import { Table } from "@/app/components/common/Table";
 import { getPercentage } from "@/app/utils/common.util";
 import { getCurrentYear } from "@/app/utils/now.util";
 import {
@@ -12,6 +11,7 @@ import {
   isYearIncomplete,
   shouldShowYearAsterisk,
 } from "@/app/utils/statistiques-period.util";
+import { Table } from "@/components/table/Table";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import {
@@ -191,7 +191,6 @@ export const FinancesTablePresenter = ({
       )}
       ariaLabelledBy={tableId}
       className="text-mention-grey [&_thead_tr]:bg-transparent! [&_thead_tr]:h-12! w-full break-inside-avoid"
-      enableBorders
       stickFirstColumn
       defaultScrollRight
     >

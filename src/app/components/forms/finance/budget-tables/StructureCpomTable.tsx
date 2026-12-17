@@ -1,7 +1,7 @@
 import { useForm, useFormContext } from "react-hook-form";
 
-import { Table } from "@/app/components/common/Table";
 import { getYearRange } from "@/app/utils/date.util";
+import { Table } from "@/components/table/Table";
 import { useStructureContext } from "@/contexts/StructureContext";
 import { CpomStructureApiWrite } from "@/schemas/api/cpom.schema";
 import { StructureType } from "@/types/structure.type";
@@ -39,7 +39,6 @@ export const StructureCpomTable = ({
     <Table
       ariaLabelledBy="gestionBudgetaire"
       headings={getBudgetTableHeading({ years, structure })}
-      enableBorders
       stickFirstColumn
     >
       <BudgetTableLines

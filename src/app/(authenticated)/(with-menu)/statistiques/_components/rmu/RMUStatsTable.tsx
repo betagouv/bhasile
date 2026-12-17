@@ -4,7 +4,6 @@ import dayjs from "dayjs";
 import { ReactElement, useState } from "react";
 
 import { NumberDisplay } from "@/app/components/common/NumberDisplay";
-import { Table } from "@/app/components/common/Table";
 import {
   TimePeriod,
   TimePeriodSelector,
@@ -12,6 +11,7 @@ import {
 import { formatDate } from "@/app/utils/date.util";
 import { formatPercentage } from "@/app/utils/number.util";
 import { filterDisplayedPeriods } from "@/app/utils/statistiques-period.util";
+import { Table } from "@/components/table/Table";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { RmuPeriodStat } from "@/schemas/api/statistique.schema";
@@ -138,7 +138,6 @@ export const RMUStatsTable = ({
         headings={getHeadings(RMUPeriods)}
         ariaLabelledBy="rmu-stats-table"
         className="text-mention-grey [&_thead_tr]:bg-transparent! [&_thead_tr]:h-12! w-full"
-        enableBorders
         stickFirstColumn
         firstColumnWidth="18rem"
         defaultScrollRight

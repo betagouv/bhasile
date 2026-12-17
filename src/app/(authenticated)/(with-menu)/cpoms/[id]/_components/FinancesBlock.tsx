@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Block } from "@/app/components/common/Block";
-import { Table } from "@/app/components/common/Table";
 import { BudgetTableCommentLine } from "@/app/components/forms/finance/budget-tables/BudgetTableCommentLine";
 import { BudgetTableLines } from "@/app/components/forms/finance/budget-tables/BudgetTableLines";
 import { getBudgetTableHeading } from "@/app/components/forms/finance/budget-tables/getBudgetTableHeading";
@@ -12,6 +11,7 @@ import { getBudgetTableLines } from "@/app/components/forms/finance/budget-table
 import { getCpomStructureTypes } from "@/app/utils/cpom.util";
 import { getYearRange } from "@/app/utils/date.util";
 import { isStructureAutorisee } from "@/app/utils/structure.util";
+import { Table } from "@/components/table/Table";
 import { useCpomContext } from "@/contexts/CpomContext";
 import { StructureType } from "@/types/structure.type";
 
@@ -75,7 +75,6 @@ export const FinancesBlock = () => {
       <Table
         ariaLabelledBy="gestionBudgetaire"
         headings={getBudgetTableHeading({ years })}
-        enableBorders
         className="[&_thead_tr_th]:text-sm! mb-12"
         stickFirstColumn
       >
