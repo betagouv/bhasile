@@ -1,11 +1,11 @@
 import { Fragment, ReactNode } from "react";
 
+import { TableSectionRow } from "@/components/table/TableSectionRow";
 import { BudgetApiType } from "@/schemas/api/budget.schema";
 import { CpomStructureApiWrite } from "@/schemas/api/cpom.schema";
 import { StructureType } from "@/types/structure.type";
 
 import { BudgetTableLine } from "./BudgetTableLine";
-import { BudgetTableTitleLine } from "./BudgetTableTitleLine";
 
 export const BudgetTableLines = ({
   type,
@@ -20,7 +20,10 @@ export const BudgetTableLines = ({
     <>
       {lines.map((block) => (
         <Fragment key={block.title}>
-          <BudgetTableTitleLine label={block.title} />
+          <TableSectionRow
+            label={block.title}
+            columnsCount={years.length + 1}
+          />
           {block.lines.map((line) => (
             <BudgetTableLine
               key={"line-" + line.name}

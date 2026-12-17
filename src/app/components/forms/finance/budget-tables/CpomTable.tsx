@@ -1,9 +1,9 @@
 import { useFormContext } from "react-hook-form";
 
-import { Table } from "@/app/components/common/Table";
 import { getYearFromDate, getYearRange } from "@/app/utils/date.util";
 import { parseFrenchNumber } from "@/app/utils/number.util";
 import { isStructureAutorisee } from "@/app/utils/structure.util";
+import { Table } from "@/components/table/Table";
 import { useCpomContext } from "@/contexts/CpomContext";
 import { BudgetApiType } from "@/schemas/api/budget.schema";
 import { StructureType } from "@/types/structure.type";
@@ -44,7 +44,6 @@ export const CpomTable = ({ type, ariaLabelledBy }: Props) => {
       <Table
         ariaLabelledBy={ariaLabelledBy}
         headings={getBudgetTableHeading({ years: yearsInCpom })}
-        enableBorders
         stickFirstColumn
       >
         <BudgetTableLines

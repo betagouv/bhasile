@@ -3,13 +3,13 @@ import { useForm, useFormContext } from "react-hook-form";
 
 import { getName } from "@/app/utils/budget.util";
 import { parseFrenchNumber } from "@/app/utils/number.util";
+import { TableLabelCell } from "@/components/table/TableLabelCell";
 import { AFFECTATION_DETAIL_FIELDS } from "@/config/budget.config";
 import { BudgetApiType } from "@/schemas/api/budget.schema";
 import { CpomStructureApiWrite } from "@/schemas/api/cpom.schema";
 import { StructureType } from "@/types/structure.type";
 
 import { BudgetTableLineInput } from "./BudgetTableLineInput";
-import { BudgetTableLineLabel } from "./BudgetTableLineLabel";
 import { BudgetTableStaticValue } from "./BudgetTableStaticValue";
 
 export const BudgetTableLine = ({
@@ -57,10 +57,10 @@ export const BudgetTableLine = ({
 
   return (
     <tr>
-      <BudgetTableLineLabel label={label} subLabel={subLabel} />
+      <TableLabelCell label={label} subLabel={subLabel} />
 
       {years.map((year) => (
-        <td key={year}>
+        <td key={year} className="h-12">
           <span
             className="flex items-center justify-center gap-2"
             onBlur={

@@ -1,9 +1,9 @@
 import { useForm, useFormContext } from "react-hook-form";
 
-import { Table } from "@/app/components/common/Table";
 import { getYearRange } from "@/app/utils/date.util";
 import { parseFrenchNumber } from "@/app/utils/number.util";
 import { getRealCreationYear } from "@/app/utils/structure.util";
+import { Table } from "@/components/table/Table";
 import { useStructureContext } from "@/contexts/StructureContext";
 import { BudgetApiType } from "@/schemas/api/budget.schema";
 
@@ -62,7 +62,6 @@ export const StructureTable = ({ canEdit = true }: Props) => {
       ariaLabelledBy="gestionBudgetaire"
       hasErrors={hasErrors}
       headings={getBudgetTableHeading({ years: yearsToDisplay, structure })}
-      enableBorders
       stickFirstColumn
     >
       <BudgetTableLines
