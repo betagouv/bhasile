@@ -3,7 +3,7 @@ import {
   createSessionGrant,
   createSessionUser,
 } from "tests/test-utils/factories/session-user.factory";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { AccessRole } from "@/generated/prisma/client";
 import { canAccessPage } from "@/lib/casl/pages";
@@ -14,10 +14,6 @@ describe("canAccessPage", () => {
   });
 
   describe("pour un utilisateur opérateur", () => {
-    afterEach(() => {
-      vi.unstubAllEnvs();
-    });
-
     const currentOperateurUser = createSessionUser({
       operateurId: 42,
       isAgent: false,
@@ -68,7 +64,6 @@ describe("canAccessPage", () => {
     });
 
     it("autorise un éditeur national à modifier sa fiche, et pas celle d'un autre opérateur", () => {
-      vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
       const nationalEditeur = createSessionUser({
         operateurId: 42,
         isAgent: false,
@@ -84,7 +79,6 @@ describe("canAccessPage", () => {
     });
 
     it("refuse la modification de sa fiche à un éditeur départemental", () => {
-      vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
       const departementalEditeur = createSessionUser({
         operateurId: 42,
         isAgent: false,

@@ -3,7 +3,7 @@ import {
   createSessionGrant,
   createSessionUser,
 } from "tests/test-utils/factories/session-user.factory";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { FileWithParents } from "@/app/api/files/file.db.type";
 import { AccessRole } from "@/generated/prisma/client";
@@ -44,14 +44,6 @@ const BLOCK_ACTIONS: StructureAction[] = [
 ];
 
 describe("Permissions : écriture opérateur", () => {
-  beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it.each(BLOCK_ACTIONS)(
     "autorise un opérateur éditeur à %s sur une structure de son opérateur",
     (action) => {
@@ -100,14 +92,6 @@ describe("Permissions : écriture opérateur", () => {
     ).toBe(false);
   });
 
-  it("refuse toute écriture aux opérateurs quand le flag d'ouverture est éteint", () => {
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "false");
-
-    expect(canContributeToStructure(createOperateurUser(), ownStructure)).toBe(
-      false
-    );
-  });
-
   it("refuse l'écriture quand le sujet n'a pas d'opérateur", () => {
     expect(
       canContributeToStructure(createOperateurUser(), {
@@ -129,14 +113,6 @@ describe("Permissions : écriture opérateur", () => {
 });
 
 describe("Permissions : canUpdateStructureFields", () => {
-  beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("autorise un opérateur éditeur à modifier les champs de la description, des adresses et des places", () => {
     expect(
       canUpdateStructureFields(createOperateurUser(), ownStructure, [
@@ -231,14 +207,6 @@ describe("Permissions : getStructurePageAction", () => {
 });
 
 describe("Permissions : suppression d'un document financier par un opérateur", () => {
-  beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   const buildDocumentFinancierFile = (structure: object) =>
     ({
       acteAdministratifId: null,

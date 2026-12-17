@@ -6,7 +6,7 @@ import {
 } from "tests/test-utils/factories/session-user.factory";
 import { createStructure } from "tests/test-utils/structure.factory";
 import { renderWithStructurePageProviders } from "tests/test-utils/structure-page-test.helpers";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModificationGuard } from "@/app/(authenticated)/(with-menu)/structures/[id]/_components/ModificationGuard";
 import { AppAbilityProvider } from "@/contexts/AbilityProvider";
@@ -29,11 +29,6 @@ const operateurEditeur = createSessionUser({
 describe("ModificationGuard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it.each([

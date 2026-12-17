@@ -4,7 +4,7 @@ import {
   createSessionGrant,
   createSessionUser,
 } from "tests/test-utils/factories/session-user.factory";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PUT } from "@/app/api/operateurs/[id]/route";
 
@@ -50,10 +50,6 @@ describe("PUT /api/operateurs/[id]", () => {
     vi.clearAllMocks();
     mockGetServerSession.mockResolvedValue({ user: createNationalAgent() });
     mockCanUpdateOperateur.mockReturnValue(true);
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it.each([
@@ -130,7 +126,6 @@ describe("PUT /api/operateurs/[id]", () => {
 
   it("ignore le nom envoyé par un user opérateur et enregistre le reste", async () => {
     // GIVEN
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
     mockGetServerSession.mockResolvedValueOnce({
       user: createSessionUser({
         operateurId: 1,

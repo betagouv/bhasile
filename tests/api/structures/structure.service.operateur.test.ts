@@ -2,7 +2,7 @@ import {
   createSessionGrant,
   createSessionUser,
 } from "tests/test-utils/factories/session-user.factory";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getActualisationFormSlug } from "@/app/api/forms/form.constants";
 import {
@@ -69,13 +69,8 @@ const buildForm = (slug: string) => ({
 describe("updateActualisationByOperateur", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
     mockUpdateOne.mockResolvedValue({ id: 1 });
     mockIsStructureFinalised.mockReturnValue(true);
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("ne garde que les étapes ouvertes à l'opérateur et ne valide jamais l'actualisation", async () => {

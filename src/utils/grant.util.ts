@@ -172,6 +172,26 @@ export const findGrantConflict = (
   return null;
 };
 
+export const shouldSuggestNationalGrant = (
+  grants: OperateurGrantApiWrite[],
+  structureIds: number[],
+  zones: GrantZoneResolver
+): boolean =>
+  structureIds.length > 0 &&
+  !grants.some(({ scope }) => scope === GrantScope.NATIONAL) &&
+  structureIds.every((structureId) => {
+    const structureGrant: OperateurGrantApiWrite = {
+      scope: GrantScope.STRUCTURE,
+      role: AccessRole.LECTEUR,
+      structureId,
+    };
+    return grants.some(
+      (grant) =>
+        getGrantTargetKey(grant) === getGrantTargetKey(structureGrant) ||
+        encloses(grant, structureGrant, zones)
+    );
+  });
+
 const encloses = (
   outer: OperateurGrantApiWrite,
   inner: OperateurGrantApiWrite,

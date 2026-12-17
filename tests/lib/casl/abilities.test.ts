@@ -5,7 +5,7 @@ import {
   createSessionGrant,
   createSessionUser,
 } from "tests/test-utils/factories/session-user.factory";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { FileWithParents } from "@/app/api/files/file.db.type";
 import {
@@ -301,19 +301,6 @@ describe("Permissions : CPOM et opérateurs", () => {
       )
     ).toBe(true);
   });
-
-  it("refuse à un user opérateur, même admin, de modifier son opérateur quand l'écriture opérateur est fermée", () => {
-    const ability = defineAbilityFor(
-      createSessionUser({
-        operateurId: 7,
-        grants: [
-          createSessionGrant({ role: AccessRole.ADMIN, isNational: true }),
-        ],
-      })
-    );
-
-    expect(ability.can("update", buildOperateur(7))).toBe(false);
-  });
 });
 
 describe("Permissions : canSaveCpom", () => {
@@ -367,22 +354,15 @@ describe("Permissions : canSaveCpom", () => {
 });
 
 describe("Permissions : canUpdateOperateur", () => {
-  it("autorise un agent éditeur, refuse un lecteur et un admin opérateur", () => {
+  it("autorise un agent éditeur et refuse un lecteur", () => {
     const lecteur = createSessionUser({
       grants: [
         createSessionGrant({ role: AccessRole.LECTEUR, isNational: true }),
       ],
     });
-    const operateurAdmin = createSessionUser({
-      operateurId: 7,
-      grants: [
-        createSessionGrant({ role: AccessRole.ADMIN, isNational: true }),
-      ],
-    });
 
     expect(canUpdateOperateur(createDepartementalAgent(["13"]), 7)).toBe(true);
     expect(canUpdateOperateur(lecteur, 7)).toBe(false);
-    expect(canUpdateOperateur(operateurAdmin, 7)).toBe(false);
   });
 });
 
@@ -416,15 +396,9 @@ describe("Permissions : canAbilityReadOperateur", () => {
 });
 
 describe("Permissions : écriture de la fiche opérateur", () => {
-  beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  const createOperateurUser = (grant: Parameters<typeof createSessionGrant>[0]) =>
+  const createOperateurUser = (
+    grant: Parameters<typeof createSessionGrant>[0]
+  ) =>
     createSessionUser({ operateurId: 7, grants: [createSessionGrant(grant)] });
 
   const nationalEditeur = createOperateurUser({ isNational: true });
@@ -469,12 +443,6 @@ describe("Permissions : écriture de la fiche opérateur", () => {
     },
   ])("refuse la modification à $cas", ({ user, operateurId }) => {
     expect(canUpdateOperateur(user, operateurId)).toBe(false);
-  });
-
-  it("refuse la modification quand l'écriture opérateur est fermée", () => {
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "false");
-
-    expect(canUpdateOperateur(nationalEditeur, 7)).toBe(false);
   });
 
   it("laisse un agent éditeur modifier le nom", () => {

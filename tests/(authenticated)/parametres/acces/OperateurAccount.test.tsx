@@ -248,6 +248,37 @@ describe("comptes opérateur", () => {
       ).toBeDisabled();
     });
 
+    it("suggère un accès national quand les accès couvrent toutes les structures de l'opérateur", async () => {
+      const user = userEvent.setup();
+      mockFetch.mockImplementation(() =>
+        Promise.resolve(
+          toJsonResponse(200, {
+            structures: [
+              {
+                id: 7,
+                codeBhasile: "PAR-0123",
+                departementAdministratif: "92",
+                operateur: { id: 4, name: "Adoma" },
+              },
+            ],
+          })
+        )
+      );
+      renderDetail();
+
+      expect(
+        screen.queryByText(/couvrent toutes les structures/)
+      ).not.toBeInTheDocument();
+      await addGrant(user, "DEPARTEMENT", "92", "LECTEUR");
+
+      expect(
+        screen.getByText(/couvrent toutes les structures/)
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Enregistrer les accès" })
+      ).toBeEnabled();
+    });
+
     it("garde en cours un accès identique à un accès existant, puis le valide quand l'existant est retiré", async () => {
       const user = userEvent.setup();
       renderDetail();

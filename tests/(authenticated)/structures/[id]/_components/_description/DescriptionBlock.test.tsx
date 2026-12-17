@@ -7,7 +7,7 @@ import {
 } from "tests/test-utils/factories/session-user.factory";
 import { createStructure } from "tests/test-utils/structure.factory";
 import { renderWithStructurePageProviders } from "tests/test-utils/structure-page-test.helpers";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { DescriptionBlock } from "@/app/(authenticated)/(with-menu)/structures/[id]/_components/_description/DescriptionBlock";
 import { SessionUser } from "@/types/global";
@@ -19,14 +19,6 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("DescriptionBlock", () => {
-  beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_ECRITURE_OUVERTE_OPERATEURS", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("propose à un agent éditeur de modifier le général, les contacts et les codes", async () => {
     await openEditMenu(createNationalAgent());
 
