@@ -186,4 +186,50 @@ describe("brevo util", () => {
       NOM_OPERATEUR: "Coallia",
     });
   });
+
+  it("marque inactif un contact désactivé, sans changer son statut", () => {
+    // WHEN
+    const contact = toBrevoContact(
+      {
+        ...baseUser,
+        isActivated: false,
+        deactivatedAt: new Date("2026-11-04T10:00:00.000Z"),
+        perimeter: null,
+      },
+      [
+        {
+          id: 1,
+          codeBhasile: "C-75-01",
+          departementAdministratif: "75",
+          operateur: { id: 7, name: "Coallia" },
+        },
+      ]
+    );
+
+    // THEN
+    expect(contact.attributes).toMatchObject({
+      STATUT: "Contact",
+      ACTIVE_USER: false,
+      PERIMETRE: "",
+      DEPARTEMENT: "",
+    });
+  });
+
+  it("marque inactif et sans statut un compte non rattaché qui n'est plus contact", () => {
+    // WHEN
+    const contact = toBrevoContact({
+      ...baseUser,
+      isActivated: false,
+      perimeter: null,
+    });
+
+    // THEN
+    expect(contact.attributes).toMatchObject({
+      STATUT: "",
+      ACTIVE_USER: false,
+      PERIMETRE: "",
+      DEPARTEMENT: "",
+      NOM_OPERATEUR: "",
+    });
+  });
 });

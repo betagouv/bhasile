@@ -1,5 +1,4 @@
 import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
-import { withContactStructures } from "@/app/api/contacts/contact.util";
 import { findDepartements } from "@/app/api/departements/departement.repository";
 import { findOperateurId } from "@/app/api/operateurs/operateur.repository";
 import { findRegions } from "@/app/api/regions/region.repository";
@@ -141,16 +140,15 @@ export const updateOperateurUserAccess = async (
 const toOperateurUsers = async (
   users: OperateurUserDbRead[]
 ): Promise<OperateurUserApiRead[]> => {
-  const structuresByEmail = await getContactStructuresByEmail(
+  const contactStructures = await getContactStructuresByEmail(
     users.map(({ email }) => email)
   );
-  return withContactStructures(
-    users,
-    structuresByEmail,
-    (user) => !!user.operateur
-  ).map(({ user, contactStructures }) =>
-    toOperateurUserApiRead(user, contactStructures)
-  );
+  return users.flatMap((user) => {
+    const structures = contactStructures.get(user.email) ?? [];
+    return user.operateur || structures.length > 0
+      ? [toOperateurUserApiRead(user, structures)]
+      : [];
+  });
 };
 
 const assertValidGrants = async (

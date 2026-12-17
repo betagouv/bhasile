@@ -39,7 +39,9 @@ export const toBrevoContact = (
   contactStructures: ContactStructure[] = []
 ): BrevoContact => {
   const isContact = !hasOwnAccess(user) && contactStructures.length > 0;
-  const isActive = isContact || getAccountStatus(user) === "ACTIVATED";
+  const isActive =
+    getAccountStatus(user) === "ACTIVATED" ||
+    (isContact && !user.deactivatedAt);
 
   return {
     email: user.email,
@@ -57,9 +59,6 @@ export const toBrevoContact = (
     },
   };
 };
-
-export const hasOwnAccess = (user: BrevoUser): boolean =>
-  user.operateurId !== null || user.perimeter !== null;
 
 export const pushContactsToBrevo = async (
   contacts: BrevoContact[]
@@ -79,7 +78,7 @@ export const pushContactsToBrevo = async (
     await postToBrevo(apiKey, "/contacts/import", {
       listIds: [listId],
       updateExistingContacts: true,
-      emptyContactsAttributes: false,
+      emptyContactsAttributes: true,
       jsonBody: batch,
     });
 
@@ -92,11 +91,14 @@ export const pushContactsToBrevo = async (
 const NO_SCOPE = { DEPARTEMENT: "", PERIMETRE: "" };
 
 const getStatut = (user: BrevoUser, isContact: boolean): string => {
-  if (isContact) {
-    return CONTACT_STATUT;
+  if (hasOwnAccess(user)) {
+    return user.operateurId !== null ? OPERATEUR_STATUT : AGENT_STATUT;
   }
-  return user.operateurId !== null ? OPERATEUR_STATUT : AGENT_STATUT;
+  return isContact ? CONTACT_STATUT : "";
 };
+
+const hasOwnAccess = (user: BrevoUser): boolean =>
+  user.operateurId !== null || user.perimeter !== null;
 
 const getScopeAttributes = (
   user: BrevoUser,

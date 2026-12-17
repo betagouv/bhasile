@@ -1,20 +1,15 @@
-// Pousse les agents, et les opérateurs et contacts déjà connectés, dans la liste Brevo
+// Pousse les agents, et les opérateurs et comptes non rattachés déjà connectés, dans la liste Brevo
 // Usage: yarn script brevo-push-users
 
 import "dotenv/config";
 
-import {
-  hasOwnAccess,
-  pushContactsToBrevo,
-  toBrevoContact,
-} from "scripts/utils/brevo.util";
+import { pushContactsToBrevo, toBrevoContact } from "scripts/utils/brevo.util";
 
 import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
-import { withContactStructures } from "@/app/api/contacts/contact.util";
 import {
   grantSelect,
   perimeterSelect,
-  unassignedPendingAccountWhere,
+  unassignedAccountWhere,
 } from "@/app/api/users/user.db.type";
 import { Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
@@ -38,7 +33,7 @@ const run = async () => {
             operateurId: { not: null },
             lastConnection: { not: null },
           },
-          { ...unassignedPendingAccountWhere, lastConnection: { not: null } },
+          { ...unassignedAccountWhere, lastConnection: { not: null } },
         ],
       },
       select: {
@@ -57,12 +52,8 @@ const run = async () => {
     const structuresByEmail = await getContactStructuresByEmail(
       users.map(({ email }) => email)
     );
-    const contacts = withContactStructures(
-      users,
-      structuresByEmail,
-      hasOwnAccess
-    ).map(({ user, contactStructures }) =>
-      toBrevoContact(user, contactStructures)
+    const contacts = users.map((user) =>
+      toBrevoContact(user, structuresByEmail.get(user.email) ?? [])
     );
 
     console.log(`👥 ${contacts.length} utilisateurs à synchroniser vers Brevo`);
