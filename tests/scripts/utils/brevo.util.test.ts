@@ -167,4 +167,23 @@ describe("brevo util", () => {
       NOM_OPERATEUR: "Coallia",
     });
   });
+
+  it("garde le statut d'un opérateur qui est aussi contact d'une structure", () => {
+    // WHEN
+    const contact = toBrevoContact(operateurUser, [
+      {
+        id: 1,
+        codeBhasile: "C-13-01",
+        departementAdministratif: "13",
+        operateur: { id: 8, name: "Adoma" },
+      },
+    ]);
+
+    // THEN
+    expect(contact.attributes).toMatchObject({
+      STATUT: "Opérateur",
+      PERIMETRE: "Paris",
+      NOM_OPERATEUR: "Coallia",
+    });
+  });
 });

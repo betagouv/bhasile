@@ -3,9 +3,14 @@
 
 import "dotenv/config";
 
-import { pushContactsToBrevo, toBrevoContact } from "scripts/utils/brevo.util";
+import {
+  hasOwnAccess,
+  pushContactsToBrevo,
+  toBrevoContact,
+} from "scripts/utils/brevo.util";
 
 import { getContactStructuresByEmail } from "@/app/api/contacts/contact.service";
+import { withContactStructures } from "@/app/api/contacts/contact.util";
 import {
   grantSelect,
   perimeterSelect,
@@ -49,15 +54,16 @@ const run = async () => {
       },
     });
 
-    const contactStructures = await getContactStructuresByEmail(
-      users.filter(isUnassigned).map(({ email }) => email)
+    const structuresByEmail = await getContactStructuresByEmail(
+      users.map(({ email }) => email)
     );
-    const contacts = users.flatMap((user) => {
-      const structures = contactStructures.get(user.email) ?? [];
-      return isUnassigned(user) && structures.length === 0
-        ? []
-        : [toBrevoContact(user, structures)];
-    });
+    const contacts = withContactStructures(
+      users,
+      structuresByEmail,
+      hasOwnAccess
+    ).map(({ user, contactStructures }) =>
+      toBrevoContact(user, contactStructures)
+    );
 
     console.log(`👥 ${contacts.length} utilisateurs à synchroniser vers Brevo`);
 
@@ -72,10 +78,5 @@ const run = async () => {
     await prisma.$disconnect();
   }
 };
-
-const isUnassigned = (user: {
-  operateurId: number | null;
-  perimeter: unknown;
-}): boolean => user.operateurId === null && user.perimeter === null;
 
 run();

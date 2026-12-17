@@ -38,7 +38,7 @@ export const toBrevoContact = (
   user: BrevoUser,
   contactStructures: ContactStructure[] = []
 ): BrevoContact => {
-  const isContact = contactStructures.length > 0;
+  const isContact = !hasOwnAccess(user) && contactStructures.length > 0;
   const isActive = isContact || getAccountStatus(user) === "ACTIVATED";
 
   return {
@@ -49,14 +49,17 @@ export const toBrevoContact = (
       LAST_LOGIN: user.lastConnection ? toDayKey(user.lastConnection) : "",
       CREATION_COMPTE: toDayKey(user.createdAt),
       ACTIVE_USER: isActive,
-      NOM_OPERATEUR:
-        user.operateur?.name ??
-        joinUnique(
-          contactStructures.flatMap(({ operateur }) => operateur?.name ?? [])
-        ),
+      NOM_OPERATEUR: isContact
+        ? joinUnique(
+            contactStructures.flatMap(({ operateur }) => operateur?.name ?? [])
+          )
+        : (user.operateur?.name ?? ""),
     },
   };
 };
+
+export const hasOwnAccess = (user: BrevoUser): boolean =>
+  user.operateurId !== null || user.perimeter !== null;
 
 export const pushContactsToBrevo = async (
   contacts: BrevoContact[]
@@ -99,7 +102,7 @@ const getScopeAttributes = (
   user: BrevoUser,
   contactStructures: ContactStructure[]
 ): typeof NO_SCOPE => {
-  if (contactStructures.length > 0) {
+  if (!hasOwnAccess(user)) {
     return {
       DEPARTEMENT: joinUnique(
         contactStructures.map(
