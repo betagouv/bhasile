@@ -38,7 +38,8 @@ export const toBrevoContact = (
   user: BrevoUser,
   contactStructures: ContactStructure[] = []
 ): BrevoContact => {
-  const isContact = !hasOwnAccess(user) && contactStructures.length > 0;
+  const ownGrants = getOwnGrants(user);
+  const isContact = !ownGrants && contactStructures.length > 0;
   const isActive =
     getAccountStatus(user) === "ACTIVATED" ||
     (isContact && !user.deactivatedAt);
@@ -46,8 +47,10 @@ export const toBrevoContact = (
   return {
     email: user.email,
     attributes: {
-      ...(isActive ? getScopeAttributes(user, contactStructures) : NO_SCOPE),
-      STATUT: getStatut(user, isContact),
+      ...(isActive
+        ? getScopeAttributes(ownGrants, contactStructures)
+        : NO_SCOPE),
+      STATUT: getStatut(user, ownGrants, isContact),
       LAST_LOGIN: user.lastConnection ? toDayKey(user.lastConnection) : "",
       CREATION_COMPTE: toDayKey(user.createdAt),
       ACTIVE_USER: isActive,
@@ -90,42 +93,41 @@ export const pushContactsToBrevo = async (
 
 const NO_SCOPE = { DEPARTEMENT: "", PERIMETRE: "" };
 
-const getStatut = (user: BrevoUser, isContact: boolean): string => {
-  if (hasOwnAccess(user)) {
+const getOwnGrants = (user: BrevoUser): GrantDb[] | undefined =>
+  user.operateurId !== null ? user.grants : user.perimeter?.grants;
+
+const getStatut = (
+  user: BrevoUser,
+  ownGrants: GrantDb[] | undefined,
+  isContact: boolean
+): string => {
+  if (ownGrants) {
     return user.operateurId !== null ? OPERATEUR_STATUT : AGENT_STATUT;
   }
   return isContact ? CONTACT_STATUT : "";
 };
 
-const hasOwnAccess = (user: BrevoUser): boolean =>
-  user.operateurId !== null || user.perimeter !== null;
-
 const getScopeAttributes = (
-  user: BrevoUser,
+  ownGrants: GrantDb[] | undefined,
   contactStructures: ContactStructure[]
 ): typeof NO_SCOPE => {
-  if (!hasOwnAccess(user)) {
+  if (ownGrants) {
     return {
       DEPARTEMENT: joinUnique(
-        contactStructures.map(
-          ({ departementAdministratif }) => departementAdministratif
-        )
+        ownGrants.flatMap((grant) => toSessionGrant(grant).departementNumeros)
       ),
-      PERIMETRE: joinUnique(
-        contactStructures.map(({ codeBhasile }) => codeBhasile)
-      ),
+      PERIMETRE: getPerimeterLabel(ownGrants),
     };
-  }
-  const grants =
-    user.operateurId !== null ? user.grants : user.perimeter?.grants;
-  if (!grants) {
-    return NO_SCOPE;
   }
   return {
     DEPARTEMENT: joinUnique(
-      grants.flatMap((grant) => toSessionGrant(grant).departementNumeros)
+      contactStructures.map(
+        ({ departementAdministratif }) => departementAdministratif
+      )
     ),
-    PERIMETRE: getPerimeterLabel(grants),
+    PERIMETRE: joinUnique(
+      contactStructures.map(({ codeBhasile }) => codeBhasile)
+    ),
   };
 };
 

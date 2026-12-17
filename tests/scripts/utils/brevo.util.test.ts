@@ -1,4 +1,5 @@
 import { toBrevoContact } from "scripts/utils/brevo.util";
+import { createContactStructure } from "tests/test-utils/factories/contact.factory";
 import {
   createDepartementPerimeter,
   createGrantDb,
@@ -143,18 +144,8 @@ describe("brevo util", () => {
     const contact = toBrevoContact(
       { ...baseUser, isActivated: false, perimeter: null },
       [
-        {
-          id: 1,
-          codeBhasile: "C-75-02",
-          departementAdministratif: "75",
-          operateur: { id: 7, name: "Coallia" },
-        },
-        {
-          id: 2,
-          codeBhasile: "C-75-01",
-          departementAdministratif: "75",
-          operateur: { id: 7, name: "Coallia" },
-        },
+        createContactStructure({ id: 1, codeBhasile: "C-75-02" }),
+        createContactStructure({ id: 2, codeBhasile: "C-75-01" }),
       ]
     );
 
@@ -171,12 +162,11 @@ describe("brevo util", () => {
   it("garde le statut d'un opérateur qui est aussi contact d'une structure", () => {
     // WHEN
     const contact = toBrevoContact(operateurUser, [
-      {
-        id: 1,
+      createContactStructure({
         codeBhasile: "C-13-01",
         departementAdministratif: "13",
         operateur: { id: 8, name: "Adoma" },
-      },
+      }),
     ]);
 
     // THEN
@@ -196,14 +186,7 @@ describe("brevo util", () => {
         deactivatedAt: new Date("2026-11-04T10:00:00.000Z"),
         perimeter: null,
       },
-      [
-        {
-          id: 1,
-          codeBhasile: "C-75-01",
-          departementAdministratif: "75",
-          operateur: { id: 7, name: "Coallia" },
-        },
-      ]
+      [createContactStructure()]
     );
 
     // THEN
