@@ -7,12 +7,12 @@ import {
   getActualisationFormStepStatus,
 } from "@/app/utils/actualisation-form.util";
 import { useStructureContext } from "@/contexts/StructureContext";
+import { type AppAbility } from "@/lib/casl/rules";
 import {
-  type AppAbility,
   canAbilityDoOnStructure,
   getStructurePageAction,
   toStructureScope,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 
 const titles: Record<string, ReactNode> = {
   "01-places": <>Places</>,

@@ -11,16 +11,14 @@ import {
 } from "@/app/utils/structure.util";
 import { DEFAULT_PAGE_SIZE, READABLE_IDS_SAMPLE_SIZE } from "@/constants";
 import { Prisma, Structure } from "@/generated/prisma/client";
+import { type AppAbility, defineAbilityFor, isAgent } from "@/lib/casl/rules";
 import {
-  type AppAbility,
   canAbilityReadStructure,
   canDoOnStructure,
-  defineAbilityFor,
   getReadableStructureWhere,
   getStructurePageAction,
-  isAgent,
   type StructureScope,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 import { FormApiType } from "@/schemas/api/form.schema";
 import {
   StructureAgentUpdateApiType,

@@ -4,7 +4,7 @@ import { ReactElement } from "react";
 import { getOperateurUser } from "@/app/api/operateur-users/operateur-user.service";
 import { getZoneOptions } from "@/app/api/perimeters/perimeter.service";
 import { parseId } from "@/app/utils/string.util";
-import { canManageAgents } from "@/lib/casl";
+import { canManageAgents } from "@/lib/casl/admin.ability";
 import { OPERATEUR_ACCESS_PAGE } from "@/lib/casl/pages";
 import { getSessionUser } from "@/lib/next-auth/session";
 

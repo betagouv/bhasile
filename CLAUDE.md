@@ -82,6 +82,10 @@ Un contexte vit dans `src/contexts/` si son provider est monté par une route ou
 
 - Le composant en premier dans le fichier. Le type `Props` (et tout autre type ou fonction spécifique au composant) se place **en dessous** du composant, pas au-dessus.
 
+### Imports
+
+- Pas de fichier barrel (`index.ts` qui ne fait que ré-exporter) : importer depuis le fichier source.
+
 ### Gestion des permissions
 
 - Toute règle de droit vit dans `src/lib/casl/` (sujets dans `rules.ts`, helpers dans `*.ability.ts`). Ne jamais tester `isSuperAdmin` ou les `grants` ailleurs.

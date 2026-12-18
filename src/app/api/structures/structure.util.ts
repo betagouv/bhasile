@@ -20,14 +20,14 @@ import {
   StructureType,
   StructureVersionTransformationType,
 } from "@/generated/prisma/client";
+import { type AppAbility } from "@/lib/casl/rules";
 import {
-  type AppAbility,
   canAbilityReadStructure,
   canAbilityUpdateStructure,
   canDoOnStructure,
   canUpdateStructure,
   toStructureScope,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 import { CpomStructureApiRead } from "@/schemas/api/cpom.schema";
 import {
   StructureAgentUpdateApiType,

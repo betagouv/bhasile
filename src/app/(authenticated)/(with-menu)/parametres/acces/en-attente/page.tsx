@@ -11,7 +11,7 @@ import {
   parsePendingAccountColumn,
   SearchParams,
 } from "@/app/utils/search-params.util";
-import { canManageAgents } from "@/lib/casl";
+import { canManageAgents } from "@/lib/casl/admin.ability";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { ListColumn } from "@/types/ListColumn";
 import { UNASSIGNED_STATUS_LABELS } from "@/utils/agent.util";

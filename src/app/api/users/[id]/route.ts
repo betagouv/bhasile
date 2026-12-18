@@ -4,7 +4,7 @@ import { refusePendingAccount } from "@/app/api/users/user.service";
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { parseId } from "@/app/utils/string.util";
-import { assertAgentsManagementAccess } from "@/lib/casl";
+import { assertAgentsManagementAccess } from "@/lib/casl/admin.ability";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { pendingAccountApiUpdateSchema } from "@/schemas/api/pending-account.schema";
 

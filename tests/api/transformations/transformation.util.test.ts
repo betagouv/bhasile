@@ -13,7 +13,7 @@ import {
   isTransformationVisible,
 } from "@/app/api/transformations/transformation.util";
 import { DomainError } from "@/app/utils/domain-error.util";
-import { defineAbilityFor } from "@/lib/casl";
+import { defineAbilityFor } from "@/lib/casl/rules";
 import { StructureVersionTransformationApiCreate } from "@/schemas/api/transformation.schema";
 import {
   StructureVersionTransformationType,

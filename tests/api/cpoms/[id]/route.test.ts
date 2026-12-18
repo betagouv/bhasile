@@ -22,7 +22,8 @@ vi.mock("@/lib/next-auth/auth", () => ({
   authOptions: {},
 }));
 
-vi.mock("@/lib/casl", () => ({
+vi.mock("@/lib/casl/cpom.ability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/casl/cpom.ability")>()),
   canSaveCpom: (...args: unknown[]) => mockCanSaveCpom(...args),
 }));
 

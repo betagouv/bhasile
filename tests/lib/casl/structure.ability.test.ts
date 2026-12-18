@@ -7,15 +7,15 @@ import { describe, expect, it } from "vitest";
 
 import type { FileWithParents } from "@/app/api/files/file.db.type";
 import { AccessRole } from "@/generated/prisma/client";
+import { canDeleteFile } from "@/lib/casl/file.ability";
+import { type StructureAction } from "@/lib/casl/rules";
 import {
   canContributeToStructure,
-  canDeleteFile,
   canDoOnStructure,
   canUpdateStructure,
   canUpdateStructureFields,
   getStructurePageAction,
-  type StructureAction,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 
 const OPERATEUR_ID = 7;
 

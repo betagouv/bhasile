@@ -22,8 +22,8 @@ vi.mock("@/lib/next-auth/auth", () => ({
   authOptions: {},
 }));
 
-vi.mock("@/lib/casl", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/casl")>()),
+vi.mock("@/lib/casl/operateur.ability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/casl/operateur.ability")>()),
   canUpdateOperateur: (...args: unknown[]) => mockCanUpdateOperateur(...args),
 }));
 

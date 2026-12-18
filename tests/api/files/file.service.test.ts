@@ -16,8 +16,12 @@ const mockCanDeleteFile = vi.fn();
 const mockCanReadConversation = vi.fn();
 const mockFindManyByKeysWithParents = vi.fn();
 
-vi.mock("@/lib/casl", () => ({
+vi.mock("@/lib/casl/file.ability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/casl/file.ability")>()),
   canDeleteFile: (...args: unknown[]) => mockCanDeleteFile(...args),
+}));
+vi.mock("@/lib/casl/tarification.ability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/casl/tarification.ability")>()),
   canReadConversation: (...args: unknown[]) => mockCanReadConversation(...args),
 }));
 

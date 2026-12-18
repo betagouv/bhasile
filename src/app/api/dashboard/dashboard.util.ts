@@ -1,9 +1,6 @@
-import { canUpdateStructure } from "@/lib/casl";
+import { canUpdateStructure } from "@/lib/casl/structure.ability";
 import { SessionUser } from "@/types/global";
-import {
-  matchesStructureFilters,
-  ParsedFilters,
-} from "@/utils/filters.util";
+import { matchesStructureFilters, ParsedFilters } from "@/utils/filters.util";
 
 type ScopedStructure = {
   id: number;

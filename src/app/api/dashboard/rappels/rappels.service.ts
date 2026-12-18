@@ -4,7 +4,7 @@ import { paginateWithTotal } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
 import { groupRappels } from "@/app/utils/rappel.util";
 import { MIDDLE_PAGE_SIZE } from "@/constants";
-import { getUpdatableCpomWhere } from "@/lib/casl";
+import { getUpdatableCpomWhere } from "@/lib/casl/cpom.ability";
 import {
   RappelEchelle,
   RappelGroupBy,

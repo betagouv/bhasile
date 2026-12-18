@@ -32,13 +32,17 @@ vi.mock("@/app/api/anomalies/anomalie.service", () => ({
 
 const mockCanAccessApp = vi.fn().mockReturnValue(true);
 
-vi.mock("@/lib/casl", () => ({
+vi.mock("@/lib/casl/structure.ability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/casl/structure.ability")>()),
   canUpdateStructure: (...args: unknown[]) => mockCanUpdateStructure(...args),
   canDoOnStructure: (...args: unknown[]) => mockCanUpdateStructure(...args),
   canUpdateStructureFields: (...args: unknown[]) =>
     mockCanUpdateStructureFields(...args),
   toStructureScope: (structure: unknown) => structure,
   canAbilityReadStructure: () => true,
+}));
+vi.mock("@/lib/casl/rules", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/casl/rules")>()),
   canAccessApp: (...args: unknown[]) => mockCanAccessApp(...args),
   defineAbilityFor: () => ({}),
   isAgent: () => true,

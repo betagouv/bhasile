@@ -1,9 +1,9 @@
 import { getNow } from "@/app/utils/now.util";
+import { canReadRmu } from "@/lib/casl/statistique.ability";
 import {
-  canReadRmu,
   getReadableDepartementNumeros,
   getReadableStructureWhere,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 import {
   StatistiqueApiRead,
   StatistiquesFilters,

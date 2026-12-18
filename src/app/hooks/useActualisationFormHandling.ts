@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { useStructureContext } from "@/contexts/StructureContext";
 import { useCanDoOnStructure } from "@/hooks/useCanDoOnStructure";
-import { getStructurePageAction } from "@/lib/casl";
+import { getStructurePageAction } from "@/lib/casl/structure.ability";
 import { StructureAgentUpdateApiClient } from "@/schemas/api/structure.schema";
 import { StepStatus } from "@/types/form.type";
 

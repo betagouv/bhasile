@@ -32,7 +32,7 @@ import {
   StructureListComputedRow,
 } from "@/app/api/structures/structure.util";
 import { AccessRole } from "@/generated/prisma/client";
-import { defineAbilityFor } from "@/lib/casl";
+import { defineAbilityFor } from "@/lib/casl/rules";
 import { StructureApiRead } from "@/schemas/api/structure.schema";
 import { Repartition } from "@/types/adresse.type";
 import { StructureType } from "@/types/structure.type";

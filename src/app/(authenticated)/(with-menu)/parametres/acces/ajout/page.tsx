@@ -6,7 +6,7 @@ import {
   getZoneOptions,
 } from "@/app/api/perimeters/perimeter.service";
 import { getFirstParam, SearchParams } from "@/app/utils/search-params.util";
-import { canManageAgents } from "@/lib/casl";
+import { canManageAgents } from "@/lib/casl/admin.ability";
 import {
   ACCESS_MANAGEMENT_PAGE,
   PENDING_ACCOUNTS_PAGE,

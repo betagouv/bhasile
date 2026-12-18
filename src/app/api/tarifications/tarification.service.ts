@@ -35,12 +35,12 @@ import {
   type TarificationStepCode,
   type Visibility,
 } from "@/generated/prisma/enums";
+import { isAgent } from "@/lib/casl/rules";
+import { type StructureScope } from "@/lib/casl/structure.ability";
 import {
   canAccessTarification,
   canParticipateInTarification,
-  isAgent,
-  type StructureScope,
-} from "@/lib/casl";
+} from "@/lib/casl/tarification.ability";
 import {
   getCampaignPhase,
   getCatchUpCampaignYears,

@@ -19,8 +19,9 @@ import {
   OPERATEUR_NOTICE_HIDDEN_COOKIE,
   STRUCTURES_STORAGE_KEY,
 } from "@/constants";
-import { canSeeOperateurNotice, isAgent } from "@/lib/casl";
 import { canAccessPage } from "@/lib/casl/pages";
+import { isAgent } from "@/lib/casl/rules";
+import { canSeeOperateurNotice } from "@/lib/casl/structure.ability";
 import { auth } from "@/lib/next-auth/auth";
 import { SessionUser } from "@/types/global";
 import { StructuresQuery } from "@/types/structure-list.type";

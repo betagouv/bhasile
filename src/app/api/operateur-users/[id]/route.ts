@@ -4,7 +4,7 @@ import { updateOperateurUserAccess } from "@/app/api/operateur-users/operateur-u
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { parseId } from "@/app/utils/string.util";
-import { assertAgentsManagementAccess } from "@/lib/casl";
+import { assertAgentsManagementAccess } from "@/lib/casl/admin.ability";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { operateurUserApiUpdateSchema } from "@/schemas/api/operateur-user.schema";
 

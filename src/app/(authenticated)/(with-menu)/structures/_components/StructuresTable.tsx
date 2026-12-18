@@ -11,7 +11,7 @@ import {
   openNoPermissionsModal,
 } from "@/components/NoPermissionsModal";
 import { useCanUpdateStructures } from "@/hooks/useCanUpdateStructures";
-import { isAgent } from "@/lib/casl";
+import { isAgent } from "@/lib/casl/rules";
 import { SessionUser } from "@/types/global";
 import { StructureListItem } from "@/types/structure-list.type";
 import { getStructureHref } from "@/utils/structure-link.util";

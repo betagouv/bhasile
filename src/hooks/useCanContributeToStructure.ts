@@ -2,11 +2,11 @@
 
 import { useAbility } from "@casl/react";
 
+import { type AppAbility } from "@/lib/casl/rules";
 import {
-  type AppAbility,
   canAbilityContributeToStructure,
   toStructureScope,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 import { StructureApiRead } from "@/schemas/api/structure.schema";
 
 export const useCanContributeToStructure = (

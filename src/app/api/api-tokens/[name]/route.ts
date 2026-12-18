@@ -6,7 +6,7 @@ import {
 } from "@/app/api/api-tokens/api-token.service";
 import { parseApiTokenName } from "@/app/api/api-tokens/api-token.util";
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { assertCockpitAdminAccess } from "@/lib/casl";
+import { assertCockpitAdminAccess } from "@/lib/casl/admin.ability";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { apiTokenApiWriteSchema } from "@/schemas/api/api-token.schema";
 

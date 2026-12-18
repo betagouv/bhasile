@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { addAgent } from "@/app/api/agents/agent.service";
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { assertAgentsManagementAccess } from "@/lib/casl";
+import { assertAgentsManagementAccess } from "@/lib/casl/admin.ability";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { agentApiCreateSchema } from "@/schemas/api/agent.schema";
 

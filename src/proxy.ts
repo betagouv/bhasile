@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { withAuth } from "next-auth/middleware";
 
-import { canAccessApp } from "./lib/casl";
+import { canAccessApp } from "@/lib/casl/rules";
+
 import { canAccessPage } from "./lib/casl/pages";
 import { authOptions } from "./lib/next-auth/auth";
 import {

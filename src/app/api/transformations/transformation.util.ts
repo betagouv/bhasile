@@ -8,12 +8,11 @@ import {
   TRANSFORMATION_TYPE_SPECS,
 } from "@/config/transformation.config";
 import { PLACES_VERSIONED_FROM_YEAR } from "@/constants";
+import { AppAbility, defineAbilityFor } from "@/lib/casl/rules";
 import {
-  AppAbility,
   canAbilityUpdateDepartement,
   canAbilityUpdateSomeStructure,
-  defineAbilityFor,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 import { StructureVersionApiType } from "@/schemas/api/structure-version.schema";
 import {
   StructureVersionTransformationApiCreate,

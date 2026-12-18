@@ -4,7 +4,8 @@ import { paginateWithTotal, sortRows } from "@/app/utils/list.util";
 import { getNow } from "@/app/utils/now.util";
 import { MIDDLE_PAGE_SIZE } from "@/constants";
 import { Operateur } from "@/generated/prisma/client";
-import { canAbilityReadOperateur, defineAbilityFor } from "@/lib/casl";
+import { canAbilityReadOperateur } from "@/lib/casl/operateur.ability";
+import { defineAbilityFor } from "@/lib/casl/rules";
 import {
   OperateurApiRead,
   OperateurApiWrite,
