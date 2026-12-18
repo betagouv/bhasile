@@ -7,7 +7,7 @@ import {
   getStructureVersionTransformationOperateur,
 } from "@/app/utils/transformation.util";
 import { STRUCTURE_VERSION_TRANSFORMATION_TYPE_ORDER } from "@/config/transformation.config";
-import { AppAbility } from "@/lib/casl";
+import { AppAbility } from "@/lib/casl/rules";
 import {
   StructureVersionTransformationApiRead,
   TransformationApiRead,
@@ -18,10 +18,7 @@ import {
 } from "@/types/dashboard.type";
 import { isStepNotStarted } from "@/types/form.type";
 import { StructureVersionTransformationType } from "@/types/transformation.type";
-import {
-  matchesFilters,
-  ParsedFilters,
-} from "@/utils/filters.util";
+import { matchesFilters, ParsedFilters } from "@/utils/filters.util";
 
 export const getTransformationStatus = (
   transformation: TransformationApiRead

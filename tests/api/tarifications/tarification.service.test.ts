@@ -61,8 +61,9 @@ const mockFindStructureTarificationCampaigns = vi.fn();
 const mockGetApiTokenValue = vi.fn();
 
 // Les opérateurs n'ont pas encore de droit d'édition (feuille de route opérateurs) : on simule leur accès
-vi.mock("@/lib/casl", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/casl")>();
+vi.mock("@/lib/casl/tarification.ability", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/lib/casl/tarification.ability")>();
   mockCanAccessTarification.mockImplementation(actual.canAccessTarification);
   return { ...actual, canAccessTarification: mockCanAccessTarification };
 });

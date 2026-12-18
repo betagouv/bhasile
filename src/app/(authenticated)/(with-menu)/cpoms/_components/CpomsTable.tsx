@@ -4,7 +4,7 @@ import { ReactElement } from "react";
 
 import { Pagination } from "@/app/components/common/Pagination";
 import { ListTableHeadings } from "@/app/components/lists/ListTableHeadings";
-import { isAgent } from "@/lib/casl";
+import { isAgent } from "@/lib/casl/rules";
 import { CpomListItem } from "@/types/cpom.type";
 import { SessionUser } from "@/types/global";
 

@@ -6,7 +6,7 @@ import {
   canContributeToStructure,
   canUpdateStructure,
   canUpdateStructureFields,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 import { authOptions } from "@/lib/next-auth/auth";
 import {
   structureAgentUpdateApiSchema,

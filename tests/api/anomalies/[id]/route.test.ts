@@ -15,7 +15,8 @@ vi.mock("next-auth", () => ({
 
 vi.mock("@/lib/next-auth/auth", () => ({ authOptions: {} }));
 
-vi.mock("@/lib/casl", () => ({
+vi.mock("@/lib/casl/structure.ability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/casl/structure.ability")>()),
   canUpdateStructure: (...args: unknown[]) => mockCanUpdateStructure(...args),
 }));
 

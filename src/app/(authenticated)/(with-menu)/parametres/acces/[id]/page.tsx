@@ -7,7 +7,7 @@ import {
   getZoneOptions,
 } from "@/app/api/perimeters/perimeter.service";
 import { parseId } from "@/app/utils/string.util";
-import { canManageAgents } from "@/lib/casl";
+import { canManageAgents } from "@/lib/casl/admin.ability";
 import { ACCESS_MANAGEMENT_PAGE } from "@/lib/casl/pages";
 import { getSessionUser } from "@/lib/next-auth/session";
 

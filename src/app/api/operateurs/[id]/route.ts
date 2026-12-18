@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { canUpdateOperateur, keepUpdatableOperateurFields } from "@/lib/casl";
+import {
+  canUpdateOperateur,
+  keepUpdatableOperateurFields,
+} from "@/lib/casl/operateur.ability";
 import { authOptions } from "@/lib/next-auth/auth";
 import { operateurWriteApiSchema } from "@/schemas/api/operateur.schema";
 import { SessionUser } from "@/types/global";

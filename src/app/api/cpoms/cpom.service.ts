@@ -6,10 +6,9 @@ import { getNow } from "@/app/utils/now.util";
 import { DEFAULT_PAGE_SIZE, READABLE_IDS_SAMPLE_SIZE } from "@/constants";
 import {
   canAbilityReadCpom,
-  defineAbilityFor,
   getReadableCpomWhere,
-  isAgent,
-} from "@/lib/casl";
+} from "@/lib/casl/cpom.ability";
+import { defineAbilityFor, isAgent } from "@/lib/casl/rules";
 import { CpomApiRead, CpomApiWrite } from "@/schemas/api/cpom.schema";
 import { CpomListItem, CpomsQuery } from "@/types/cpom.type";
 import { SessionUser } from "@/types/global";

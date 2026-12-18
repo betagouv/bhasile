@@ -3,7 +3,7 @@ import { ReactElement } from "react";
 
 import { getZoneOptions } from "@/app/api/perimeters/perimeter.service";
 import { getFirstParam, SearchParams } from "@/app/utils/search-params.util";
-import { canManageAgents } from "@/lib/casl";
+import { canManageAgents } from "@/lib/casl/admin.ability";
 import { OPERATEUR_ACCESS_PAGE, PENDING_ACCOUNTS_PAGE } from "@/lib/casl/pages";
 import { getSessionUser } from "@/lib/next-auth/session";
 

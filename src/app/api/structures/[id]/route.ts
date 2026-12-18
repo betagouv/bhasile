@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
-import { canUpdateStructure, canUpdateStructureFields } from "@/lib/casl";
+import {
+  canUpdateStructure,
+  canUpdateStructureFields,
+} from "@/lib/casl/structure.ability";
 import { authOptions } from "@/lib/next-auth/auth";
 import {
   structureAgentUpdateApiSchema,

@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModificationGuard } from "@/app/(authenticated)/(with-menu)/structures/[id]/_components/ModificationGuard";
 import { AppAbilityProvider } from "@/contexts/AbilityProvider";
-import { StructureForm } from "@/lib/casl";
+import { StructureForm } from "@/lib/casl/structure.ability";
 
 const mockReplace = vi.fn();
 const mockUseSelectedLayoutSegment = vi.fn();

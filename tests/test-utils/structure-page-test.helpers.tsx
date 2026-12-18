@@ -6,7 +6,7 @@ import { vi } from "vitest";
 
 import { FetchStateProvider } from "@/contexts/FetchStateContext";
 import { StructureProvider } from "@/contexts/StructureContext";
-import { defineAbilityFor } from "@/lib/casl";
+import { defineAbilityFor } from "@/lib/casl/rules";
 import { StructureApiRead } from "@/schemas/api/structure.schema";
 import { StepStatus } from "@/types/form.type";
 import { SessionUser } from "@/types/global";

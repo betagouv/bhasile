@@ -6,7 +6,10 @@ import { PropsWithChildren, ReactNode, useEffect } from "react";
 
 import { useStructureContext } from "@/contexts/StructureContext";
 import { useCanDoOnStructure } from "@/hooks/useCanDoOnStructure";
-import { getStructurePageAction, type StructureForm } from "@/lib/casl";
+import {
+  getStructurePageAction,
+  type StructureForm,
+} from "@/lib/casl/structure.ability";
 
 export const ModificationGuard = ({
   structureForm,

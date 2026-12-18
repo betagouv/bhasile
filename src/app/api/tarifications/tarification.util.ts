@@ -14,7 +14,7 @@ import {
   type StructureType,
   Visibility,
 } from "@/generated/prisma/enums";
-import { canAccessTarification } from "@/lib/casl";
+import { canAccessTarification } from "@/lib/casl/tarification.ability";
 import { getCampaignPhase } from "@/lib/tarification/tarification.campaign";
 import type { NotificationRecipient } from "@/types/conversation.type";
 import type { SessionPermissions } from "@/types/global";

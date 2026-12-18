@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { apiErrorResponse } from "@/app/utils/api-error-response.util";
 import { DomainError } from "@/app/utils/domain-error.util";
 import { parseId } from "@/app/utils/string.util";
-import { assertCockpitAdminAccess } from "@/lib/casl";
+import { assertCockpitAdminAccess } from "@/lib/casl/admin.ability";
 import { getSessionUser } from "@/lib/next-auth/session";
 
 export const cockpitAdminRoute =

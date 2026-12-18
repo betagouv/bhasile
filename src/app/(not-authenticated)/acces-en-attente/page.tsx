@@ -5,7 +5,7 @@ import { ReactElement } from "react";
 
 import { ExternalLink } from "@/app/components/common/ExternalLink";
 import { BHASILE_CONTACT_EMAIL } from "@/constants";
-import { canAccessApp } from "@/lib/casl";
+import { canAccessApp } from "@/lib/casl/rules";
 import { auth } from "@/lib/next-auth/auth";
 import { SessionUser } from "@/types/global";
 

@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 
 import { formatPlural } from "@/app/utils/string.util";
 import { buildZoneSummary } from "@/app/utils/zone.util";
-import { isAgent } from "@/lib/casl";
+import { isAgent } from "@/lib/casl/rules";
 import { FilterKey } from "@/types/filters.type";
 import { SessionUser } from "@/types/global";
 import { ACCEPTED_STRUCTURE_TYPES } from "@/types/structure.type";

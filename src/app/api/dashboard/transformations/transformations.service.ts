@@ -2,7 +2,7 @@ import { resolveFilters } from "@/app/api/filters/filters.service";
 import { getOngoingTransformationsForUser } from "@/app/api/transformations/transformation.service";
 import { paginateWithTotal } from "@/app/utils/list.util";
 import { MIDDLE_PAGE_SIZE } from "@/constants";
-import { defineAbilityFor } from "@/lib/casl";
+import { defineAbilityFor } from "@/lib/casl/rules";
 import { DashboardTransformationRow } from "@/types/dashboard.type";
 import { Filters } from "@/types/filters.type";
 import { SessionUser } from "@/types/global";

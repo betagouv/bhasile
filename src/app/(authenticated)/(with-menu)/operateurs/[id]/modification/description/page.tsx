@@ -14,7 +14,8 @@ import { FieldSetSiegeSocial } from "@/app/components/forms/operateur/FieldSetSi
 import { useOperateurFormHandling } from "@/app/hooks/useOperateurFormHandling";
 import { getOperateurDefaultValues } from "@/app/utils/operateur.util";
 import { useOperateurContext } from "@/contexts/OperateurContext";
-import { type AppAbility, canAbilityUpdateOperateurName } from "@/lib/casl";
+import { canAbilityUpdateOperateurName } from "@/lib/casl/operateur.ability";
+import { type AppAbility } from "@/lib/casl/rules";
 import { operateurUpdateSchema } from "@/schemas/forms/base/operateur.schema";
 
 export default function OperateurModificationDescription() {

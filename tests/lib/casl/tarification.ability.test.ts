@@ -11,7 +11,7 @@ import {
   canAccessTarification,
   canParticipateInTarification,
   canReadConversation,
-} from "@/lib/casl";
+} from "@/lib/casl/tarification.ability";
 
 describe("canAccessTarification", () => {
   const parisStructure = {

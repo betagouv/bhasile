@@ -16,25 +16,29 @@ import {
 import {
   assertAgentsManagementAccess,
   assertCockpitAdminAccess,
+} from "@/lib/casl/admin.ability";
+import {
   canAbilityReadCpom,
+  canSaveCpom,
+  getReadableCpomWhere,
+  getUpdatableCpomWhere,
+} from "@/lib/casl/cpom.ability";
+import { canDeleteFile } from "@/lib/casl/file.ability";
+import {
   canAbilityReadOperateur,
+  canAbilityUpdateOperateurName,
+  canUpdateOperateur,
+  keepUpdatableOperateurFields,
+} from "@/lib/casl/operateur.ability";
+import { canAccessApp, defineAbilityFor, isAgent } from "@/lib/casl/rules";
+import {
   canAbilityReadStructure,
   canAbilityUpdateDepartement,
-  canAbilityUpdateOperateurName,
-  canAccessApp,
-  canDeleteFile,
-  canSaveCpom,
   canSeeOperateurNotice,
-  canUpdateOperateur,
   canUpdateStructure,
-  defineAbilityFor,
-  getReadableCpomWhere,
   getReadableDepartementNumeros,
   getReadableStructureWhere,
-  getUpdatableCpomWhere,
-  isAgent,
-  keepUpdatableOperateurFields,
-} from "@/lib/casl";
+} from "@/lib/casl/structure.ability";
 import { SessionUser } from "@/types/global";
 
 describe("Permissions : canUpdateStructure", () => {

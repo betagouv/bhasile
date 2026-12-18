@@ -9,7 +9,7 @@ import {
   parseAgentColumn,
   SearchParams,
 } from "@/app/utils/search-params.util";
-import { canManageAgents } from "@/lib/casl";
+import { canManageAgents } from "@/lib/casl/admin.ability";
 import { ACCESS_MANAGEMENT_PAGE } from "@/lib/casl/pages";
 import { getSessionUser } from "@/lib/next-auth/session";
 import { AgentsQuery } from "@/types/agent.type";
