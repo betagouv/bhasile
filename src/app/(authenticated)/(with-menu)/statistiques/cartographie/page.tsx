@@ -15,6 +15,7 @@ import {
   toFiltersSearchParams,
 } from "@/utils/filters.util";
 
+import { ZoneReductionModal } from "../_components/cartographie/ZoneReductionModal";
 import { StatistiquesCartographie } from "../_components/StatistiquesCartographie";
 import { StatistiquesHeader } from "../_components/StatistiquesHeader";
 import { getStatistiques } from "../getStatistiques";
@@ -95,6 +96,7 @@ export default async function CartographiePage({
           <StatistiquesHeader />
           <StatistiquesCartographie />
         </div>
+        <ZoneReductionModal />
       </StatistiquesCartographieProvider>
     </StatistiquesProvider>
   );
