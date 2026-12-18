@@ -8,6 +8,7 @@ import { PropsWithChildren, ReactNode, useId, useMemo, useRef } from "react";
 import { useChartistPieChart } from "@/hooks/useChartistPieChart";
 import {
   buildSliceColorsCss,
+  CalloutPlacement,
   extractSeriesValue,
   PIE_CHART_PADDING,
 } from "@/utils/pie-chart.util";
@@ -23,6 +24,7 @@ export const PieChart = ({
   isDonut = false,
   calloutLabels,
   calloutWidth = 160,
+  calloutPlacement = "right",
 }: Props) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartClass = `piechart-${useId().replace(/:/g, "-")}`;
@@ -61,6 +63,7 @@ export const PieChart = ({
           size={size}
           donutWidth={getNumericDonutWidth(chartOptions)}
           calloutWidth={calloutWidth}
+          placement={calloutPlacement}
         >
           {chart}
         </PieChartCallouts>
@@ -99,4 +102,5 @@ type Props = PropsWithChildren<{
   isDonut?: boolean;
   calloutLabels?: ReactNode[];
   calloutWidth?: number;
+  calloutPlacement?: CalloutPlacement;
 }>;
