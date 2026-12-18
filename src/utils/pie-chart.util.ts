@@ -8,6 +8,8 @@ const EDGE_ANCHOR_INSET_ANGLE = 5;
 const MINIMUM_HORIZONTAL_SEGMENT = 8;
 const CALLOUT_EXIT_MARGIN = 6;
 const ELBOW_CLEARANCE_MARGIN = 3;
+const COORDINATE_PRECISION = 100;
+const CALLOUT_SIDES: CalloutSide[] = ["right", "left"];
 
 export const extractSeriesValue = (
   seriesItem: PieChartData["series"][number] | undefined
@@ -51,7 +53,9 @@ export const getSeriesColors = (
 ): (string | undefined)[] =>
   Array.from(
     { length: seriesCount },
-    (_, seriesIndex) => colors[getSeriesColorIndex(seriesIndex, seriesCount)]
+    (_, seriesIndex) =>
+      colors[getSeriesColorIndex(seriesIndex, seriesCount)] ??
+      colors[seriesIndex]
   );
 
 const getSeriesColorIndex = (
@@ -89,6 +93,12 @@ export const getCalloutAngle = ({ startAngle, endAngle }: PieSlice): number => {
     : endAngle - edgeInset;
 };
 
+export const getSliceMidAngle = ({ startAngle, endAngle }: PieSlice): number =>
+  (startAngle + endAngle) / 2;
+
+export const getCalloutSide = (slice: PieSlice): CalloutSide =>
+  getSliceMidAngle(slice) <= RIGHT_HALF_END_ANGLE ? "right" : "left";
+
 export const polarToCartesian = (
   center: Point,
   radius: number,
@@ -115,14 +125,37 @@ export const stackLabelTops = ({
   desiredTops,
   heights,
   gap,
-}: StackLabelTopsArgs): number[] =>
+  maxBottom,
+}: StackLabelTopsArgs): number[] => {
+  const pushedDown = pushLabelsDown(desiredTops, heights, gap);
+  const pulledUp = pullLabelsUp(pushedDown, heights, gap, maxBottom);
+  return pushLabelsDown(pulledUp, heights, gap);
+};
+
+const pushLabelsDown = (
+  desiredTops: number[],
+  heights: number[],
+  gap: number
+): number[] =>
   desiredTops.reduce<number[]>((tops, desiredTop, index) => {
     if (index === 0) {
-      return [desiredTop];
+      return [Math.max(desiredTop, 0)];
     }
     const previousIndex = index - 1;
     const previousBottom = tops[previousIndex] + (heights[previousIndex] ?? 0);
     return [...tops, Math.max(desiredTop, previousBottom + gap)];
+  }, []);
+
+const pullLabelsUp = (
+  tops: number[],
+  heights: number[],
+  gap: number,
+  maxBottom: number
+): number[] =>
+  tops.reduceRight<number[]>((pulledTops, top, index) => {
+    const nextTop = pulledTops[0];
+    const ceiling = nextTop === undefined ? maxBottom : nextTop - gap;
+    return [Math.min(top, ceiling - (heights[index] ?? 0)), ...pulledTops];
   }, []);
 
 export const getCalloutElbow = ({
@@ -131,25 +164,31 @@ export const getCalloutElbow = ({
   labelX,
   center,
   clearanceRadius,
+  side = "right",
 }: CalloutElbowArgs): Point => {
-  const circleRightX = getCircleRightX(center, clearanceRadius, lineY);
-  const clearedX =
-    circleRightX === null ? exit.x : Math.max(exit.x, circleRightX);
+  const direction = side === "right" ? 1 : -1;
+  const exitOffset = (exit.x - center.x) * direction;
+  const clearedOffset = Math.max(
+    exitOffset,
+    getCircleHalfWidth(center, clearanceRadius, lineY)
+  );
+  const maximumOffset =
+    (labelX - center.x) * direction - MINIMUM_HORIZONTAL_SEGMENT;
   return {
-    x: Math.min(clearedX, labelX - MINIMUM_HORIZONTAL_SEGMENT),
+    x: center.x + direction * Math.min(clearedOffset, maximumOffset),
     y: lineY,
   };
 };
 
-const getCircleRightX = (
+const getCircleHalfWidth = (
   center: Point,
   radius: number,
   y: number
-): number | null => {
+): number => {
   const verticalDistance = Math.abs(y - center.y);
   return verticalDistance < radius
-    ? center.x + Math.sqrt(radius ** 2 - verticalDistance ** 2)
-    : null;
+    ? Math.sqrt(radius ** 2 - verticalDistance ** 2)
+    : -Infinity;
 };
 
 export const sortIndexesByValue = (values: number[]): number[] =>
@@ -166,56 +205,75 @@ export const computeCalloutLayout = ({
   labelX,
   labelGap,
   firstLineCenter,
+  placement = "right",
 }: CalloutLayoutArgs): CalloutLayout => {
   const center = { x: size / 2, y: size / 2 };
   const anchorRadius = getAnchorRadius(size, donutWidth);
   const exitRadius = getOuterRadius(size) + CALLOUT_EXIT_MARGIN;
+  const isSides = placement === "sides";
 
   const callouts = computeSlices(values).map((slice) => {
-    const angle = slice.value > 0 ? getCalloutAngle(slice) : slice.startAngle;
+    const hasLine = slice.value > 0;
+    const angle = !hasLine
+      ? slice.startAngle
+      : isSides
+        ? getSliceMidAngle(slice)
+        : getCalloutAngle(slice);
+    const side: CalloutSide = isSides ? getCalloutSide(slice) : "right";
     return {
-      hasLine: slice.value > 0,
+      hasLine,
+      side,
       anchor: polarToCartesian(center, anchorRadius, angle),
       exit: polarToCartesian(center, exitRadius, angle),
     };
   });
 
-  const verticalOrder = sortIndexesByValue(callouts.map(({ exit }) => exit.y));
-  const sortedTops = stackLabelTops({
-    desiredTops: verticalOrder.map(
-      (index) => callouts[index].exit.y - firstLineCenter
-    ),
-    heights: verticalOrder.map((index) => labelHeights[index] ?? 0),
-    gap: labelGap,
+  const labelTops: number[] = [];
+  CALLOUT_SIDES.forEach((side) => {
+    const sideIndexes = callouts
+      .map((callout, index) => ({ callout, index }))
+      .filter(({ callout }) => callout.side === side)
+      .map(({ index }) => index);
+    const verticalOrder = sortIndexesByValue(
+      sideIndexes.map((index) => callouts[index].exit.y)
+    ).map((rank) => sideIndexes[rank]);
+    const sortedTops = stackLabelTops({
+      desiredTops: verticalOrder.map(
+        (index) => callouts[index].exit.y - firstLineCenter
+      ),
+      heights: verticalOrder.map((index) => labelHeights[index] ?? 0),
+      gap: labelGap,
+      maxBottom: size,
+    });
+    verticalOrder.forEach((seriesIndex, rank) => {
+      labelTops[seriesIndex] = sortedTops[rank];
+    });
   });
 
-  const unshiftedTops: number[] = [];
-  verticalOrder.forEach((seriesIndex, rank) => {
-    unshiftedTops[seriesIndex] = sortedTops[rank];
+  const roundPoint = ({ x, y }: Point): Point => ({
+    x: roundCoordinate(x),
+    y: roundCoordinate(y),
   });
 
-  const chartTop = Math.max(0, -Math.min(...unshiftedTops));
-  const shift = (point: Point): Point => ({
-    x: point.x,
-    y: point.y + chartTop,
-  });
-
-  const items = callouts.map(({ hasLine, anchor, exit }, index) => {
-    const lineY = unshiftedTops[index] + firstLineCenter;
+  const items = callouts.map(({ hasLine, side, anchor, exit }, index) => {
+    const lineY = labelTops[index] + firstLineCenter;
+    const sideLabelX = side === "right" ? labelX : size - labelX;
     const elbow = getCalloutElbow({
       exit,
       lineY,
-      labelX,
+      labelX: sideLabelX,
       center,
       clearanceRadius: getOuterRadius(size) + ELBOW_CLEARANCE_MARGIN,
+      side,
     });
     return {
-      top: unshiftedTops[index] + chartTop,
+      side,
+      top: roundCoordinate(labelTops[index]),
       line: hasLine
         ? {
-            anchor: shift(anchor),
-            elbow: shift(elbow),
-            end: shift({ x: labelX, y: lineY }),
+            anchor: roundPoint(anchor),
+            elbow: roundPoint(elbow),
+            end: roundPoint({ x: sideLabelX, y: lineY }),
           }
         : null,
     };
@@ -228,20 +286,25 @@ export const computeCalloutLayout = ({
 
   return {
     items,
-    chartTop,
-    height: Math.max(chartTop + size, labelsBottom),
+    height: roundCoordinate(Math.max(size, labelsBottom)),
   };
 };
+
+const roundCoordinate = (value: number): number =>
+  Math.round(value * COORDINATE_PRECISION) / COORDINATE_PRECISION;
 
 export type Point = { x: number; y: number };
 
 export type PieSlice = { value: number; startAngle: number; endAngle: number };
 
+export type CalloutPlacement = "right" | "sides";
+
+export type CalloutSide = "right" | "left";
+
 export type CalloutLine = { anchor: Point; elbow: Point; end: Point };
 
 export type CalloutLayout = {
-  items: { top: number; line: CalloutLine | null }[];
-  chartTop: number;
+  items: { side: CalloutSide; top: number; line: CalloutLine | null }[];
   height: number;
 };
 
@@ -256,6 +319,7 @@ type StackLabelTopsArgs = {
   desiredTops: number[];
   heights: number[];
   gap: number;
+  maxBottom: number;
 };
 
 type CalloutElbowArgs = {
@@ -264,6 +328,7 @@ type CalloutElbowArgs = {
   labelX: number;
   center: Point;
   clearanceRadius: number;
+  side?: CalloutSide;
 };
 
 type CalloutLayoutArgs = {
@@ -274,4 +339,5 @@ type CalloutLayoutArgs = {
   labelX: number;
   labelGap: number;
   firstLineCenter: number;
+  placement?: CalloutPlacement;
 };

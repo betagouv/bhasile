@@ -1,7 +1,11 @@
 import { PropsWithChildren, ReactNode } from "react";
 
 import { useElementHeights } from "@/hooks/useElementHeights";
-import { computeCalloutLayout } from "@/utils/pie-chart.util";
+import {
+  CalloutPlacement,
+  CalloutSide,
+  computeCalloutLayout,
+} from "@/utils/pie-chart.util";
 
 import { CalloutLine } from "./CalloutLine";
 
@@ -16,6 +20,7 @@ export const PieChartCallouts = ({
   size,
   donutWidth,
   calloutWidth,
+  placement = "right",
   children,
 }: Props) => {
   const { heights, registerElement } = useElementHeights(labels.length);
@@ -28,12 +33,18 @@ export const PieChartCallouts = ({
     labelX,
     labelGap: LABEL_GAP,
     firstLineCenter: FIRST_LINE_CENTER,
+    placement,
   });
-  const width = labelX + calloutWidth;
+  const chartLeft = placement === "sides" ? LABEL_OFFSET_X + calloutWidth : 0;
+  const width = chartLeft + labelX + calloutWidth;
+  const getLabelLeft = (side: CalloutSide) =>
+    side === "right"
+      ? chartLeft + labelX + LABEL_TEXT_INDENT
+      : chartLeft - LABEL_OFFSET_X - calloutWidth;
 
   return (
     <div className="relative" style={{ width, height: layout.height }}>
-      <div className="absolute left-0" style={{ top: layout.chartTop }}>
+      <div className="absolute top-0" style={{ left: chartLeft }}>
         {children}
       </div>
       <svg
@@ -42,24 +53,29 @@ export const PieChartCallouts = ({
         height={layout.height}
         aria-hidden="true"
       >
-        {layout.items.map(({ line }, index) =>
-          line ? <CalloutLine key={index} line={line} /> : null
-        )}
+        <g transform={`translate(${chartLeft} 0)`}>
+          {layout.items.map(({ line }, index) =>
+            line ? <CalloutLine key={index} line={line} /> : null
+          )}
+        </g>
       </svg>
-      {labels.map((label, index) => (
-        <div
-          key={index}
-          ref={registerElement(index)}
-          className="absolute"
-          style={{
-            left: labelX + LABEL_TEXT_INDENT,
-            top: layout.items[index]?.top ?? 0,
-            width: calloutWidth - LABEL_TEXT_INDENT,
-          }}
-        >
-          {label}
-        </div>
-      ))}
+      {labels.map((label, index) => {
+        const side = layout.items[index]?.side ?? "right";
+        return (
+          <div
+            key={index}
+            ref={registerElement(index)}
+            className={side === "left" ? "absolute text-right" : "absolute"}
+            style={{
+              left: getLabelLeft(side),
+              top: layout.items[index]?.top ?? 0,
+              width: calloutWidth - LABEL_TEXT_INDENT,
+            }}
+          >
+            {label}
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -70,4 +86,5 @@ type Props = PropsWithChildren<{
   size: number;
   donutWidth?: number;
   calloutWidth: number;
+  placement?: CalloutPlacement;
 }>;
