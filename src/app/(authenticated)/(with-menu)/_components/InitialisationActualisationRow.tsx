@@ -74,7 +74,7 @@ const statusBadgeType: Record<
   FINALISEE: "success",
 };
 
-const buildCommuneLabel = (
+export const buildCommuneLabel = (
   commune: string | null,
   departement: string | null
 ): string | null => {

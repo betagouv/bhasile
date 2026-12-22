@@ -67,8 +67,8 @@ Une fiche hors périmètre renvoie une 404, pas une 403, pour ne pas révéler q
 Les données sont filtrées par CASL (`rules.ts`) ; les pages, par `canAccessPage` (`lib/casl/pages.ts`), que le proxy consulte avant toute page ProConnect :
 
 - **Agent** : toutes les pages ; les transformations demandent en plus un droit d'écriture (`update Structure`), comme leur API, et la création ou la modification d'un CPOM (`/cpoms/ajout`, `/cpoms/[id]/ajout`, `/cpoms/[id]/modification`) un droit `update Cpom`. Une transformation existante ne s'ouvre que si elle touche un département de son périmètre d'écriture (`getReadableTransformation`, même règle que le tableau de bord), et le lien « Extension, contraction ou fermeture » d'une fiche ne s'affiche que s'il peut modifier cette structure.
-- **User opérateur** (`isOperateurUser`, partagé par `pages.ts` et `rules.ts`) : la session ne porte `operateurId` que pour un compte activé ; en attente, il n'a que ses droits de contact. Il lit les structures, les CPOM et les statistiques (`operateurPages`), filtrés sur son opérateur par CASL, et sa fiche opérateur, dont il n'ouvre les pages de modification qu'avec le droit de la modifier (voir « Fiche opérateur » plus bas). Les statistiques et la cartographie n'incluent pas les RMU (`canReadRmu`) : le service omet `rmu` et le front masque la section quand elle est absente, export PDF et onglet de l'export tableur compris. Pas encore de tableau de bord : `/` le renvoie vers `/structures` ; les autres pages (ressources, liste des opérateurs, transformations, création et modification de CPOM) vers la 404.
-- **Contact sans opérateur rattaché** : les structures seulement.
+- **User opérateur** (`isOperateurUser`, partagé par `pages.ts` et `rules.ts`) : la session ne porte `operateurId` que pour un compte activé ; en attente, il n'a que ses droits de contact. Il voit le tableau de bord et lit les structures, les CPOM et les statistiques (`agentAndOperateurPages`), filtrés sur son opérateur par CASL, et sa fiche opérateur, dont il n'ouvre les pages de modification qu'avec le droit de la modifier (voir « Fiche opérateur » plus bas). Les statistiques et la cartographie n'incluent pas les RMU (`canReadRmu`) : le service omet `rmu` et le front masque la section quand elle est absente, export PDF et onglet de l'export tableur compris. Les autres pages (ressources, liste des opérateurs, transformations, création et modification de CPOM) le renvoient vers la 404.
+- **Contact sans opérateur rattaché** : les structures seulement ; `/` le renvoie vers `/structures`.
 - **Chemin absent des listes** : refusé à tous.
 
 Champs masqués sur la fiche structure :
@@ -87,14 +87,14 @@ Un contact a les droits d'un user opérateur lecteur sur les structures où il f
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `updateDescription`         | public, adresse administrative (même département), antennes, DNA, FINESS (page `modification/description`)                                                       |
 | `updateAdresses`            | adresses d'hébergement (page `modification/adresses`)                                                                                                            |
-| `updateTypePlaces`          | types de places (page `modification/type-places`, étape 1 de l'actualisation)                                                                                    |
+| `updateTypePlaces`          | types de places (page `modification/type-places`)                                                                                                                |
 | `updateDocumentsFinanciers` | documents financiers et suppression de leurs fichiers (page `modification/documents-financiers`, étape 2 de l'actualisation) : réservé aux agents pour l'instant |
 
-Restent réservés aux agents : contacts (un contact donne un droit de lecture à son email, voir (\*) plus haut : la page de description les masque aux opérateurs), budgets, indicateurs et documents financiers, contrôle qualité, actes administratifs, notes, historique, finalisation, étapes 3 et 4 et validation de l'actualisation, transformations, justification des anomalies, tarification et messagerie.
+Restent réservés aux agents : contacts (un contact donne un droit de lecture à son email, voir (\*) plus haut : la page de description les masque aux opérateurs), budgets, indicateurs et documents financiers, contrôle qualité, actes administratifs, notes, historique, finalisation, actualisation (l'opérateur corrige ses types de places depuis la modification), transformations, justification des anomalies, tarification et messagerie.
 
 - **Règle** : un binôme opérateur `EDITEUR` ou `ADMIN` donne ces actions sur les structures de sa zone qui appartiennent à son opérateur (`operateurId`). Le sujet CASL doit donc porter `operateurId` (`toStructureScope`, `findStructureScope`) : sans lui, l'accès est refusé en silence.
-- **API** : `PUT /api/structures/[id]` et `PUT /api/structures/[id]/actualisation` gardent le schéma agent pour qui a `update Structure`. Pour un opérateur, un schéma réduit (`structureByOperateurUpdateApiSchema`, `structureByOperateurActualisationApiSchema`) ignore les autres champs, puis `canUpdateStructureFields` vérifie l'action de chaque champ restant : 403 si l'un manque ou si rien ne reste. Un changement de département administratif est refusé (400) : il sortirait la structure du périmètre de sa DDETS. Une structure non finalisée répond 404, comme en lecture. En actualisation, les `forms` d'un opérateur sont ramenés aux étapes qu'il peut remplir, sans validation finale. Les adresses, antennes, DNA et FINESS ne sont mis à jour que s'ils appartiennent à la structure : un `id` étranger crée une nouvelle ligne au lieu de modifier celle d'une autre structure.
-- **Pages** : `ModificationGuard` lit le segment de la page et son formulaire (`getStructurePageAction`) : une page absente de la table demande `update Structure`. Les tables sont séparées par formulaire, car la finalisation a des étapes homonymes de l'actualisation (`02-documents-financiers`). En actualisation, une étape dont la suivante lui est fermée ramène l'opérateur à la fiche (« Enregistrer et revenir à la fiche »), avec un bandeau qui l'annonce.
+- **API** : `PUT /api/structures/[id]` et `PUT /api/structures/[id]/actualisation` gardent le schéma agent pour qui a `update Structure`. `PUT /api/structures/[id]/actualisation` répond 403 à tout autre utilisateur. Pour un opérateur, sur `PUT /api/structures/[id]`, un schéma réduit (`structureByOperateurUpdateApiSchema`) ignore les autres champs, puis `canUpdateStructureFields` vérifie l'action de chaque champ restant : 403 si l'un manque ou si rien ne reste. Un changement de département administratif est refusé (400) : il sortirait la structure du périmètre de sa DDETS. Une structure non finalisée répond 404, comme en lecture. Les adresses, antennes, DNA et FINESS ne sont mis à jour que s'ils appartiennent à la structure : un `id` étranger crée une nouvelle ligne au lieu de modifier celle d'une autre structure.
+- **Pages** : `ModificationGuard` lit le segment de la page et son formulaire (`getStructurePageAction`) : une page absente de la table demande `update Structure`. Les tables sont séparées par formulaire, car la finalisation a des étapes homonymes de l'actualisation (`02-documents-financiers`).
 
 #### Fiche opérateur
 
@@ -117,6 +117,16 @@ Le layout `(with-menu)` demande au plus deux structures et deux CPOM lisibles (`
 - si la requête échoue, le menu garde ses liens vers les listes : l'erreur part dans Sentry sans bloquer la page.
 
 Le menu est calculé au chargement de la page : une structure finalisée ou un binôme ajouté n'y apparaît qu'au chargement suivant. Le tableau de bord et la liste des opérateurs n'ont pas d'API, leurs pages appellent les services directement.
+
+### Tableau de bord
+
+Les blocs lisent les structures lisibles (`getReadableStructureWhere`, filtrées en SQL), puis gardent celles où l'utilisateur peut modifier au moins une partie (`canAbilitySeeStructureInDashboard`, `src/lib/casl/dashboard.ability.ts`). Un agent ou un opérateur lecteur n'y voit donc que les annonces.
+
+Un user opérateur (`isOperateurDashboardUser`) a son propre tableau de bord, sans filtres d'entête (le proxy ne lui reporte pas les filtres mémorisés sur `/`) :
+
+- **Notifications** : les annonces d'audience `OPERATEURS` ou `TOUS` ; un agent voit `AGENTS` et `TOUS`. L'audience se choisit dans le cockpit admin ;
+- **Actualisations des structures** : ses structures finalisées dont l'actualisation de la campagne n'est pas validée par l'agent, avec l'échéance du formulaire (rouge une fois dépassée) et un lien vers `modification/type-places` ;
+- **Anomalies de données à examiner** : groupées par structure, seulement celles dont la page de modification (`modificationSection`) lui est ouverte (`canAbilityExamineAnomalie`). Il voit les anomalies ignorées et leur justification, sans pouvoir les ignorer ni les redéclarer (`canJustify`, qui demande `update Structure`).
 
 ## Reprise et mise en prod
 
@@ -153,7 +163,6 @@ Un superadmin gère les comptes dans **Paramètres → Gérer les comptes et acc
    - initialisation des structures sans formulaire de finalisation ni transformation `CREATION` (36 au 27/11/2026, hors PRAHDA et NH) : invisibles et `A_INITIALISER` depuis la suppression du formulaire opérateur, il faut un point d'entrée qui crée leur formulaire de finalisation ;
    - fiche opérateur (#1742), écriture comprise pour les binômes nationaux ;
    - suggestions d'opérateurs (`/api/operateurs/suggestions`) ouvertes à toute session, contacts compris : à revoir si les noms d'opérateurs deviennent sensibles ;
-   - tableau de bord opérateur (annonces ciblées, actualisations, anomalies) ;
    - filtrage des anomalies par champ éditable (`targetFields`) une fois la matrice opérateur stabilisée ;
 3. **Périmètres en écriture seule** (`EDITEUR`), si le besoin se présente : un binôme `EDITEUR` sur le périmètre suffit.
 

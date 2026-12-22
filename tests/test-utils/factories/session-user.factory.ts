@@ -38,3 +38,12 @@ export const createDepartementalAgent = (
       createSessionGrant({ departementNumeros }),
     ],
   });
+
+export const createOperateurUser = (
+  role: AccessRole = AccessRole.EDITEUR,
+  operateurId = 1
+): SessionUser =>
+  createSessionUser({
+    operateurId,
+    grants: [createSessionGrant({ role, isNational: true })],
+  });

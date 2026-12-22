@@ -127,6 +127,12 @@ export type ParsedFilters = {
   typeList: string[];
 };
 
+export const NO_FILTERS: ParsedFilters = {
+  departementList: [],
+  operateurList: [],
+  typeList: [],
+};
+
 type FiltersTarget = {
   departements?: (string | null | undefined)[];
   operateurIds?: (number | null | undefined)[];

@@ -59,6 +59,7 @@ describe("/api/announcements", () => {
   it("crée l'annonce avec ses dates au jour et sans date vide", async () => {
     const response = await post({
       content: " Message ",
+      audience: "OPERATEURS",
       startDate: "2026-12-01",
       endDate: "",
     });
@@ -66,9 +67,17 @@ describe("/api/announcements", () => {
     expect(response.status).toBe(201);
     expect(mockAddAnnouncement).toHaveBeenCalledWith({
       content: "Message",
+      audience: "OPERATEURS",
       startDate: "2026-12-01T12:00:00.000Z",
       endDate: null,
     });
+  });
+
+  it("refuse une annonce sans destinataires", async () => {
+    const response = await post({ content: "Message" });
+
+    expect(response.status).toBe(400);
+    expect(mockAddAnnouncement).not.toHaveBeenCalled();
   });
 
   it("renvoie une 404 pour un identifiant invalide", async () => {

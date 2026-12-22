@@ -45,8 +45,11 @@ describe("canAccessPage", () => {
       ).toBe(false);
     });
 
+    it("autorise l'accès au tableau de bord", () => {
+      expect(canAccessPage(currentOperateurUser, "/")).toBe(true);
+    });
+
     it("refuse l'accès aux pages réservées aux agents", () => {
-      expect(canAccessPage(currentOperateurUser, "/")).toBe(false);
       expect(canAccessPage(currentOperateurUser, "/ressources")).toBe(false);
       expect(
         canAccessPage(currentOperateurUser, "/structures/transformation/type")
@@ -122,6 +125,7 @@ describe("canAccessPage", () => {
     });
 
     it("refuse l'accès aux CPOM et aux statistiques", () => {
+      expect(canAccessPage(contactUser, "/")).toBe(false);
       expect(canAccessPage(contactUser, "/cpoms")).toBe(false);
       expect(canAccessPage(contactUser, "/cpoms/12")).toBe(false);
       expect(canAccessPage(contactUser, "/statistiques")).toBe(false);

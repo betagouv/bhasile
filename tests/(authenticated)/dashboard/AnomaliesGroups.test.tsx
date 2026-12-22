@@ -24,6 +24,7 @@ const makeAnomalie = (
   isJustified: null,
   commentaire: null,
   actionUrl: "/structures/42/modification/finances",
+  canJustify: true,
   structureId: 42,
   structureCodeBhasile: "BHA-NOR-024",
   structureType: null,
@@ -112,5 +113,35 @@ describe("AnomaliesGroups", () => {
         })
       );
     });
+  });
+
+  it("montre une anomalie ignorée et sa justification sans permettre de la redéclarer sans droit", async () => {
+    const user = userEvent.setup();
+    renderGroups(
+      makeAnomalie({
+        isJustified: true,
+        commentaire: "Vérifié",
+        canJustify: false,
+      })
+    );
+
+    await user.click(screen.getByRole("button", { name: /BHA-NOR-024/ }));
+
+    expect(screen.getByText("Vérifié")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Redéclarer l’anomalie" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("ne propose pas d'ignorer une anomalie sans droit de justification", async () => {
+    const user = userEvent.setup();
+    renderGroups(makeAnomalie({ canJustify: false }));
+
+    await user.click(screen.getByRole("button", { name: /BHA-NOR-024/ }));
+
+    expect(
+      screen.queryByRole("button", { name: "Ignorer et justifier" })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Examiner" })).toBeInTheDocument();
   });
 });

@@ -1,7 +1,10 @@
 import { screen } from "@testing-library/react";
 import { SessionProvider } from "next-auth/react";
 import { createActualisationForm } from "tests/test-utils/factories/actualisation-form.factory";
-import { createDepartementalAgent } from "tests/test-utils/factories/session-user.factory";
+import {
+  createDepartementalAgent,
+  createOperateurUser,
+} from "tests/test-utils/factories/session-user.factory";
 import { createStructure } from "tests/test-utils/structure.factory";
 import { renderWithStructurePageProviders } from "tests/test-utils/structure-page-test.helpers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -133,6 +136,26 @@ describe("StructureHeader", () => {
       structure,
       { actualisationYear: ACTUALISATION_YEAR },
       createDepartementalAgent(["69"])
+    );
+
+    // THEN
+    expect(
+      screen.queryByText(/campagne d’actualisation/)
+    ).not.toBeInTheDocument();
+  });
+
+  it("masque l’actualisation à un opérateur éditeur de la structure", () => {
+    // GIVEN
+    const structure = buildStructure({
+      isFinalised: true,
+      forms: [createActualisationForm(ACTUALISATION_YEAR)],
+    });
+
+    // WHEN
+    renderHeader(
+      structure,
+      { actualisationYear: ACTUALISATION_YEAR },
+      createOperateurUser()
     );
 
     // THEN

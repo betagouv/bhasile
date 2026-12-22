@@ -12,6 +12,7 @@ import {
 } from "@/app/api/structures/structure.util";
 import { RAPPEL_TASK_LABEL } from "@/app/utils/rappel.util";
 import { isStructureAutorisee } from "@/app/utils/structure.util";
+import { defineAbilityFor } from "@/lib/casl";
 import {
   DashboardRappel,
   RappelCriticite,
@@ -151,13 +152,14 @@ export const buildRappels = (
   options: BuildRappelsOptions
 ): DashboardRappel[] => {
   const { now } = options;
+  const ability = defineAbilityFor(options.user);
   const rappels: DashboardRappel[] = [];
 
   for (const structure of structures) {
     if (!isStructureFinalisedAndOpen(structure, now)) {
       continue;
     }
-    if (!isStructureInDashboardScope(structure, options)) {
+    if (!isStructureInDashboardScope(structure, ability, options)) {
       continue;
     }
 

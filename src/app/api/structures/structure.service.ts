@@ -14,18 +14,14 @@ import { Prisma, Structure } from "@/generated/prisma/client";
 import {
   type AppAbility,
   canAbilityReadStructure,
-  canDoOnStructure,
   defineAbilityFor,
   getReadableStructureWhere,
-  getStructurePageAction,
   isAgent,
   type StructureScope,
 } from "@/lib/casl";
-import { FormApiType } from "@/schemas/api/form.schema";
 import {
   StructureAgentUpdateApiType,
   StructureApiRead,
-  StructureByOperateurActualisationApiType,
   StructureByOperateurUpdateApiType,
 } from "@/schemas/api/structure.schema";
 import { SessionUser } from "@/types/global";
@@ -149,27 +145,6 @@ export const updateStructureByOperateur = async (
   return updateStructureAgent(structure);
 };
 
-export const updateActualisationByOperateur = async (
-  structure: StructureByOperateurActualisationApiType,
-  year: number,
-  user: SessionUser,
-  scope: StructureScope
-): Promise<Structure> => {
-  await assertStructureFinalised(structure.id);
-  return updateActualisation(
-    {
-      ...structure,
-      forms: restrictToOperateurActualisationSteps(
-        structure.forms,
-        year,
-        user,
-        scope
-      ),
-    },
-    year
-  );
-};
-
 const assertStructureFinalised = async (id: number): Promise<void> => {
   const [finalisationState] = await findStructuresFinalisationState({ id });
   if (
@@ -179,28 +154,6 @@ const assertStructureFinalised = async (id: number): Promise<void> => {
     throw new DomainError(`Structure ${id} introuvable`, 404);
   }
 };
-
-const restrictToOperateurActualisationSteps = (
-  forms: FormApiType[] | undefined,
-  year: number,
-  user: SessionUser,
-  scope: StructureScope
-): FormApiType[] | undefined =>
-  forms
-    ?.filter(
-      (form) => form.formDefinition.slug === getActualisationFormSlug(year)
-    )
-    .map((form) => ({
-      ...form,
-      status: false,
-      formSteps: form.formSteps.filter((formStep) => {
-        const action = getStructurePageAction(
-          "actualisation",
-          formStep.stepDefinition.slug
-        );
-        return action !== "update" && canDoOnStructure(user, action, scope);
-      }),
-    }));
 
 // Le recalcul suit le commit et n'est jamais dans la transaction d'écriture.
 const updateStructureAndRecomputeAnomalies = async (

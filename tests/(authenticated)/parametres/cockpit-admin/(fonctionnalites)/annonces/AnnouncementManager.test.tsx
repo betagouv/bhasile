@@ -64,12 +64,12 @@ describe("AnnouncementManager", () => {
 
     expect(
       within(getHeadingSection("En cours")).getByText(
-        "Du 01/12/2026 au 31/12/2026"
+        "Agents · Du 01/12/2026 au 31/12/2026"
       )
     ).toBeInTheDocument();
     expect(
       within(getHeadingSection("Programmées")).getByText(
-        "À partir du 10/01/2027"
+        "Agents · À partir du 10/01/2027"
       )
     ).toBeInTheDocument();
     expect(
@@ -77,7 +77,7 @@ describe("AnnouncementManager", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("refuse une fin avant le début, puis crée l'annonce corrigée et rafraîchit la page", async () => {
+  it("bloque l'enregistrement d'une date de fin antérieure à la date de début, puis crée l'annonce corrigée pour les destinataires choisis et rafraîchit la page", async () => {
     const user = userEvent.setup();
     renderManager();
 
@@ -99,10 +99,12 @@ describe("AnnouncementManager", () => {
     expect(global.fetch).not.toHaveBeenCalled();
 
     await user.clear(endDate);
+    await user.click(within(dialog).getByLabelText("Opérateurs"));
     await click(user, dialog, "Enregistrer");
 
     await expectRequest("/api/announcements", "POST", {
       content: "Nouveauté",
+      audience: "OPERATEURS",
       startDate: "2026-12-10T12:00:00.000Z",
       endDate: null,
     });
@@ -127,6 +129,7 @@ describe("AnnouncementManager", () => {
 
     await expectRequest("/api/announcements/1", "PUT", {
       content: "La campagne d’actualisation est ouverte.",
+      audience: "AGENTS",
       startDate: "2026-12-01T12:00:00.000Z",
       endDate: null,
     });

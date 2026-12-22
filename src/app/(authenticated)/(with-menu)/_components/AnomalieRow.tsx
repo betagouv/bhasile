@@ -26,14 +26,18 @@ export const AnomalieRow = ({
             : renderStructureLabel(anomalie)}
         </span>
 
-        <button
-          type="button"
-          disabled={isSaving}
-          onClick={() => (isIgnored ? onReopen(anomalie) : onIgnore(anomalie))}
-          className="shrink-0 text-mention-grey hover:underline disabled:opacity-50"
-        >
-          {isIgnored ? "Redéclarer l’anomalie" : "Ignorer et justifier"}
-        </button>
+        {anomalie.canJustify && (
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={() =>
+              isIgnored ? onReopen(anomalie) : onIgnore(anomalie)
+            }
+            className="shrink-0 text-mention-grey hover:underline disabled:opacity-50"
+          >
+            {isIgnored ? "Redéclarer l’anomalie" : "Ignorer et justifier"}
+          </button>
+        )}
 
         {anomalie.actionUrl && (
           <Link
