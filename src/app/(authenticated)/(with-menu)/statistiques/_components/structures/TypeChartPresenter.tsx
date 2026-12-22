@@ -2,7 +2,6 @@
 
 import { ReactElement } from "react";
 
-import { ChartLegend } from "@/app/components/ChartLegend";
 import { NumberDisplay } from "@/app/components/common/NumberDisplay";
 import { getPercentage } from "@/app/utils/common.util";
 import { PieChart } from "@/components/pie-chart/PieChart";
@@ -56,51 +55,40 @@ export const TypeChartPresenter = ({
       : "places en bâti ";
   };
 
+  const visibleItems = statistiques.structures[typeAccessor]
+    .map((statItem, index) => ({ statItem, color: colors[index] }))
+    .filter(({ statItem }) => statItem[typeStructureAccessor] > 0);
+
+  const calloutLabels = visibleItems.map(({ statItem }) => {
+    const itemValue = statItem[typeStructureAccessor];
+    return (
+      <span className="text-sm" key={getStatItemLabel(statItem)}>
+        <strong>
+          <NumberDisplay value={itemValue} />
+        </strong>{" "}
+        {getIntermediateLabel()}
+        {getStatItemLabel(statItem)}{" "}
+        <span className="text-mention-grey">
+          ({getPercentage(itemValue, ratioTotal)})
+        </span>
+      </span>
+    );
+  });
+
   return (
-    <div className="flex items-center gap-4">
-      <div className="w-38 h-38 shrink-0 flex items-center justify-center">
-        <PieChart
-          data={{
-            labels: statistiques.structures[typeAccessor].map((statItem) =>
-              getStatItemLabel(statItem)
-            ),
-            series: statistiques.structures[typeAccessor].map(
-              (statItem) => statItem[typeStructureAccessor]
-            ),
-          }}
-          options={{ showLabel: false }}
-          size={154}
-          colors={colors}
-        />
-      </div>
-      <div>
-        {statistiques.structures[typeAccessor].map((statItem, index) => {
-          const itemValue = statItem[typeStructureAccessor];
-
-          const legendLabel = (
-            <span className="text-sm">
-              <strong>
-                <NumberDisplay value={itemValue} />
-              </strong>{" "}
-              {getIntermediateLabel()}
-              {getStatItemLabel(statItem)}{" "}
-              <span className="text-mention-grey">
-                ({getPercentage(itemValue, ratioTotal)})
-              </span>
-            </span>
-          );
-
-          return (
-            <div className="pt-2" key={`${typeAccessor}-${index}`}>
-              <ChartLegend
-                color={colors[index]}
-                label={legendLabel}
-                type="square"
-              />
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <PieChart
+      data={{
+        labels: visibleItems.map(({ statItem }) => getStatItemLabel(statItem)),
+        series: visibleItems.map(
+          ({ statItem }) => statItem[typeStructureAccessor]
+        ),
+      }}
+      options={{ showLabel: false }}
+      size={154}
+      colors={visibleItems.map(({ color }) => color)}
+      calloutLabels={calloutLabels}
+      calloutWidth={130}
+      calloutPlacement="sides"
+    />
   );
 };

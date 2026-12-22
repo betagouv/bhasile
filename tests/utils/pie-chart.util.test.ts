@@ -7,6 +7,7 @@ import {
   getAnchorRadius,
   getCalloutAngle,
   getCalloutElbow,
+  getCalloutSide,
   getSeriesColors,
   polarToCartesian,
   sortIndexesByValue,
@@ -35,6 +36,10 @@ describe("pie-chart.util", () => {
 
     it("donne à chaque série la couleur de même rang au-delà de deux séries", () => {
       expect(getSeriesColors(colors, 3)).toEqual(["red", "green", "blue"]);
+    });
+
+    it("retombe sur la couleur de même rang quand la palette n'a que deux couleurs", () => {
+      expect(getSeriesColors(["red", "green"], 2)).toEqual(["red", "green"]);
     });
 
     it("laisse sans couleur les séries au-delà de la palette", () => {
@@ -96,6 +101,26 @@ describe("pie-chart.util", () => {
     });
   });
 
+  describe("getCalloutSide", () => {
+    it("place à droite un segment dont le milieu est dans la moitié droite", () => {
+      expect(getCalloutSide({ value: 1, startAngle: 0, endAngle: 90 })).toBe(
+        "right"
+      );
+    });
+
+    it("place à gauche un segment dont le milieu est dans la moitié gauche", () => {
+      expect(getCalloutSide({ value: 1, startAngle: 120, endAngle: 300 })).toBe(
+        "left"
+      );
+    });
+
+    it("place à droite un segment dont le milieu est exactement à 6 h", () => {
+      expect(getCalloutSide({ value: 1, startAngle: 0, endAngle: 360 })).toBe(
+        "right"
+      );
+    });
+  });
+
   describe("polarToCartesian", () => {
     it("place l'angle 0 en haut et l'angle 90 à droite", () => {
       const top = polarToCartesian({ x: 0, y: 0 }, 10, 0);
@@ -125,14 +150,42 @@ describe("pie-chart.util", () => {
           desiredTops: [10, 20, 100],
           heights: [24, 24, 24],
           gap: 8,
+          maxBottom: 200,
         })
       ).toEqual([10, 42, 100]);
     });
 
-    it("laisse le premier label remonter au-dessus du graphique", () => {
+    it("empêche le premier label de remonter au-dessus du graphique", () => {
       expect(
-        stackLabelTops({ desiredTops: [-5], heights: [24], gap: 8 })
-      ).toEqual([-5]);
+        stackLabelTops({
+          desiredTops: [-5],
+          heights: [24],
+          gap: 8,
+          maxBottom: 100,
+        })
+      ).toEqual([0]);
+    });
+
+    it("remonte les labels qui dépasseraient le bas du graphique", () => {
+      expect(
+        stackLabelTops({
+          desiredTops: [90, 100],
+          heights: [24, 24],
+          gap: 8,
+          maxBottom: 120,
+        })
+      ).toEqual([64, 96]);
+    });
+
+    it("laisse déborder vers le bas des labels trop hauts pour le graphique", () => {
+      expect(
+        stackLabelTops({
+          desiredTops: [0, 0],
+          heights: [80, 80],
+          gap: 8,
+          maxBottom: 100,
+        })
+      ).toEqual([0, 88]);
     });
   });
 
@@ -176,6 +229,36 @@ describe("pie-chart.util", () => {
     });
   });
 
+  describe("getCalloutElbow à gauche", () => {
+    const center = { x: 50, y: 50 };
+
+    it("place le coude juste à l'extérieur du cercle, côté gauche", () => {
+      expect(
+        getCalloutElbow({
+          exit: { x: 20, y: 10 },
+          lineY: 50,
+          labelX: -100,
+          center,
+          clearanceRadius: 40,
+          side: "left",
+        })
+      ).toEqual({ x: 10, y: 50 });
+    });
+
+    it("garde un segment horizontal minimal avant un label à gauche", () => {
+      expect(
+        getCalloutElbow({
+          exit: { x: 20, y: 10 },
+          lineY: 50,
+          labelX: 5,
+          center,
+          clearanceRadius: 40,
+          side: "left",
+        })
+      ).toEqual({ x: 13, y: 50 });
+    });
+  });
+
   describe("sortIndexesByValue", () => {
     it("retourne les index triés par valeur croissante", () => {
       expect(sortIndexesByValue([30, -1, 10])).toEqual([1, 2, 0]);
@@ -201,26 +284,45 @@ describe("pie-chart.util", () => {
 
     it("place le coude hors du donut, à la hauteur du label", () => {
       const line = indisponibles.line;
-      const center = { x: 90, y: 90 + layout.chartTop };
+      const center = { x: 90, y: 90 };
       const distanceFromCenter = (point: { x: number; y: number }) =>
         Math.hypot(point.x - center.x, point.y - center.y);
 
-      expect(distanceFromCenter(line!.anchor)).toBeCloseTo(70);
-      expect(distanceFromCenter(line!.elbow)).toBeGreaterThanOrEqual(88 - 1e-9);
+      expect(distanceFromCenter(line!.anchor)).toBeCloseTo(70, 1);
+      expect(distanceFromCenter(line!.elbow)).toBeGreaterThanOrEqual(88 - 0.01);
       expect(line!.elbow.y).toBe(line!.end.y);
     });
 
-    it("fait passer au-dessus du donut le trait d'un segment proche de midi", () => {
-      const line = disponibles.line;
-      const donutTop = layout.chartTop + 5;
+    it("garde les labels dans la hauteur du donut quand ils y tiennent", () => {
+      const labelHeights = [40, 48, 40];
+      const fittingLayout = computeCalloutLayout({
+        values: [31, 24, 45],
+        size: 180,
+        donutWidth: 30,
+        labelHeights,
+        labelX: 204,
+        labelGap: 8,
+        firstLineCenter: 12,
+      });
 
-      expect(line!.end.y).toBeLessThan(donutTop);
-      expect(line!.elbow.x).toBeLessThan(90);
+      fittingLayout.items.forEach(({ top }, index) => {
+        expect(top).toBeGreaterThanOrEqual(0);
+        expect(top + labelHeights[index]).toBeLessThanOrEqual(180);
+      });
+      expect(fittingLayout.height).toBe(180);
     });
 
-    it("descend le graphique quand un label remonte au-dessus", () => {
-      expect(layout.chartTop).toBeGreaterThan(0);
-      expect(Math.min(...layout.items.map(({ top }) => top))).toBe(0);
+    it("arrondit les coordonnées au centième pour un rendu identique serveur et client", () => {
+      const coordinates = layout.items.flatMap(({ top, line }) => [
+        top,
+        ...(line
+          ? [line.anchor, line.elbow, line.end].flatMap(({ x, y }) => [x, y])
+          : []),
+      ]);
+
+      coordinates.forEach((coordinate) => {
+        expect(Math.round(coordinate * 100) / 100).toBe(coordinate);
+      });
     });
 
     it("n'attribue pas de trait à une série nulle et la place à son départ", () => {
@@ -249,7 +351,65 @@ describe("pie-chart.util", () => {
         firstLineCenter: 12,
       });
 
-      expect(tallLayout.height).toBeGreaterThan(tallLayout.chartTop + 100);
+      expect(tallLayout.height).toBeGreaterThan(100);
+    });
+  });
+
+  describe("computeCalloutLayout de part et d'autre", () => {
+    const layout = computeCalloutLayout({
+      values: [25, 25, 25, 25],
+      size: 100,
+      labelHeights: [40, 40, 40, 40],
+      labelX: 124,
+      labelGap: 8,
+      firstLineCenter: 12,
+      placement: "sides",
+    });
+
+    it("répartit les labels selon le milieu de leur segment", () => {
+      expect(layout.items.map(({ side }) => side)).toEqual([
+        "right",
+        "right",
+        "left",
+        "left",
+      ]);
+    });
+
+    it("vise le milieu du segment avec le point d'ancrage", () => {
+      const [, , bottomLeft] = layout.items;
+      const center = { x: 50, y: 50 };
+
+      expect(bottomLeft.line!.anchor.x).toBeLessThan(center.x);
+      expect(bottomLeft.line!.anchor.y).toBeGreaterThan(center.y);
+    });
+
+    it("termine le trait d'un label à gauche en miroir du côté droit", () => {
+      const [topRight, , , topLeft] = layout.items;
+
+      expect(topRight.line!.end.x).toBe(124);
+      expect(topLeft.line!.end.x).toBe(-24);
+      expect(topLeft.line!.elbow.x).toBeLessThan(topLeft.line!.anchor.x);
+    });
+
+    it("empile les labels de chaque côté indépendamment", () => {
+      const [topRight, , , topLeft] = layout.items;
+
+      expect(topLeft.top).toBe(topRight.top);
+    });
+
+    it("garde tous les labels à droite par défaut", () => {
+      const rightLayout = computeCalloutLayout({
+        values: [25, 25, 25, 25],
+        size: 100,
+        labelHeights: [40, 40, 40, 40],
+        labelX: 124,
+        labelGap: 8,
+        firstLineCenter: 12,
+      });
+
+      expect(rightLayout.items.every(({ side }) => side === "right")).toBe(
+        true
+      );
     });
   });
 });
