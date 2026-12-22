@@ -22,7 +22,6 @@ import {
   budgetSubventionneeNotOpenSchema,
   budgetSubventionneeOpenSchema,
 } from "../budget.schema";
-import { cpomStructureSchema } from "../cpom.schema";
 import { DocumentsFinanciersSubmitSchema } from "../documentFinancier.schema";
 import { getIndicateursFinanciersSchema } from "../indicateurFinancier.schema";
 
@@ -90,19 +89,11 @@ export const getFinanceSchema = (
   );
 
   if (formKind === FormKind.FINALISATION) {
-    return z
-      .object({
-        budgets,
-        cpomStructures: z.array(cpomStructureSchema),
-      })
-      .and(indicateursFinanciersSchema);
+    return z.object({ budgets }).and(indicateursFinanciersSchema);
   }
 
   return z
-    .object({
-      budgets,
-      cpomStructures: z.array(cpomStructureSchema),
-    })
+    .object({ budgets })
     .and(indicateursFinanciersSchema)
     .and(DocumentsFinanciersSubmitSchema);
 };
