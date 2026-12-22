@@ -10,7 +10,6 @@ import {
   budgetSubventionneeNotOpenSchema,
   budgetSubventionneeOpenSchema,
 } from "../base/budget.schema";
-import { cpomStructureSchema } from "../base/cpom.schema";
 import { IndicateursFinanciersFormValues } from "../base/indicateurFinancier.schema";
 
 type BudgetSchema =
@@ -23,6 +22,5 @@ type BudgetSchema =
 
 export type anyModificationFinanceFormValues = {
   budgets: BudgetSchema[];
-  cpomStructures: z.infer<typeof cpomStructureSchema>[];
 } & z.infer<typeof DocumentsFinanciersFlexibleSchema> &
   IndicateursFinanciersFormValues;
