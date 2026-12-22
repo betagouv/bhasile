@@ -29,11 +29,11 @@ export const BudgetTableCommentLine = ({
   }
   return (
     <tr className="print:hidden">
-      <td className="text-left!">
+      <td className="h-12 text-left!">
         <strong className="whitespace-nowrap">{label}</strong>
       </td>
       {years.map((year, index) => (
-        <td key={year}>
+        <td key={year} className="h-12">
           {canEdit ? (
             <BudgetTableCommentButtonAndModal
               year={year}

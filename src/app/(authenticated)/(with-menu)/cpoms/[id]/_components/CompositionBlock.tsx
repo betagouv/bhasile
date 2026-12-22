@@ -3,12 +3,12 @@
 import { useRouter } from "next/navigation";
 
 import { Block } from "@/app/components/common/Block";
-import { Table } from "@/app/components/common/Table";
 import { InformationCard } from "@/app/components/InformationCard";
 import { formatDate } from "@/app/utils/date.util";
 import { pluralize } from "@/app/utils/string.util";
 import { CpomStructureAction } from "@/components/CpomStructureAction";
 import { NoPermissionsModal } from "@/components/NoPermissionsModal";
+import { Table } from "@/components/table/Table";
 import { useCpomContext } from "@/contexts/CpomContext";
 
 export const CompositionBlock = () => {
@@ -36,7 +36,6 @@ export const CompositionBlock = () => {
         headings={["", "Entrée", "", "Sortie", ""]}
         ariaLabelledBy="composition"
         className="[&_thead_tr]:bg-transparent! [&_thead_tr]:h-12!"
-        enableBorders
         stickFirstColumn
         firstColumnWidth="30rem"
       >

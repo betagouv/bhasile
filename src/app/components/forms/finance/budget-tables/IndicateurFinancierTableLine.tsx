@@ -3,10 +3,10 @@ import { useForm, useFormContext } from "react-hook-form";
 
 import { cn } from "@/app/utils/classname.util";
 import { getEveryColumn } from "@/app/utils/indicateur-financier.util";
+import { TableLabelCell } from "@/components/table/TableLabelCell";
 import { IndicateurFinancierApiType } from "@/schemas/api/indicateurFinancier.schema";
 
 import { BudgetTableLineInput } from "./BudgetTableLineInput";
-import { BudgetTableLineLabel } from "./BudgetTableLineLabel";
 import { BudgetTableStaticValue } from "./BudgetTableStaticValue";
 
 export const IndicateurFinancierTableLine = ({
@@ -32,7 +32,7 @@ export const IndicateurFinancierTableLine = ({
 
   return (
     <tr>
-      <BudgetTableLineLabel label={label} subLabel={subLabel} />
+      <TableLabelCell label={label} subLabel={subLabel} />
       {years.map((year, index) =>
         everyColumns[index].map((type) => (
           <td

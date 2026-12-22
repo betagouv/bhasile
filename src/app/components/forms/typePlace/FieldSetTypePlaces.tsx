@@ -2,10 +2,10 @@ import { useEffect, useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import { CustomNotice } from "@/app/components/common/CustomNotice";
-import { Table } from "@/app/components/common/Table";
 import { AnomalieMessage } from "@/app/components/forms/AnomalieMessage";
 import { getTypePlacesYearRange } from "@/app/utils/date.util";
 import { getRealCreationYear } from "@/app/utils/structure.util";
+import { Table } from "@/components/table/Table";
 import { PLACES_VERSIONED_FROM_YEAR } from "@/constants";
 import { StructureApiRead } from "@/schemas/api/structure.schema";
 import { FormKind } from "@/types/global";
@@ -78,7 +78,6 @@ export const FieldSetTypePlaces = ({
       <Table
         ariaLabelledBy=""
         headings={getTypePlaceEditHeadings(years)}
-        enableBorders
         stickFirstColumn
         hasErrors={hasErrors}
         className="text-center"

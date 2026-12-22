@@ -3,7 +3,6 @@
 import { Fragment, ReactElement, useState } from "react";
 
 import { NumberDisplay } from "@/app/components/common/NumberDisplay";
-import { Table } from "@/app/components/common/Table";
 import {
   TimePeriod,
   TimePeriodSelector,
@@ -11,6 +10,7 @@ import {
 import { getYearFromDate } from "@/app/utils/date.util";
 import { formatPercentage } from "@/app/utils/number.util";
 import { filterDisplayedPeriods } from "@/app/utils/statistiques-period.util";
+import { Table } from "@/components/table/Table";
 import { EIG_START_YEAR, EVALUATION_START_YEAR } from "@/constants";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { ControleQualitePeriodStat } from "@/schemas/api/statistique.schema";
@@ -203,7 +203,6 @@ export const ControleQualiteStatsTable = ({
         headings={getHeadings(controleQualitePeriods)}
         ariaLabelledBy="controle-qualite-stats-table"
         className="text-mention-grey [&_thead_tr]:bg-transparent! [&_thead_tr]:h-12! w-full"
-        enableBorders
         stickFirstColumn
         firstColumnWidth="18rem"
         defaultScrollRight

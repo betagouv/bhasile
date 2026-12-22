@@ -1,6 +1,6 @@
 import { ReactElement } from "react";
 
-import { Table } from "@/app/components/common/Table";
+import { Table } from "@/components/table/Table";
 
 import { NumberDisplay } from "../common/NumberDisplay";
 
@@ -22,7 +22,6 @@ export const ActiviteMotifsIndisponibilite = ({
       headings={["Motifs", "Places"]}
       ariaLabelledBy="indisponibilite-title"
       className="max-w-3xl [&_thead_tr]:bg-transparent! [&_thead_tr]:h-12!"
-      enableBorders
     >
       {motifsIndisponibilite.map((motifIndisponibilite) => (
         <tr key={motifIndisponibilite.label}>

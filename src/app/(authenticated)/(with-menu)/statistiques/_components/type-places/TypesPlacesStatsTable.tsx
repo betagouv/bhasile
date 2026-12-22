@@ -2,7 +2,6 @@ import { Fragment, ReactElement, ReactNode } from "react";
 
 import { NumberDisplay } from "@/app/components/common/NumberDisplay";
 import { PlacesWithPercentage } from "@/app/components/common/PlacesWithPercentage";
-import { Table } from "@/app/components/common/Table";
 import { getPercentage } from "@/app/utils/common.util";
 import { formatPerMille } from "@/app/utils/number.util";
 import {
@@ -10,6 +9,7 @@ import {
   isYearIncomplete,
   shouldShowYearAsterisk,
 } from "@/app/utils/statistiques-period.util";
+import { Table } from "@/components/table/Table";
 import { useExportContext } from "@/contexts/ExportContext";
 import { useStatistiquesContext } from "@/contexts/StatistiquesContext";
 import { PlacesByYearStat } from "@/schemas/api/statistique.schema";
@@ -84,7 +84,6 @@ export const TypesPlacesStatsTable = ({
         headings={getHeadings(placeYears, isExporting)}
         ariaLabelledBy="type-places-stats-table"
         className="text-mention-grey [&_thead_tr]:bg-transparent! [&_thead_tr]:h-12! w-full"
-        enableBorders
         stickFirstColumn
         defaultScrollRight
       >

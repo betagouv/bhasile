@@ -3,8 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { ReactElement, useEffect, useRef, useState } from "react";
 
-import { Table } from "@/app/components/common/Table";
 import { useSearchParamsNavigation } from "@/app/hooks/useSearchParamsNavigation";
+import { Table } from "@/components/table/Table";
 import { ListColumn } from "@/types/ListColumn";
 
 import { OrderButton } from "./OrderButton";
@@ -82,6 +82,7 @@ export const ListTableHeadings = ({
         "",
       ]}
       ariaLabelledBy={ariaLabelledBy}
+      borderless
       className="[&_thead_tr]:bg-transparent! [&_thead_tr_th]:text-left [&_thead_tr_th]:h-12"
     >
       {children}

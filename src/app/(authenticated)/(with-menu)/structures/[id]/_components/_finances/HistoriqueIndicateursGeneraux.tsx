@@ -1,9 +1,9 @@
 import { CustomAccordion } from "@/app/components/common/CustomAccordion";
-import { Table } from "@/app/components/common/Table";
 import { getIndicateurFinancierTableLines } from "@/app/components/forms/finance/budget-tables/getIndicateurFinancierTableLines";
 import { IndicateurFinancierTableLines } from "@/app/components/forms/finance/budget-tables/IndicateurFinancierTableLines";
 import { getYearRange } from "@/app/utils/date.util";
 import { getRealCreationYear } from "@/app/utils/structure.util";
+import { Table } from "@/components/table/Table";
 import { useStructureContext } from "@/contexts/StructureContext";
 
 import { getIndicateurFinancierStaticTableHeading } from "./getIndicateurFinancierStaticTableHeading";
@@ -45,7 +45,6 @@ export const HistoriqueIndicateursGeneraux = ({
           indicateursFinanciers: indicateursFinanciers,
           isInCpomPerYear: structure.isInCpomPerYear,
         })}
-        enableBorders
         stickFirstColumn
       >
         <IndicateurFinancierTableLines
